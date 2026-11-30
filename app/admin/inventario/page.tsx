@@ -21,7 +21,7 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
         </>} />
       {process.env.VERCEL_ENV === 'preview' && (
         <Link href="/admin/inventario/recovery-preview" className="block rounded-md border border-line bg-surface p-4 text-ink no-underline">
-          Conferir recuperação de warehouses — somente leitura, ainda não aplicada
+          Check warehouse recovery — read-only, not yet applied
         </Link>
       )}
       {warehouses.length > 0 && (

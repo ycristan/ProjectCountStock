@@ -14,7 +14,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
   }, [error])
 
   return (
-    <html lang="pt-BR">
+    <html lang="en-GB">
       <body
         style={{
           margin: 0,
@@ -41,10 +41,10 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             }}
           >
             <h1 style={{ margin: 0, color: '#353535', fontSize: '24px' }}>
-              Ocorreu um problema inesperado
+              An unexpected problem occurred
             </h1>
             <p style={{ color: '#4D4D4D', lineHeight: 1.5 }}>
-              O problema foi registrado para análise. Você pode tentar novamente.
+              The problem has been recorded for review. You can try again.
             </p>
             <button
               type="button"
@@ -59,7 +59,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 fontWeight: 600,
               }}
             >
-              Tentar novamente
+              Try again
             </button>
           </section>
         </main>

@@ -20,7 +20,7 @@ const plexMono = localFont({ variable: '--font-plex-mono', display: 'swap', src:
 
 export const metadata: Metadata = {
   title: 'Count Stock',
-  description: 'Sistema de contagem de estoque cega tripla',
+  description: 'Blind stock count system for warehouses',
 }
 
 export const viewport: Viewport = {
