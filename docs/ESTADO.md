@@ -1,4 +1,4 @@
-# Estado — 2026-11-26
+# Estado — 2026-11-30
 
 Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consultar os conectores.
 
@@ -10,23 +10,22 @@ Próxima contagem oficial de equipes: **02/01/2027**. Datas-limite (entregar ant
 Plano B: sem fluxo novo pronto em 27/11, contar 02/01 no fluxo antigo (já com a correção do Independente).
 
 ## Em produção
-`main` com fluxo novo ligado (`TEAM_SETUP_ENABLED=true` desde 29/10), painel do admin, contagem ao vivo, Inventory com abas por warehouse, Audit Inventory gravado pelo banco (#119), Auditor (#122), assinatura no próprio aparelho (#124), título obrigatório (#125) e teste automático com 9 usuários + repetição automática de Finish/Accept em colisão (#127). Backup diário desde 28/10. Solo é usado quase todo dia.
+`main` com fluxo novo ligado (`TEAM_SETUP_ENABLED=true` desde 29/10), painel do admin, contagem ao vivo, Inventory com abas por warehouse, Audit Inventory gravado pelo banco (#119), Auditor (#122), assinatura no próprio aparelho (#124), título obrigatório (#125), teste automático com 9 usuários + repetição automática de Finish/Accept (#127), Excel em inglês com Note na importação, Excel do Solo corrigido e vigilância de erros no Sentry (#128). Backup diário desde 28/10. Solo é usado quase todo dia.
+Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e importação da aba com 5 colunas).
 
-## Em andamento — Excel em inglês e vigilância de erros (Sentry)
-- Excel do Solo quebrava com `: / \ ? * [ ]` no título (20 de 99 sessões em 26/11); corrigido nesta PR.
-- Excel de equipes: aba "Consolidated" (antes "Consolidado") e "Note" repetida na aba "Template Import Reconc".
-- Sentry: preview separado de produção no navegador; erros só de tela das equipes enviados como aviso; alerta por e-mail para todo erro novo em produção e monitor do `/login` a cada 5 min (já criados no Sentry em 26/11).
-- Falta: mapas de código para stack legível (token do Sentry na Vercel; o conector não grava variáveis).
+## Em andamento — mapas de código no Sentry
+`SENTRY_AUTH_TOKEN` cadastrado por Yuri na Vercel (Production e Preview) em 30/11. O build envia os mapas ao Sentry e os apaga em seguida; sem o token (CI, local) o envio é pulado.
 
 ## Decisões pendentes de Yuri
 - Tolerância em gramas (`default_tolerance_g`, `tolerance_g`): só o fluxo antigo usa; remover com ele depois de 02/01.
 - `solo_sessions.access_pin` sem uso: remover depois de 02/01 (precisa de `drop`, que o conector não roda).
 - O título da sessão não aparece no Auditor, nas telas dos contadores nem no nome do Excel: só se Yuri pedir.
 
-## Próximo
-- Tela Audit Inventory (INVENTORY_WAREHOUSES.md §1, PR 6): período, produtos e Excel. Pode entrar antes de 02/01.
+## Próximo (até o congelamento de 12/12, ordem recomendada)
 - Varredura de idioma: todo texto da aplicação em inglês britânico (PRODUTO.md); ~60 textos em português.
-- Itens 2 e 3 de TEAM_COUNT_PLAN.md, "Achados do teste de Yuri em 02/11". Yuri assumiu o risco no prazo de 27/11.
+- Item 2 de TEAM_COUNT_PLAN.md, "Achados do teste de Yuri em 02/11": iniciar a sessão inteira de uma vez.
+- Item 3 do mesmo trecho (tabela depois do encerramento), se couber.
+- Tela Audit Inventory (INVENTORY_WAREHOUSES.md §1, PR 6): depois de 02/01.
 
 ## A verificar
 - Yuri ainda não mediu o Inventory depois de #115 e #116 (antes: 4 a 5 s).
