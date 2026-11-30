@@ -27,6 +27,7 @@ Sistema web de contagem física de inventário cega em warehouse. Yuri é gerent
 - Testes com dados sintéticos em banco descartável (runner do GitHub ou container do agente).
 - Após aprovar uma entrega, executar implementação, correções e testes sem pedir "continue" a cada passo. Parar só para decisão de negócio nova, acesso, custo ou autorização de produção.
 - Ao fechar cada entrega, dizer explicitamente "TESTE MANUAL NECESSÁRIO" (com ambiente, perfil, passos e resultado esperado) ou "Nenhum teste manual necessário".
+- Mudança que aparece na tela: o agente prova com teste de navegador multi-telas gravado em vídeo (`tests/http/multi-device.mjs`), em banco descartável, e entrega o vídeo como prova. Teste manual de Yuri fica só para o que o banco descartável não prova (produção real, impressão, importação em outro sistema).
 
 ## Integrações
 - GitHub, Supabase e Vercel: usar o conector ou a API oficial primeiro, nunca o navegador como substituto.
