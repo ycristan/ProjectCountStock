@@ -74,9 +74,11 @@ test('Sentry transport failure does not leak its exception or break response',as
 })
 test('Next build uses Sentry integration and retains upload body limit',async()=>{
   let called=false
-  await loadSource('next.config.ts',{'@sentry/nextjs':{withSentryConfig:(config,options)=>{
+  await loadSource('next.config.ts',{'@sentry/nextjs/config':{withSentryConfig:(config,options)=>{
     called=true;assert.equal(config.experimental.serverActions.bodySizeLimit,'4.4mb')
-    assert.equal(options.sourcemaps.disable,true)
+    // Readable stack traces in Sentry: maps uploaded to this org/project, then deleted (never public).
+    assert.equal(options.org,'ycristan');assert.equal(options.project,'javascript-nextjs')
+    assert.notEqual(options.sourcemaps?.disable,true);assert.notEqual(options.sourcemaps?.deleteSourcemapsAfterUpload,false)
     assert.equal(config.env.NEXT_PUBLIC_VERCEL_ENV,'preview','browser Sentry tag follows the Vercel environment')
     return config
   }}},{process:{env:{VERCEL_ENV:'preview'}}})
