@@ -21,7 +21,7 @@ export function LoginCards({ credentials, sessionId, setupOnly = false }: { cred
           {!setupOnly && <Link href={`/admin/sessao/${sessionId}/combinacao`} className={buttonClass('primary', 'sm') + ' no-underline'}>Live Count →</Link>}
         </>} />
       </div>
-      {setupOnly && <div className="mb-4"><Notice tone="warn">Setup saved. Start every team at once with "Start session count" below, or one team from its monitor.</Notice></div>}
+      {setupOnly && <div className="mb-4"><Notice tone="warn">Setup saved. Start every team at once with &quot;Start session count&quot; below, or one team from its monitor.</Notice></div>}
       <div className={tableWrapClass}>
         <table className="w-full border-collapse text-sm">
           <thead>
