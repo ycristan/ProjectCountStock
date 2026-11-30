@@ -150,13 +150,24 @@ try {
     await x.p.getByText('Hello, ' + x.member.name, { exact: true }).waitFor()
   }))
 
-  await phase('each admin starts one team at the same time; everyone opens the team', async () => {
-    await all(teams, async t => {
-      await t.admin.p.goto(base + '/team/' + t.id)
-      await pace()
-      await t.admin.p.getByRole('button', { name: 'Start team counting', exact: true }).click()
-      await t.admin.p.locator('[data-phase="counting"]').waitFor()
+  // "Start session count" (findings of 02/11, item 2): both admins press it at the same moment.
+  await phase('both admins press "Start session count" at the same time; every team starts once', async () => {
+    await all([admin1, admin2], async a => {
+      await a.p.goto(base + '/admin/sessao/' + session.id + '/equipes')
+      await a.p.getByRole('button', { name: 'Start session count', exact: true }).waitFor()
     })
+    await pace()
+    await all([admin1, admin2], async a => {
+      await a.p.getByRole('button', { name: 'Start session count', exact: true }).click(); await confirmInApp(a.p)
+    })
+    const notices = await all([admin1, admin2], async a => {
+      const status = a.p.getByRole('status').filter({ hasText: /^Counting (started for \d teams?|had already started)\.$/ })
+      await status.waitFor(); return status.innerText()
+    })
+    assert.deepEqual(notices.sort(), ['Counting had already started.', 'Counting started for 2 teams.'])
+    for (const t of teams) assert.equal(checked(await db.from('team_flows').select('phase,revision').eq('team_id', t.id).single()).revision, 1)
+    await all([admin1, admin2], a => a.p.getByRole('button', { name: 'Start session count', exact: true }).waitFor({ state: 'detached' }))
+    await all(teams, async t => { await t.admin.p.goto(base + '/team/' + t.id); await t.admin.p.locator('[data-phase="counting"]').waitFor() })
     await all(everyone, async x => { await x.p.goto(base + '/team/' + x.team.id); await x.p.locator('[data-phase="counting"]').waitFor() })
   })
 

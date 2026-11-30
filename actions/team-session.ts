@@ -33,3 +33,16 @@ export async function closeTeamSession(sessionId: string, uncounted: string[]) {
     : error.message === 'Every team must be closed before the session' ? 'Every team must be closed first.'
     : 'Not closed. Refresh and try again.' }
 }
+
+// Findings of 02/11, item 2: one press starts every team still in setup, all or nothing.
+// The database checks admin, open session and that each team has its people.
+export async function startSessionCount(sessionId: string) {
+  if (process.env.TEAM_SETUP_ENABLED !== 'true') return { error: 'Team access unavailable.' }
+  const db = await createClient()
+  const { data, error } = await db.rpc('start_session_count', { p_session: sessionId })
+  if (!error) return { started: (data as { started: number }).started }
+  if (!['42501', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
+  return { error: error.message === 'Team requires independent and assigned counting positions'
+    ? 'A team is missing its Independent or counters. No team was started.'
+    : 'Not started. Refresh and try again.' }
+}
