@@ -320,3 +320,7 @@ Consolidado em 2026-10-05 a partir de `docs/`, `.claude/memory/` e das branches 
 ## Testes de navegador com vídeo no lugar de teste manual (2026-11-30)
 - Yuri: o agente testa as telas com vários aparelhos ao mesmo tempo, como no teste dos 9 usuários, grava cada tela e a grade, e entrega o vídeo como prova de sucesso ou falha. Motivo: cobre mais com menos esforço de Yuri e deixa prova.
 - Roda em banco descartável (CI e container do agente); vídeos guardados 90 dias no artefato `test-videos` do CI. Não prova a produção: aplicação de migration e configuração continuam conferidas pelos conectores, e o que só existe fora do sistema (impressão, importação em outro sistema) segue como teste manual.
+
+## Tabela ao vivo depois do encerramento (2026-11-30)
+- Yuri aprovou o item 3 dos achados de 02/11: a contagem ao vivo do admin mantém a equipe encerrada, só leitura, com o resultado congelado da equipe (a mesma fonte do Excel final), em vez de "A team is closed or unavailable". Motivo: o admin continuava precisando ver os números depois de encerrar.
+- O Auditor não ganha esse acesso: o dele termina no encerramento (decisão de 24/11).

@@ -281,11 +281,12 @@ export function TeamCountClient({ initial, inventory, back }: {
     <div className="flex flex-col gap-2 rounded-xl bg-ink p-4 text-ground">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Label className="text-on-ink-2">{PHASE_LABEL[state.phase] ?? state.phase}</Label>
-        {state.role === 'counter' && state.finishState && <span data-finish={state.finishState}>
+        {/* No count status before the start: "Counting" next to "Not started" confused people (video of 30/11). */}
+        {state.role === 'counter' && state.phase !== 'setup' && state.finishState && <span data-finish={state.finishState}>
           <Tag tone={statusTone[state.finishState] ?? 'neutral'}>{statusLabel[state.finishState] ?? state.finishState}</Tag></span>}
       </div>
       <p className="m-0 text-[17px] leading-snug font-medium">{guidance}</p>
-      {state.role === 'counter' && <p className="m-0 text-[13px] text-on-ink-2">
+      {state.role === 'counter' && state.phase !== 'setup' && <p className="m-0 text-[13px] text-on-ink-2">
         Your count status: {statusLabel[state.finishState ?? ''] ?? state.finishState}</p>}
       {state.role === 'counter' && state.phase === 'counting' && <p className="m-0 text-[13px] text-on-ink-2">Blind count: you only see your own quantities.</p>}
     </div>

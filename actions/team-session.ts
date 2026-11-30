@@ -2,6 +2,8 @@
 
 import { createClient } from '@/lib/supabase-server'
 import { reportTeamContextError } from '@/lib/report-team-context-error'
+import { isAdmin } from '@/lib/authorization'
+import { loadClosedTeamResults, type ClosedTeam } from '@/lib/team-session-data'
 
 export type TeamSessionClosing = {
   teams: { teamId: string; name: string; phase: string | null }[]
@@ -45,4 +47,16 @@ export async function startSessionCount(sessionId: string) {
   return { error: error.message === 'Team requires independent and assigned counting positions'
     ? 'A team is missing its Independent or counters. No team was started.'
     : 'Not started. Refresh and try again.' }
+}
+
+// Read-only final result of closed teams for the admin live table (findings of 02/11, item 3).
+// Admin only, read with the admin's own session (RLS); the Auditor's access ends at closing.
+export async function readClosedTeamResults(teamIds: string[]): Promise<ClosedTeam[] | null> {
+  if (process.env.TEAM_SETUP_ENABLED !== 'true' || !(await isAdmin())) return null
+  try {
+    return await loadClosedTeamResults(await createClient(), teamIds)
+  } catch {
+    await reportTeamContextError('team.count')
+    return null
+  }
 }

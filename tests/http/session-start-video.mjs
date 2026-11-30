@@ -69,6 +69,7 @@ try {
     await x.p.goto(base + '/team/' + x.team.id)
     await x.p.locator('[data-phase="setup"]').waitFor()
     await x.p.getByText('Wait: the admin has not started the count yet.', { exact: true }).waitFor()
+    assert.equal(await x.p.getByText(/Your count status/).count(), 0, x.label + ': no count status before the start')
   }))
   for (const t of teams) assert.equal(checked(await db.from('team_flows').select('phase').eq('team_id', t.id).single()).phase, 'setup')
 
