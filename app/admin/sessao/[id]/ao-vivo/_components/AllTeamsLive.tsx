@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ItemBusca } from '@/actions/contagem'
 import { readTeamComparison, readTeamCount } from '@/actions/team-count'
+import { readClosedTeamResults } from '@/actions/team-session'
+import type { ClosedTeam } from '@/lib/team-session-data'
 import { PHASE_LABEL, type TeamComparisonItem, type TeamCountState } from '@/lib/team-count-types'
 import { filterItems } from '@/lib/inventory-search'
 import { useTeamLive } from '@/lib/use-team-live'
@@ -33,10 +35,12 @@ function statusOf(quantities: (string | undefined)[], compared: TeamComparisonIt
 
 // readOnly (Auditor): no back link and no link into a team screen. The database also refuses
 // the Auditor on every write; hiding the buttons is only the visible half.
-export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial, inventory, readOnly = false }: {
-  sessionId: string; sessionTitle?: string | null; teamIds: string[]; initial: (TeamCountState | null)[]; inventory: ItemBusca[]; readOnly?: boolean
+export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial, initialClosed = [], inventory, readOnly = false }: {
+  sessionId: string; sessionTitle?: string | null; teamIds: string[]; initial: (TeamCountState | null)[]
+  initialClosed?: ClosedTeam[]; inventory: ItemBusca[]; readOnly?: boolean
 }) {
   const [states, setStates] = useState(initial)
+  const [closed, setClosed] = useState(initialClosed)
   const [comparisons, setComparisons] = useState<(TeamComparisonItem[] | null)[]>([])
   const [unavailable, setUnavailable] = useState(false)
   const [team, setTeam] = useState('all')
@@ -63,18 +67,36 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
         for (const key of fresh) marked.set(key, ++tick.current)
         return marked
       })
+      // A team that closes while this screen is open keeps its rows: read its sealed result (admin only).
+      const gone = teamIds.filter((id, i) => !next[i] && !closed.some(c => c.teamId === id))
+      const sealed = !readOnly && gone.length ? await readClosedTeamResults(gone) : null
+      if (sequence !== readSequence.current) return
+      if (sealed?.length) setClosed(current => [...current.filter(c => !sealed.some(n => n.teamId === c.teamId)), ...sealed])
       setStates(next)
       setComparisons(compared)
       setUnavailable(false)
     } catch (error) { if (sequence === readSequence.current) { setUnavailable(true); reportScreenError('live.read', error) } }
-  }, [teamIds])
+  }, [teamIds, closed, readOnly])
   useTeamLive(teamIds, refresh, setUnavailable)
 
   const catalog = useMemo(() => new Map(inventory.map(item => [item.brand_code, item])), [inventory])
   const live = states.filter((s): s is TeamCountState => !!s)
-  const maxCounters = Math.max(2, ...live.map(s => s.members.filter(m => m.role === 'counter').length))
+  const maxCounters = Math.max(2, ...live.map(s => s.members.filter(m => m.role === 'counter').length),
+    ...closed.map(c => c.participants.filter(p => p.role === 'counter').length))
 
-  const rows = live.flatMap(s => {
+  // Closed teams: same row shape, from the sealed result that the final Excel uses.
+  const closedRows = closed.map(c => {
+    const counters = c.participants.filter(p => p.role === 'counter').sort((a, b) => a.order - b.order)
+      .map(p => ({ id: p.membership_id, name: p.name }))
+    return c.items.map(i => ({
+      key: c.teamId + ':' + i.brand_code, team: { teamId: c.teamId, teamName: c.name }, brand: i.brand_code,
+      item: catalog.get(i.brand_code) ?? { brand_name: i.brand_name, bpu: i.bpu, bins: i.bin_locations }, counters,
+      quantities: counters.map(m => i.source_counts.find(s => s.membership_id === m.id)?.quantity_units?.toString()),
+      reconciled: i.resolution === 'reconciled' ? String(i.quantity_units) : undefined,
+      status: (i.resolution === 'weight_tolerance' ? 'tolerance' : i.resolution) as Status,
+    }))
+  }).flat()
+  const rows = [...live.flatMap(s => {
     const counters = s.members.filter(m => m.role === 'counter').sort((a, b) => a.order - b.order)
     const compared = new Map((comparisons[teamIds.indexOf(s.teamId)] ?? []).map(c => [c.brandCode, c]))
     const byBrand = new Map<string, Map<string, string>>()
@@ -85,10 +107,12 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
       return { key: s.teamId + ':' + brand, team: s, brand, item: catalog.get(brand), counters, quantities,
         reconciled: comparison?.reconciliation?.quantity, status: statusOf(quantities, comparison) }
     })
-  })
+  }), ...closedRows]
   const totals = { equal: 0, tolerance: 0, different: 0, reconciled: 0, waiting: 0 }
   for (const row of rows) totals[row.status]++
-  const found = query.trim() ? new Set(filterItems(inventory, query).map(i => i.brand_code)) : null
+  // A closed team's products are searchable even when no open team can read the catalog any more.
+  const searchable = [...inventory, ...closedRows.filter(r => !catalog.has(r.brand)).map(r => ({ brand_code: r.brand, ...r.item }) as ItemBusca)]
+  const found = query.trim() ? new Set(filterItems(searchable, query).map(i => i.brand_code)) : null
   const visible = rows
     .filter(r => (team === 'all' || r.team.teamId === team) && (show === 'all' || r.status === show) && (!found || found.has(r.brand)))
     .sort((a, b) => (changed.get(b.key) ?? 0) - (changed.get(a.key) ?? 0)
@@ -113,6 +137,14 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
     <section aria-label="Teams" className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
       {teamIds.map((id, index) => {
         const s = states[index]
+        const sealed = closed.find(c => c.teamId === id)
+        if (!s && sealed) return <div key={id} data-team-card={sealed.name} data-phase="closed" className="flex flex-col gap-2.5 rounded-md border border-line bg-surface p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <strong className="font-display text-2xl font-bold uppercase">{sealed.name}</strong>
+            <Tag tone="ok">{PHASE_LABEL.closed}</Tag>
+          </div>
+          <span className="text-[13px] text-ink-2">Final result, read-only: the same numbers as the final Excel.</span>
+        </div>
         if (!s) return <div key={id} className="rounded-md border border-line bg-surface p-3.5 text-[15px] text-ink-2">A team is closed or unavailable.</div>
         const teamRows = rows.filter(r => r.team.teamId === id)
         const equal = teamRows.filter(r => r.status === 'equal' || r.status === 'tolerance' || r.status === 'reconciled').length
@@ -141,7 +173,8 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
     <div className="flex flex-wrap items-center gap-3">
       <div role="group" aria-label="Team" className="flex flex-wrap rounded-md bg-ground-2 p-[3px]">
         <button type="button" aria-pressed={team === 'all'} className={segment(team === 'all')} onClick={() => setTeam('all')}>All teams</button>
-        {live.map(s => <button key={s.teamId} type="button" aria-pressed={team === s.teamId} className={segment(team === s.teamId)} onClick={() => setTeam(s.teamId)}>{s.teamName}</button>)}
+        {teamIds.map(id => live.find(s => s.teamId === id)?.teamName ?? closed.find(c => c.teamId === id)?.name).map((name, i) =>
+          name && <button key={teamIds[i]} type="button" aria-pressed={team === teamIds[i]} className={segment(team === teamIds[i])} onClick={() => setTeam(teamIds[i])}>{name}</button>)}
       </div>
       <div role="group" aria-label="Status" className="flex rounded-md bg-ground-2 p-[3px]">
         <button type="button" aria-pressed={show === 'all'} className={segment(show === 'all')} onClick={() => setShow('all')}>Everything</button>
@@ -165,7 +198,7 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
         <tbody>
           {visible.map(row => {
             const bpu = row.item?.bpu ?? 1
-            return <tr key={row.key + ':' + (changed.get(row.key) ?? 0)} className={'border-t border-ground-2 ' + (changed.has(row.key) ? 'cs-flash ' : '') + (row.status === 'different' ? 'bg-[#FFF4EC]' : '')}>
+            return <tr key={row.key + ':' + (changed.get(row.key) ?? 0)} data-team={row.team.teamName} data-brand={row.brand} data-status={row.status} className={'border-t border-ground-2 ' + (changed.has(row.key) ? 'cs-flash ' : '') + (row.status === 'different' ? 'bg-[#FFF4EC]' : '')}>
               <td className="px-3 py-2.5"><Tag tone="dark">{row.team.teamName}</Tag></td>
               <td className="px-3 py-2.5"><span className="font-mono text-xs font-semibold text-ink-2">{row.brand}</span><br /><strong>{row.item?.brand_name ?? '—'}</strong></td>
               <td className="px-3 py-2.5">{row.item?.bins.map(b => <span key={b} className="mr-1 rounded-sm border-[1.5px] border-ink bg-line px-1.5 py-0.5 font-mono text-[13px] font-semibold">{b}</span>)}</td>

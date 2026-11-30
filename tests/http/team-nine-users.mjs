@@ -213,11 +213,40 @@ try {
     await t.independent.p.getByText('All signatures received. Waiting for the admin to close the team.', { exact: true }).waitFor()
   }))
 
-  await phase('both admins close their team at the same time', () => all(teams, async t => {
-    await pace()
-    await t.admin.p.getByRole('button', { name: 'Confirm and close team', exact: true }).click(); await confirmInApp(t.admin.p)
-    await t.admin.p.waitForURL(base + '/admin/sessao/' + session.id + '/equipes')
-  }))
+  await phase('both admins close their team at the same time; an open live table keeps them as Closed', async () => {
+    // A second tab of admin 2 watches the live table while the teams close: no reload allowed.
+    const watcher = await admin2.context.newPage()
+    await watcher.goto(base + '/admin/sessao/' + session.id + '/ao-vivo')
+    for (const t of teams) await watcher.locator('tr[data-team="' + t.name + '"]').first().waitFor()
+    await all(teams, async t => {
+      await pace()
+      await t.admin.p.getByRole('button', { name: 'Confirm and close team', exact: true }).click(); await confirmInApp(t.admin.p)
+      await t.admin.p.waitForURL(base + '/admin/sessao/' + session.id + '/equipes')
+    })
+    for (const t of teams) {
+      await watcher.locator('[data-team-card="' + t.name + '"][data-phase="closed"]').waitFor()
+      assert.ok(await watcher.locator('tr[data-team="' + t.name + '"]').count() > 0, t.name + ' rows kept after closing')
+    }
+    await watcher.close()
+  })
+
+  // Item 3 of the findings of 02/11: a closed team stays in the live table, read-only, with the
+  // numbers of the final Excel (its sealed result), instead of disappearing.
+  const FINAL = [{ equal: [1, 3], reconciled: { 2: '2+5', 4: '1+1' } }, { equal: [3, 5], reconciled: { 6: '1+1' } }]
+  const closedLive = async p => {
+    await p.goto(base + '/admin/sessao/' + session.id + '/ao-vivo')
+    for (const [i, t] of teams.entries()) {
+      await p.locator('[data-team-card="' + t.name + '"][data-phase="closed"]').waitFor()
+      for (const n of FINAL[i].equal) await p.locator('tr[data-team="' + t.name + '"][data-brand="' + code(n) + '"][data-status="equal"]').waitFor()
+      for (const [n, value] of Object.entries(FINAL[i].reconciled)) {
+        const row = p.locator('tr[data-team="' + t.name + '"][data-brand="' + code(n) + '"][data-status="reconciled"]')
+        await row.getByText(value, { exact: true }).last().waitFor()
+      }
+      assert.equal(await p.locator('tr[data-team="' + t.name + '"]').count(), FINAL[i].equal.length + Object.keys(FINAL[i].reconciled).length)
+    }
+    assert.equal(await p.getByText('A team is closed or unavailable.').count(), 0)
+  }
+  await phase('closed teams stay in the live table with their final result', async () => { await closedLive(admin2.p); await pace() })
 
   await phase('both admins press "close the count" at the same time; it closes once', async () => {
     await all([admin1, admin2], async a => {
@@ -232,6 +261,8 @@ try {
     await all([admin1, admin2], a => a.p.locator('[data-closing="closed"]').waitFor())
     assert.equal(checked(await db.from('team_session_results').select('session_id').eq('session_id', session.id)).length, 1)
   })
+
+  await phase('after the session closes, the live table still shows the final result', async () => { await closedLive(admin1.p); await pace() })
 
   await phase('final Excel: team results added across teams, P7 not counted', async () => {
     const res = await admin1.p.request.get(base + '/api/sessao/' + session.id + '/team-export')

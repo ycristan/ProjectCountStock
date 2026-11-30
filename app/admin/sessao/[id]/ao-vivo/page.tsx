@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { readTeamCount, readTeamInventory } from '@/actions/team-count'
+import { readClosedTeamResults } from '@/actions/team-session'
 import { isAdmin } from '@/lib/authorization'
 import { createClient } from '@/lib/supabase-server'
 import { PageTop } from '@/components/ui'
@@ -23,5 +24,8 @@ export default async function AllTeamsLivePage({ params }: { params: Promise<{ i
   // a closed team no longer reads it, so take the first team that still can.
   let inventory = null
   for (const teamId of teamIds) if ((inventory = await readTeamInventory(teamId))) break
-  return <AllTeamsLive sessionId={id} sessionTitle={session?.title ?? null} teamIds={teamIds} initial={states} inventory={inventory ?? []} />
+  // A closed team no longer has a live read; it shows its sealed final result instead (item 3, 02/11).
+  const closed = await readClosedTeamResults(teamIds.filter((_, i) => !states[i]))
+  return <AllTeamsLive sessionId={id} sessionTitle={session?.title ?? null} teamIds={teamIds} initial={states}
+    initialClosed={closed ?? []} inventory={inventory ?? []} />
 }

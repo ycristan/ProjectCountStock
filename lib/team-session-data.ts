@@ -53,6 +53,30 @@ export async function loadTeamSessionReport(db: Db, sessionId: string) {
   return { warehouseName: result.warehouse_name as string, acknowledgedAt: result.acknowledged_at as string, teams, consolidated }
 }
 
+// Sealed result of closed teams, read like the final Excel (team_result_items of the accepted
+// version), so the live table can keep showing a team after it closes (findings of 02/11, item 3).
+export type ClosedTeam = Omit<TeamReport, 'items'> & { items: (TeamReport['items'][number] & { bin_locations: string[] })[] }
+export async function loadClosedTeamResults(db: Db, teamIds: string[]): Promise<ClosedTeam[]> {
+  if (!teamIds.length) return []
+  const flows = (await all<{ team_id: string; phase: string; result_version_id: string | null }>(db, 'team_flows',
+    'team_id,phase,result_version_id', 'team_id', teamIds)).filter(f => f.phase === 'closed' && f.result_version_id)
+  if (!flows.length) return []
+  const versionIds = flows.map(f => f.result_version_id!)
+  const [teams, versions, items, recounts] = await Promise.all([
+    all<{ id: string; team_name: string }>(db, 'teams', 'id,team_name', 'id', flows.map(f => f.team_id)),
+    all<{ id: string; participants: TeamReport['participants'] }>(db, 'team_result_versions', 'id,participants', 'id', versionIds),
+    all<ClosedTeam['items'][number] & { version_id: string }>(db, 'team_result_items',
+      'version_id,brand_code,brand_name,category,category1,bpu,bin_locations,quantity_units,resolution,source_counts', 'version_id', versionIds),
+    all<{ team_id: string; brand_code: string }>(db, 'team_recount_items', 'team_id,brand_code', 'team_id', flows.map(f => f.team_id)),
+  ])
+  return flows.map(f => ({
+    teamId: f.team_id, name: teams.find(t => t.id === f.team_id)?.team_name ?? '',
+    participants: versions.find(v => v.id === f.result_version_id)?.participants ?? [],
+    items: items.filter(i => i.version_id === f.result_version_id),
+    recounted: [...new Set(recounts.filter(r => r.team_id === f.team_id).map(r => r.brand_code))],
+  }))
+}
+
 type Member = { id: string; team_id: string; user_id: string; display_name: string }
 
 export async function loadTeamAudit(db: Db, sessionId: string) {
