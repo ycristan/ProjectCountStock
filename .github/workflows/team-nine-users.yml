@@ -1,4 +1,4 @@
-name: Nine users at the same time
+name: Multi-screen browser tests with video
 
 # Two admins and two teams (3 + 4 people) through the real screens at once, in a disposable
 # database with synthetic data. Saves one video per person and a grid video for review.
@@ -12,6 +12,8 @@ on:
       - 'lib/**'
       - 'components/**'
       - 'tests/http/team-nine-users.mjs'
+      - 'tests/http/session-start-video.mjs'
+      - 'tests/http/multi-device.mjs'
       - 'package*.json'
       - '.github/workflows/team-nine-users.yml'
   workflow_dispatch:
@@ -54,18 +56,28 @@ jobs:
 
       - name: Nine users from login to final Excel (disposable only)
         env:
-          VIDEO_DIR: ${{ runner.temp }}/nine-users
+          VIDEO_DIR: ${{ runner.temp }}/videos/nine-users
           VIDEO_PACE_MS: '600'
-          SCREENSHOT_DIR: ${{ runner.temp }}/nine-users/failure
+          SCREENSHOT_DIR: ${{ runner.temp }}/videos/nine-users/failure
         run: node tests/http/team-nine-users.mjs
 
-      # Synthetic run only: no real data, PINs are throwaway.
+      # Start session count: one admin, three teams of three, ten screens (Yuri, 30/11).
+      - name: Start session count with ten screens (disposable only)
+        if: always()
+        env:
+          SKIP_BUILD: '1'
+          VIDEO_DIR: ${{ runner.temp }}/videos/session-start
+          VIDEO_PACE_MS: '700'
+          SCREENSHOT_DIR: ${{ runner.temp }}/videos/session-start/failure
+        run: node tests/http/session-start-video.mjs
+
+      # Proof videos of a synthetic run (no real data, throwaway PINs), kept 90 days.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nine-users-video
-          path: ${{ runner.temp }}/nine-users
-          retention-days: 14
+          name: test-videos
+          path: ${{ runner.temp }}/videos
+          retention-days: 90
           if-no-files-found: ignore
 
       - name: Stop disposable Supabase

@@ -3,22 +3,14 @@
 // screens, from login to the final Excel. Disposable runner only; synthetic data; never a remote URL.
 // VIDEO_DIR set: one video per person plus a 3x3-style grid (nine-users.mp4) for review/tutorials.
 import assert from 'node:assert/strict'
-import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { setTimeout as delay } from 'node:timers/promises'
 import { createClient } from '@supabase/supabase-js'
 import * as XLSX from 'xlsx'
+import { LAPTOP, PHONE, all, base, checked, composeGrid, confirmInApp, disposableSupabase, failureShots, hold,
+  openDevices, options, pace, startApp, until } from './multi-device.mjs'
 
-assert.equal(process.env.GITHUB_ACTIONS, 'true', 'Disposable runner required')
-const status = JSON.parse(execFileSync('supabase', ['status', '-o', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }))
-assert.equal(new URL(status.API_URL).origin, 'http://127.0.0.1:54321')
-const base = 'http://127.0.0.1:3100'
-const options = { auth: { persistSession: false, autoRefreshToken: false } }
-const db = createClient(status.API_URL, status.SERVICE_ROLE_KEY, options)
-const checked = r => { if (r.error) throw new Error('Fixture failed: ' + r.error.message); return r.data }
+const { status, db } = disposableSupabase()
 const videoDir = process.env.VIDEO_DIR
-const pace = () => delay(Number(process.env.VIDEO_PACE_MS ?? 0)) // readable video; everyone still acts at once
 
 // Fixture: one warehouse, seven active products (BPU 10, pallet 5). P7 is counted by nobody.
 const suffix = randomUUID().slice(0, 6)
@@ -48,15 +40,7 @@ const TEAMS = [
 // R13: inside a team compare, across teams add. P3 is counted by both teams.
 const EXPECTED = { 1: [3, 0], 2: [2, 5], 3: [6, 0], 4: [1, 1], 5: [6, 2], 6: [1, 1], 7: [0, 0] }
 
-const env = { ...process.env, NEXT_PUBLIC_SUPABASE_URL: status.API_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY,
-  SUPABASE_SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY, VERCEL_ENV: 'preview', NEXT_TELEMETRY_DISABLED: '1', TEAM_SETUP_ENABLED: 'true' }
-delete env.NEXT_PUBLIC_SENTRY_DSN; delete env.SENTRY_AUTH_TOKEN
-if (!process.env.SKIP_BUILD) execFileSync('npm', ['run', 'build'], { env, stdio: 'inherit', timeout: 300000 })
-const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3100'], { env, stdio: 'pipe' })
-let appLog = '' // in memory only: never publish cookies, keys or PINs
-for (const s of [app.stdout, app.stderr]) s.on('data', c => { appLog = (appLog + c).slice(-20000) })
-const { chromium } = await import('/tmp/count-stock-browser/node_modules/playwright/index.mjs')
-const browser = await chromium.launch()
+const { browser, stop, lastLog } = await startApp(status)
 const started = Date.now(), timings = []
 let stage = 'start'
 const phase = async (name, work) => {
@@ -64,41 +48,13 @@ const phase = async (name, work) => {
   console.log('PASS: ' + name)
 }
 const serverErrors = [], clicks = { accept: 0 }
-const PHONE = { width: 390, height: 844 }, LAPTOP = { width: 1280, height: 800 }
-async function device(label, size) {
-  if (videoDir) mkdirSync(videoDir + '/raw/' + label, { recursive: true })
-  const context = await browser.newContext({ viewport: size, ...(videoDir ? { recordVideo: { dir: videoDir + '/raw/' + label, size } } : {}) })
-  // Name badge for the video only; aria-hidden and click-through, so no check can see or hit it.
-  if (videoDir) await context.addInitScript(text => addEventListener('DOMContentLoaded', () => {
-    const badge = document.createElement('div'); badge.textContent = text; badge.setAttribute('aria-hidden', 'true')
-    badge.style.cssText = 'position:fixed;top:4px;right:4px;z-index:99999;pointer-events:none;background:#E4572E;color:#fff;font:600 13px system-ui;padding:3px 8px;border-radius:4px'
-    document.body.appendChild(badge)
-  }), label)
-  const p = await context.newPage(); p.setDefaultTimeout(60000)
-  p.on('response', r => { if (r.status() >= 500) serverErrors.push(label + ' ' + r.status() + ' ' + new URL(r.url()).pathname) })
-  return { label, context, p }
-}
-const confirmInApp = async p => { await p.locator('dialog[open] [data-confirm]').click(); await p.locator('dialog[open]').waitFor({ state: 'detached' }) }
-const hold = async (p, name) => {
-  await p.getByRole('button', { name, exact: true }).focus(); await p.keyboard.down('Space'); await delay(4300); await p.keyboard.up('Space')
-}
 const cells = (p, brand) => p.locator('tr[data-brand="' + brand + '"] td').evaluateAll(tds => tds.slice(1, -1).map(td => td.textContent.trim()))
-async function until(check, label) {
-  for (let i = 0; i < 240; i++) { if (await check().catch(() => false)) return; await delay(250) }
-  throw new Error('Timed out: ' + label)
-}
-const all = (list, work) => Promise.all(list.map(work))
 
 let admin1, admin2, people = [], teams = []
 try {
-  let ready = false
-  for (let i = 0; i < 60 && !ready; i++) { try { ready = (await fetch(base + '/login')).ok } catch {} if (!ready) await delay(1000) }
-  assert.ok(ready, 'Next server must start')
-  // All nine devices open together, so the videos stay in sync.
-  ;[admin1, admin2, ...people] = await Promise.all([
-    device('Admin 1', LAPTOP), device('Admin 2', LAPTOP),
-    ...['A Independent', 'A Counter 1', 'A Counter 2', 'B Independent', 'B Counter 1', 'B Counter 2', 'B Counter 3'].map(l => device(l, PHONE)),
-  ])
+  ;[admin1, admin2, ...people] = await openDevices(browser, [['Admin 1', LAPTOP], ['Admin 2', LAPTOP],
+    ...['A Independent', 'A Counter 1', 'A Counter 2', 'B Independent', 'B Counter 1', 'B Counter 2', 'B Counter 3'].map(l => [l, PHONE])],
+    videoDir, serverErrors)
   await all([...people.map(x => x.p), admin1.p, admin2.p], p => p.goto(base + '/login'))
 
   await phase('two admins log in at the same time', () => all([admin1, admin2], async (a, i) => {
@@ -150,13 +106,24 @@ try {
     await x.p.getByText('Hello, ' + x.member.name, { exact: true }).waitFor()
   }))
 
-  await phase('each admin starts one team at the same time; everyone opens the team', async () => {
-    await all(teams, async t => {
-      await t.admin.p.goto(base + '/team/' + t.id)
-      await pace()
-      await t.admin.p.getByRole('button', { name: 'Start team counting', exact: true }).click()
-      await t.admin.p.locator('[data-phase="counting"]').waitFor()
+  // "Start session count" (findings of 02/11, item 2): both admins press it at the same moment.
+  await phase('both admins press "Start session count" at the same time; every team starts once', async () => {
+    await all([admin1, admin2], async a => {
+      await a.p.goto(base + '/admin/sessao/' + session.id + '/equipes')
+      await a.p.getByRole('button', { name: 'Start session count', exact: true }).waitFor()
     })
+    await pace()
+    await all([admin1, admin2], async a => {
+      await a.p.getByRole('button', { name: 'Start session count', exact: true }).click(); await confirmInApp(a.p)
+    })
+    const notices = await all([admin1, admin2], async a => {
+      const status = a.p.getByRole('status').filter({ hasText: /^Counting (started for \d teams?|had already started)\.$/ })
+      await status.waitFor(); return status.innerText()
+    })
+    assert.deepEqual(notices.sort(), ['Counting had already started.', 'Counting started for 2 teams.'])
+    for (const t of teams) assert.equal(checked(await db.from('team_flows').select('phase,revision').eq('team_id', t.id).single()).revision, 1)
+    await all([admin1, admin2], a => a.p.getByRole('button', { name: 'Start session count', exact: true }).waitFor({ state: 'detached' }))
+    await all(teams, async t => { await t.admin.p.goto(base + '/team/' + t.id); await t.admin.p.locator('[data-phase="counting"]').waitFor() })
     await all(everyone, async x => { await x.p.goto(base + '/team/' + x.team.id); await x.p.locator('[data-phase="counting"]').waitFor() })
   })
 
@@ -291,30 +258,16 @@ try {
   console.table(timings)
 } catch (error) {
   // Stage only: Playwright messages may echo typed PINs.
-  console.error('Last server log lines:\n' + appLog.split('\n').filter(l => !/@count\.local|password/i.test(l)).slice(-15).join('\n'))
+  console.error('Last server log lines:\n' + lastLog())
   if (serverErrors.length) console.error('Server errors: ' + serverErrors.join('; '))
-  if (process.env.SCREENSHOT_DIR) { // synthetic screens of every device at the failure
-    mkdirSync(process.env.SCREENSHOT_DIR, { recursive: true })
-    await Promise.all([admin1, admin2, ...people].filter(Boolean).map(x =>
-      x.p.screenshot({ path: process.env.SCREENSHOT_DIR + '/failure-' + x.label.replace(/ /g, '-') + '.png', fullPage: true }).catch(() => {})))
-  }
+  await failureShots([admin1, admin2, ...people])
   throw new Error('Nine users test failed at stage: ' + stage + ' [' + error?.name + '] ' + String(error?.message ?? '').split('\n')[0].replace(/\d{4}/g, '####'))
 } finally {
   // Closing the contexts writes the videos.
   await Promise.all([admin1, admin2, ...people].filter(Boolean).map(x => x.context.close()))
   await browser.close()
-  app.kill('SIGTERM')
+  stop()
 }
 
-// Grid: two admin laptops on top, seven phones below, all on the same clock.
-if (videoDir) {
-  const order = ['Admin 1', 'Admin 2', 'A Independent', 'A Counter 1', 'A Counter 2', 'B Independent', 'B Counter 1', 'B Counter 2', 'B Counter 3']
-  const files = order.map(l => { const d = videoDir + '/raw/' + l; return d + '/' + readdirSync(d).find(f => f.endsWith('.webm')) })
-  assert.ok(files.every(existsSync), 'one video per person')
-  const scale = files.map((_, i) => '[' + i + ':v]' + (i < 2 ? 'scale=960:600' : 'scale=274:593') + ',setpts=PTS-STARTPTS[v' + i + ']').join(';')
-  const layout = ['0_0', '960_0', ...[0, 1, 2, 3, 4, 5, 6].map(i => i * 274 + '_600')].join('|')
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...files.flatMap(f => ['-i', f]), '-filter_complex',
-    scale + ';' + order.map((_, i) => '[v' + i + ']').join('') + 'xstack=inputs=9:layout=' + layout + ':fill=black,pad=1920:1200[out]',
-    '-map', '[out]', '-r', '25', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'veryfast', videoDir + '/nine-users.mp4'], { stdio: 'inherit' })
-  console.log('Video: nine-users.mp4 plus one webm per person')
-}
+if (videoDir) composeGrid(videoDir, ['Admin 1', 'Admin 2'],
+  ['A Independent', 'A Counter 1', 'A Counter 2', 'B Independent', 'B Counter 1', 'B Counter 2', 'B Counter 3'], 'nine-users.mp4')

@@ -316,3 +316,7 @@ Consolidado em 2026-10-05 a partir de `docs/`, `.claude/memory/` e das branches 
 ## Vigilância de erros com o Sentry (2026-11-26)
 - Yuri aprovou: o Sentry separa preview de produção também no navegador; falhas que o celular só mostra na tela (leitura da equipe, gravação sem resposta) vão ao Sentry como aviso, uma vez por tipo por página, sem ids de pessoa, nomes, PINs ou dados; alerta por e-mail para todo problema novo em produção; monitor de disponibilidade do `/login`; o agente confere o Sentry no início de cada sessão (CLAUDE.md).
 - Mapas de código (stack legível) ficam para depois: precisam de um token do Sentry nas variáveis da Vercel, que o conector não grava.
+
+## Testes de navegador com vídeo no lugar de teste manual (2026-11-30)
+- Yuri: o agente testa as telas com vários aparelhos ao mesmo tempo, como no teste dos 9 usuários, grava cada tela e a grade, e entrega o vídeo como prova de sucesso ou falha. Motivo: cobre mais com menos esforço de Yuri e deixa prova.
+- Roda em banco descartável (CI e container do agente); vídeos guardados 90 dias no artefato `test-videos` do CI. Não prova a produção: aplicação de migration e configuração continuam conferidas pelos conectores, e o que só existe fora do sistema (impressão, importação em outro sistema) segue como teste manual.
