@@ -17,7 +17,7 @@ function cards(job: SetupJob): Credencial[] {
 }
 
 export async function readTeamSetup(sessionId: string) {
-  if (process.env.TEAM_SETUP_ENABLED !== 'true' || !(await isAdmin())) return { error: 'Not authorized.' }
+  if (process.env.TEAM_SETUP_ENABLED !== 'true' || !(await isAdmin())) return { error: 'Not authorised.' }
   const db = await createClient()
   const { data, error } = await db.rpc('read_team_setup', { p_session: sessionId })
   if (error) {
@@ -32,7 +32,7 @@ export async function readTeamSetup(sessionId: string) {
 export async function createTeamSetup(sessionId: string, draft: TeamDraft[]): Promise<{
   error?: string; draft?: TeamDraft[]; credenciais?: Credencial[]
 }> {
-  if (process.env.TEAM_SETUP_ENABLED !== 'true' || !(await isAdmin())) return { error: 'Not authorized.' }
+  if (process.env.TEAM_SETUP_ENABLED !== 'true' || !(await isAdmin())) return { error: 'Not authorised.' }
   if (!Array.isArray(draft) || !draft.length || draft.some(t => !t || typeof t.name !== 'string' || !t.name.trim() ||
     !Array.isArray(t.members) || t.members.length < 3 ||
     t.members.filter(m => m?.role === 'independent').length !== 1 ||

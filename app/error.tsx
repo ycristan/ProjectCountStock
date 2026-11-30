@@ -34,10 +34,10 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         }}
       >
         <h1 style={{ margin: 0, color: '#353535', fontSize: '24px' }}>
-          Não foi possível carregar esta página
+          This page could not be loaded
         </h1>
         <p style={{ color: '#4D4D4D', lineHeight: 1.5 }}>
-          O problema foi registrado para análise. Você pode tentar novamente.
+          The problem has been recorded for review. You can try again.
         </p>
         <button
           type="button"
@@ -52,7 +52,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             fontWeight: 600,
           }}
         >
-          Tentar novamente
+          Try again
         </button>
       </section>
     </main>

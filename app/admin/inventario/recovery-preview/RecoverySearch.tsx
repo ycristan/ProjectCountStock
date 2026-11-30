@@ -18,22 +18,22 @@ export function RecoverySearch({ items, sourceId, targetId }: {
   const visible = after ? projected : items.filter(item => item.warehouse_id === targetId)
   const results = filterItems(visible, query)
   return <section className="flex flex-col gap-3">
-    <div role="group" aria-label="Visão" className={segmentGroupClass + ' w-fit'}>
-      <button type="button" aria-pressed={!after} className={segmentClass(!after)} onClick={() => { setAfter(false); setSelected(null) }}>Antes — dados atuais</button>
-      <button type="button" aria-pressed={after} className={segmentClass(after)} onClick={() => { setAfter(true); setSelected(null) }}>Depois — projeção da recuperação</button>
+    <div role="group" aria-label="View" className={segmentGroupClass + ' w-fit'}>
+      <button type="button" aria-pressed={!after} className={segmentClass(!after)} onClick={() => { setAfter(false); setSelected(null) }}>Before — current data</button>
+      <button type="button" aria-pressed={after} className={segmentClass(after)} onClick={() => { setAfter(true); setSelected(null) }}>After — recovery projection</button>
     </div>
     <p className="m-0 text-[15px] text-ink-2" role="status">
-      {after ? 'Projeção, não aplicada' : 'Inventário atual do destino'}: {visible.length} produtos.
-      Busca: {results.length} resultado(s), {results.filter(item => item.brand_active !== false).length} ativo(s), {results.filter(item => item.brand_active === false).length} inativo(s).
+      {after ? 'Projection, not applied' : 'Current destination inventory'}: {visible.length} products.
+      Search: {results.length} result(s), {results.filter(item => item.brand_active !== false).length} active, {results.filter(item => item.brand_active === false).length} inactive.
     </p>
     <SearchInput value={query} onChange={value => { setQuery(value); setSelected(null) }} />
     <ResultList items={results} onSelect={setSelected} />
-    {results.length === 0 && <p className="m-0 text-[15px] text-ink-2">Nenhum produto encontrado.</p>}
+    {results.length === 0 && <p className="m-0 text-[15px] text-ink-2">No products found.</p>}
     {selected && <aside aria-label="Product details" className={cardClass + ' flex flex-col gap-1 p-4'}>
       <h2 className="m-0 font-display text-2xl font-bold uppercase">{selected.brand_code} — {selected.brand_name}</h2>
       <p className="m-0">BPU: {selected.bpu} · Pallet Size: {selected.pallet_size} · Weight AVG: {selected.weight_avg}</p>
       <p className="m-0">BIN: {selected.bins.join(', ') || '—'}</p>
-      <Notice tone="warn">Somente consulta. Nenhuma contagem será gravada nesta tela.</Notice>
+      <Notice tone="warn">Read-only. No count is saved on this screen.</Notice>
     </aside>}
   </section>
 }

@@ -91,7 +91,7 @@ export default async function ReconciliacaoPage({
     <ReconciliacaoClient
       sessionId={sessionId}
       teamId={teamId}
-      teamName={team?.team_name ?? 'Equipe'}
+      teamName={team?.team_name ?? 'Team'}
       teamStatus={team?.status ?? 'reconciliando'}
       items={items}
       counterNames={counterNames}

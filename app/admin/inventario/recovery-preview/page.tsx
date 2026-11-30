@@ -25,7 +25,7 @@ export default async function RecoveryPreview({ searchParams }: {
   if (!uuid.test(source) || !uuid.test(target) || source === target) notFound()
   const db = await createClient()
   const { data: warehouses, error } = await db.from('warehouses').select('id, name').in('id', [source, target])
-  if (error) throw new Error('Não foi possível consultar as warehouses.')
+  if (error) throw new Error('The warehouses could not be read.')
   const origin = warehouses?.find(row => row.id === source)
   const destination = warehouses?.find(row => row.id === target)
   if (!origin || !destination) notFound()
@@ -45,13 +45,13 @@ export default async function RecoveryPreview({ searchParams }: {
   }))
   const moving = rows.filter(row => row.warehouse_id === source)
   return <div>
-    <PageTop back={{ href: '/admin/inventario', label: 'Inventory' }} title="Conferência da recuperação do inventário" />
+    <PageTop back={{ href: '/admin/inventario', label: 'Inventory' }} title="Inventory recovery check" />
     <div className="mb-5 flex flex-col gap-2 rounded-md border-2 border-ink bg-diff/10 p-4 text-[15px]">
-      <strong className="font-display text-xl font-bold uppercase">PREVIEW SOMENTE LEITURA — NÃO APLICADA</strong>
-      <p className="m-0">Esta tela consulta os dados reais e projeta a recuperação. Não cria sessões, não registra contagens e não altera o banco.</p>
-      <p className="m-0">{origin.name} → {destination.name}: {moving.length} produtos seriam reunidos no destino; {moving.filter(row => row.brand_active).length} ativos da origem passariam a inativos.</p>
-      <p className="m-0">A origem vazia deixará de ser oferecida para novas contagens após a recuperação e publicação. Sessões e relatórios antigos serão preservados.</p>
-      <p className="m-0">Esta conferência não substitui o teste de gravação, executado apenas no banco descartável do CI.</p>
+      <strong className="font-display text-xl font-bold uppercase">READ-ONLY PREVIEW — NOT APPLIED</strong>
+      <p className="m-0">This screen reads the real data and projects the recovery. It does not create sessions, record counts or change the database.</p>
+      <p className="m-0">{origin.name} → {destination.name}: {moving.length} products would be gathered in the destination; {moving.filter(row => row.brand_active).length} active products from the source would become inactive.</p>
+      <p className="m-0">The empty source will no longer be offered for new counts once the recovery is applied and published. Old sessions and reports are kept.</p>
+      <p className="m-0">This check does not replace the write test, which runs only in the disposable CI database.</p>
     </div>
     <RecoverySearch items={items} sourceId={source} targetId={target} />
   </div>

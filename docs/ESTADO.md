@@ -10,11 +10,12 @@ Próxima contagem oficial de equipes: **02/01/2027**. Datas-limite (entregar ant
 Plano B: sem fluxo novo pronto em 27/11, contar 02/01 no fluxo antigo (já com a correção do Independente).
 
 ## Em produção
-`main` com fluxo novo ligado (`TEAM_SETUP_ENABLED=true` desde 29/10), painel do admin, contagem ao vivo, Inventory com abas por warehouse, Audit Inventory gravado pelo banco (#119), Auditor (#122), assinatura no próprio aparelho (#124), título obrigatório (#125), teste automático com 9 usuários + repetição automática de Finish/Accept (#127), Excel em inglês com Note na importação, Excel do Solo corrigido e vigilância de erros no Sentry (#128). Backup diário desde 28/10. Solo é usado quase todo dia.
+`main` com fluxo novo ligado (`TEAM_SETUP_ENABLED=true` desde 29/10), painel do admin, contagem ao vivo, Inventory com abas por warehouse, Audit Inventory gravado pelo banco (#119), Auditor (#122), assinatura no próprio aparelho (#124), título obrigatório (#125), teste automático com 9 usuários + repetição automática de Finish/Accept (#127), Excel em inglês com Note na importação, Excel do Solo corrigido e vigilância de erros no Sentry (#128), mapas de código no Sentry (#129). Backup diário desde 28/10. Solo é usado quase todo dia.
 Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e importação da aba com 5 colunas).
 
-## Em andamento — mapas de código no Sentry
-`SENTRY_AUTH_TOKEN` cadastrado por Yuri na Vercel (Production e Preview) em 30/11. O build envia os mapas ao Sentry e os apaga em seguida; sem o token (CI, local) o envio é pulado.
+## Em andamento — varredura de idioma (inglês britânico)
+Telas de erro gerais, conferência de recuperação (só preview), descrição do site e "Not authorised" traduzidos. Um teste (`tests/inventory/ui-language.test.mjs`) falha se texto com acento português, palavras portuguesas comuns ou grafia americana voltar ao código das telas.
+Fora desta PR: 13 mensagens do banco com "authorized" (precisam de migration; as telas de equipe já as trocam por texto próprio) e o modelo do e-mail do Solo, que fica no painel do EmailJS e não foi conferido.
 
 ## Decisões pendentes de Yuri
 - Tolerância em gramas (`default_tolerance_g`, `tolerance_g`): só o fluxo antigo usa; remover com ele depois de 02/01.
@@ -22,7 +23,6 @@ Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e import
 - O título da sessão não aparece no Auditor, nas telas dos contadores nem no nome do Excel: só se Yuri pedir.
 
 ## Próximo (até o congelamento de 12/12, ordem recomendada)
-- Varredura de idioma: todo texto da aplicação em inglês britânico (PRODUTO.md); ~60 textos em português.
 - Item 2 de TEAM_COUNT_PLAN.md, "Achados do teste de Yuri em 02/11": iniciar a sessão inteira de uma vez.
 - Item 3 do mesmo trecho (tabela depois do encerramento), se couber.
 - Tela Audit Inventory (INVENTORY_WAREHOUSES.md §1, PR 6): depois de 02/01.

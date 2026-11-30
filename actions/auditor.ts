@@ -19,7 +19,7 @@ export async function readAuditorAccess(sessionId: string): Promise<AuditorAcces
 }
 
 export async function createAuditorAccess(sessionId: string): Promise<{ error?: string; access?: AuditorAccess }> {
-  if (!(await isAdmin())) return { error: 'Not authorized.' }
+  if (!(await isAdmin())) return { error: 'Not authorised.' }
   const admin = createAdminClient()
   const { data: session } = await admin.from('count_sessions').select('status').eq('id', sessionId).maybeSingle()
   if (!session || session.status === 'fechada') return { error: 'Session is not open.' }
@@ -59,7 +59,7 @@ export async function createAuditorAccess(sessionId: string): Promise<{ error?: 
 }
 
 export async function revokeAuditorAccess(sessionId: string): Promise<{ error?: string }> {
-  if (!(await isAdmin())) return { error: 'Not authorized.' }
+  if (!(await isAdmin())) return { error: 'Not authorised.' }
   const { error } = await createAdminClient().from('session_auditors')
     .update({ revoked_at: new Date().toISOString() }).eq('session_id', sessionId).is('revoked_at', null)
   return error ? { error: 'Could not revoke the access. Please retry.' } : {}
