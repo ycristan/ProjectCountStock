@@ -60,7 +60,7 @@ if (target === 'disposable') {
     const email = 'load-' + randomUUID() + '@example.invalid', password = randomUUID() + 'aA!9'
     const user = checked(await db.auth.admin.createUser({ email, password, email_confirm: true })).user
     if (isAdmin) checked(await db.from('app_user_access').insert({ user_id: user.id, access_kind: 'admin' }))
-    return { label, name: label, id: user.id, email, password }
+    return { label, name: label, role: label.includes('Counter') ? 'counter' : 'monitor', id: user.id, email, password }
   }
   admins = await Promise.all([person('admin 1', true), person('admin 2', true)])
   // Teams are guarded against direct API writes; like the other database tests, build them in SQL.
@@ -96,7 +96,7 @@ if (target === 'disposable') {
   const plan = JSON.parse(readFileSync(process.env.LOAD_PLAN, 'utf8'))
   url = plan.url; anon = plan.anon; tare = plan.tare; items = plan.items
   teams = plan.teams.map(t => {
-    const login = m => ({ label: t.name + ' ' + m.name, name: m.name, email: t.pin + m.pin + '@count.local', password: pinPassword(t.pin, m.pin) })
+    const login = m => ({ label: t.name + ' ' + m.name, name: m.name, role: m.role, email: t.pin + m.pin + '@count.local', password: pinPassword(t.pin, m.pin) })
     return { id: t.id, name: t.name, independent: login(t.members.find(m => m.role === 'independent')),
       counters: t.members.filter(m => m.role === 'counter').map(login), products: items }
   })
@@ -109,7 +109,7 @@ async function device(login, teamIds) {
   const signed = await timed('login', () => client.auth.signInWithPassword({ email: login.email, password: login.password }))
   assert.ok(!signed.error, login.label + ' login')
   await client.realtime.setAuth(signed.data.session.access_token)
-  const d = { label: login.label, client, teamIds, reads: 0, events: 0, last: new Map(), subscribed: false }
+  const d = { label: login.label, role: login.role, client, teamIds, reads: 0, events: 0, last: new Map(), subscribed: false }
   let running = false, again = false
   d.reload = async () => {
     if (running) { again = true; return }
@@ -196,7 +196,8 @@ await delay(2000)
 let stale = 0, wrongValues = 0, missing = 0
 for (const t of teams) {
   const want = [...expected.values()].filter(e => e.team === t.id)
-  for (const d of devices.filter(x => x.teamIds.includes(t.id) && !x.label.includes('Counter'))) {
+  // Counters are blind (they see only their own counts): check the Independent and admin screens.
+  for (const d of devices.filter(x => x.teamIds.includes(t.id) && x.role !== 'counter')) {
     const records = d.last.get(t.id)?.records ?? []
     for (const e of want) {
       const counter = d.last.get(t.id)?.members?.find(m => m.name === e.counter)
