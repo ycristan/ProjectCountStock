@@ -60,7 +60,7 @@ if (target === 'disposable') {
     const email = 'load-' + randomUUID() + '@example.invalid', password = randomUUID() + 'aA!9'
     const user = checked(await db.auth.admin.createUser({ email, password, email_confirm: true })).user
     if (isAdmin) checked(await db.from('app_user_access').insert({ user_id: user.id, access_kind: 'admin' }))
-    return { label, id: user.id, email, password }
+    return { label, name: label, id: user.id, email, password }
   }
   admins = await Promise.all([person('admin 1', true), person('admin 2', true)])
   // Teams are guarded against direct API writes; like the other database tests, build them in SQL.
@@ -96,7 +96,7 @@ if (target === 'disposable') {
   const plan = JSON.parse(readFileSync(process.env.LOAD_PLAN, 'utf8'))
   url = plan.url; anon = plan.anon; tare = plan.tare; items = plan.items
   teams = plan.teams.map(t => {
-    const login = m => ({ label: t.name + ' ' + m.name, email: t.pin + m.pin + '@count.local', password: pinPassword(t.pin, m.pin) })
+    const login = m => ({ label: t.name + ' ' + m.name, name: m.name, email: t.pin + m.pin + '@count.local', password: pinPassword(t.pin, m.pin) })
     return { id: t.id, name: t.name, independent: login(t.members.find(m => m.role === 'independent')),
       counters: t.members.filter(m => m.role === 'counter').map(login), products: items }
   })
@@ -150,6 +150,17 @@ await Promise.all([
 console.log('Devices connected: ' + devices.length + ' (' + devices.filter(d => d.subscribed).length + ' live connections) in ' + ((Date.now() - started) / 1000).toFixed(1) + ' s')
 await Promise.all(devices.map(d => d.reload()))
 
+// Like the real day: every phone waits on "Not started" until the admin presses Start session count.
+if (target === 'production') {
+  console.log('Waiting for "Start session count"...')
+  const waitUntil = Date.now() + 15 * 60000
+  while (!teams.every(t => devices.some(d => d.teamIds[0] === t.id && d.last.get(t.id)?.phase === 'counting'))) {
+    assert.ok(Date.now() < waitUntil, 'Start session count was not pressed within 15 minutes')
+    await delay(1000)
+  }
+  console.log('Started: every team is counting (' + ((Date.now() - started) / 1000).toFixed(1) + ' s after connecting)')
+}
+
 // ---- counting ------------------------------------------------------------------------------
 const expected = new Map() // team:counter:brand -> { quantity, revision }
 const stopAt = Date.now() + SECONDS * 1000
@@ -162,14 +173,15 @@ await Promise.all(teams.flatMap(t => t.counters.map(async (c, ci) => {
     const item = queue.length ? queue.pop() : t.products[Math.floor(Math.random() * t.products.length)]
     const key = t.id + ':' + ci + ':' + item.brand_code
     const prev = expected.get(key)
-    const cases = Math.floor(Math.random() * 30), units = Math.floor(Math.random() * item.bpu)
+    // BPU 1 takes units only; otherwise cases plus loose units below one case.
+    const cases = item.bpu === 1 ? 0 : Math.floor(Math.random() * 30), units = item.bpu === 1 ? Math.floor(Math.random() * 200) : Math.floor(Math.random() * item.bpu)
     const r = await timed('save count', () => d.client.rpc('save_team_count', {
       p_team: t.id, p_command: randomUUID(), p_brand: item.brand_code, p_revision: prev ? prev.revision : null,
       p_pallets: 0, p_cases: cases, p_units: units, p_weight: false,
       p_bpu: item.bpu, p_pallet_size: item.pallet_size, p_weight_avg: item.weight_avg, p_tare: tare, p_weighing: null,
     }))
     saves++
-    if (!r.error) expected.set(key, { quantity: cases * item.bpu + units, revision: r.data.revision, team: t.id, counter: c.label, brand: item.brand_code })
+    if (!r.error) expected.set(key, { quantity: cases * item.bpu + units, revision: r.data.revision, team: t.id, counter: c.name, brand: item.brand_code })
     void d.reload() // the counter screen refreshes after its own save
     await delay(PAUSE[0] + Math.random() * (PAUSE[1] - PAUSE[0]))
   }
