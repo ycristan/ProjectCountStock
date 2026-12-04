@@ -65,7 +65,8 @@ try {
       await x.p.locator('[data-phase="counting"]').waitFor()
     })
     await admin.p.goto(base + '/admin/sessao/' + session.id + '/ao-vivo')
-    await admin.p.getByText(code, { exact: false }).first().waitFor()
+    // No product row before the first count: the team card is there from the start.
+    await admin.p.locator('section[aria-label="Teams"]').getByText('Team A', { exact: true }).waitFor()
   })
 
   await phase('both counters count; the live view shows each count without a reload', async () => {
