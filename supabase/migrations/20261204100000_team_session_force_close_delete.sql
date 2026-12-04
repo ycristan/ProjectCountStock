@@ -18,6 +18,9 @@ create table public.team_session_force_closes (
 );
 alter table public.team_session_force_closes enable row level security;
 revoke all on public.team_session_force_closes from public, anon, authenticated;
+-- guard_legacy_team_flow_write runs as the caller: it must be able to look here. No policy,
+-- so a caller sees no row; the forced close itself runs as the function owner.
+grant select on public.team_session_force_closes to authenticated;
 
 -- Same guard as before, plus: a forced close may set the session to 'fechada'.
 create or replace function private.guard_legacy_team_flow_write()
