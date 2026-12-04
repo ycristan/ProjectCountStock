@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button, Tag, buttonClass, cardClass } from '@/components/ui'
+import { useConfirm } from '@/components/confirm'
 import { forcarFecharSessao, deletarSessao } from '@/actions/sessao'
 
 type Session = { id: string; created_at: string; status: string; title: string | null; warehouse: string | null; href: string }
@@ -15,11 +16,15 @@ export function SessoesClient({ sessoes }: { sessoes: Session[] }) {
   const [deleteModal, setDeleteModal] = useState<Session | null>(null)
   const [deleteTeams, setDeleteTeams] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [confirm, confirmDialog] = useConfirm()
 
-  function handleForceClose(s: Session) {
+  async function handleForceClose(s: Session) {
+    if (!(await confirm({ title: 'Force close?', text: 'Counting stops for every team and nobody can log in to this session again. Counts stay for the Audit Count; there is no final result.', confirm: 'Force close' }))) return
     setClosingId(s.id)
     startTransition(async () => {
-      await forcarFecharSessao(s.id)
+      const result = await forcarFecharSessao(s.id)
+      setNotice(result.error ?? 'Session closed.')
       setClosingId(null)
       router.refresh()
     })
@@ -28,7 +33,8 @@ export function SessoesClient({ sessoes }: { sessoes: Session[] }) {
   async function handleDelete() {
     if (!deleteModal) return
     setDeleting(true)
-    await deletarSessao(deleteModal.id, deleteTeams)
+    const result = await deletarSessao(deleteModal.id, deleteTeams)
+    setNotice(result.error ?? 'Session deleted.')
     setDeleting(false)
     setDeleteModal(null)
     router.refresh()
@@ -44,6 +50,8 @@ export function SessoesClient({ sessoes }: { sessoes: Session[] }) {
 
   return (
     <>
+      {confirmDialog}
+      {notice && <p role="status" className="m-0 mb-3 rounded-md border border-line-2 bg-ground-2 px-3 py-2 text-[15px]">{notice}</p>}
       <div className="flex flex-col gap-3">
         {sessoes.map((s) => (
           <div key={s.id} className={cardClass + ' flex flex-wrap items-center justify-between gap-3 p-3.5'}>
@@ -54,9 +62,9 @@ export function SessoesClient({ sessoes }: { sessoes: Session[] }) {
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2">
               <Link href={s.href} className={buttonClass('outline', 'sm') + ' no-underline'}>Live Count</Link>
-              <Button variant="quiet" size="sm" onClick={() => handleForceClose(s)} disabled={closingId === s.id}>
+              {s.status !== 'fechada' && <Button variant="quiet" size="sm" onClick={() => handleForceClose(s)} disabled={closingId === s.id}>
                 {closingId === s.id ? '...' : 'Force Close'}
-              </Button>
+              </Button>}
               <Button variant="danger" size="sm" onClick={() => { setDeleteTeams(false); setDeleteModal(s) }}>Delete</Button>
             </div>
           </div>

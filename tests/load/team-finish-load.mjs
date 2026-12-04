@@ -7,6 +7,7 @@
 // The admin steps stay with a real admin (the script waits for them). A "team changed" conflict
 // (40001) is retried with the current revision, as the screens do. Never logs PINs or tokens.
 // Production only with LOAD_TARGET=production, LOAD_CONFIRM=TESTE and the plan file of team-load.mjs.
+// LOAD_SERIAL=1 (04/12): just finish the session, gently: one login at a time, one team at a time.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -30,10 +31,13 @@ const timed = async (op, call) => {
 }
 const pct = (l, p) => { const s = [...l].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : 0 }
 const item = code => plan.items.find(i => i.brand_code === code)
+const serial = process.env.LOAD_SERIAL === '1'
+const each = async (list, work) => { if (!serial) return Promise.all(list.map(work)); const out = []; for (const x of list) out.push(await work(x)); return out }
+const jitter = ms => serial ? 0 : Math.random() * ms
 
 // People log in over about a minute, not in the same millisecond; a slow login is retried.
 async function login(team, m) {
-  await delay(Math.random() * 60000)
+  await delay(serial ? 1500 : Math.random() * 60000)
   const client = createClient(plan.url, plan.anon, options)
   for (let i = 0; ; i++) {
     const r = await timed('login', () => client.auth.signInWithPassword({ email: team.pin + m.pin + '@count.local', password: pinPassword(team.pin, m.pin) }))
@@ -67,17 +71,17 @@ const waitPhase = async (db, id, phase, minutes) => {
 }
 
 const started = Date.now()
-const teams = await Promise.all(plan.teams.map(async t => ({
-  ...t, counters: await Promise.all(t.members.filter(m => m.role === 'counter').map(async m => ({ ...m, db: await login(t, m) }))),
+const teams = await each(plan.teams, async t => ({
+  ...t, counters: await each(t.members.filter(m => m.role === 'counter'), async m => ({ ...m, db: await login(t, m) })),
   independent: await (async m => ({ ...m, db: await login(t, m) }))(t.members.find(m => m.role === 'independent')),
-})))
+}))
 console.log('Logged in: ' + teams.length + ' teams, ' + teams.reduce((s, t) => s + t.counters.length + 1, 0) + ' people')
 
 // 1. Every counter asks to finish while every Independent accepts as requests arrive.
-await Promise.all(teams.map(async t => {
+await each(teams, async t => {
   const ind = t.independent.db
   await Promise.all([
-    ...t.counters.map(async c => { await delay(Math.random() * 30000); const done = await read(c.db, t.id); if (done.finishState !== 'counting') return; await withRevision('finish request', c.db, t.id, s =>
+    ...t.counters.map(async c => { await delay(jitter(30000)); const done = await read(c.db, t.id); if (done.finishState !== 'counting') return; await withRevision('finish request', c.db, t.id, s =>
       c.db.rpc('request_team_finish', { p_team: t.id, p_membership: s.membershipId, p_expected_revision: s.revision, p_command: randomUUID() })) }),
     (async () => {
       const until = Date.now() + 10 * 60000
@@ -92,12 +96,12 @@ await Promise.all(teams.map(async t => {
       }
     })(),
   ])
-}))
+})
 console.log('PASS: every finish requested and accepted; all teams checking differences (' + ((Date.now() - started) / 1000).toFixed(0) + ' s)')
 
 // 2. Each Independent reconciles every difference (the first counter's value) and submits.
 let reconciled = 0
-await Promise.all(teams.map(async t => {
+await each(teams, async t => {
   const ind = t.independent.db
   if ((await read(ind, t.id)).phase !== 'reconciling') return // already submitted in an earlier run
   let comparison
@@ -115,12 +119,13 @@ await Promise.all(teams.map(async t => {
     reconciled++
   }
   await withRevision('submit', ind, t.id, s => ind.rpc('submit_team_reconciliation', { p_team: t.id, p_expected_revision: s.revision, p_command: randomUUID() }))
-}))
+  if (serial) console.log(t.name + ': submitted')
+})
 console.log('PASS: ' + reconciled + ' differences reconciled; every team submitted to the admin (' + ((Date.now() - started) / 1000).toFixed(0) + ' s)')
 console.log('ADMIN: press "Accept result" on every team now.')
 
 // 3. As each team is accepted, its counters sign at once and the Independent signs last.
-await Promise.all(teams.map(async t => {
+await each(teams, async t => {
   await waitPhase(t.independent.db, t.id, 'signing', 30)
   const sign = async p => {
     const s = await timed('signing read', () => p.db.rpc('read_team_signing', { p_team: t.id }))
@@ -134,7 +139,7 @@ await Promise.all(teams.map(async t => {
   await Promise.all(t.counters.map(sign))
   await sign(t.independent)
   console.log(t.name + ': all signed')
-}))
+})
 console.log('PASS: every team signed (' + ((Date.now() - started) / 1000).toFixed(0) + ' s)')
 console.log('ADMIN: press "Confirm and close team" on every team, then "Acknowledge and close the count".')
 

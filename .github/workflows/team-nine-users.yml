@@ -13,6 +13,7 @@ on:
       - 'components/**'
       - 'tests/http/team-nine-users.mjs'
       - 'tests/http/session-start-video.mjs'
+      - 'tests/http/session-force-close-video.mjs'
       - 'tests/http/multi-device.mjs'
       - 'package*.json'
       - '.github/workflows/team-nine-users.yml'
@@ -70,6 +71,16 @@ jobs:
           VIDEO_PACE_MS: '700'
           SCREENSHOT_DIR: ${{ runner.temp }}/videos/session-start/failure
         run: node tests/http/session-start-video.mjs
+
+      # Force Close and Delete of a team session; live view re-reads only the changed team (Yuri, 04/12).
+      - name: Force Close and Delete with four screens (disposable only)
+        if: always()
+        env:
+          SKIP_BUILD: '1'
+          VIDEO_DIR: ${{ runner.temp }}/videos/session-force-close
+          VIDEO_PACE_MS: '700'
+          SCREENSHOT_DIR: ${{ runner.temp }}/videos/session-force-close/failure
+        run: node tests/http/session-force-close-video.mjs
 
       # Proof videos of a synthetic run (no real data, throwaway PINs), kept 90 days.
       - uses: actions/upload-artifact@v4

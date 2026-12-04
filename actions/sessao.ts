@@ -285,8 +285,19 @@ export async function confirmarIndependente(teamId: string): Promise<{ error?: s
 
 // ─── Session management ──────────────────────────────────────────────────────
 
+// A session whose teams use the versioned workflow (team_flows) is closed and deleted only by the
+// database functions, with the admin's own session: the legacy writes below are refused there.
+async function isTeamFlowSession(sessionId: string) {
+  const { data } = await createAdminClient().from('teams').select('team_flows!inner(team_id)').eq('session_id', sessionId).limit(1)
+  return !!data?.length
+}
+
 export async function forcarFecharSessao(sessionId: string): Promise<{ error?: string }> {
   if (!(await isAdmin())) return { error: 'Not authorised.' }
+  if (await isTeamFlowSession(sessionId)) {
+    const { error } = await (await createClient()).rpc('force_close_team_session', { p_session: sessionId })
+    return error ? { error: 'Not closed: ' + error.message } : {}
+  }
 
   const admin = createAdminClient()
   const { data: teams } = await admin
@@ -306,6 +317,14 @@ export async function deletarSessao(
   deleteTeams: boolean,
 ): Promise<{ error?: string }> {
   if (!(await isAdmin())) return { error: 'Not authorised.' }
+  if (await isTeamFlowSession(sessionId)) {
+    const { data: logins, error } = await (await createClient()).rpc('delete_team_session', { p_session: sessionId })
+    if (error) return { error: 'Not deleted: ' + error.message }
+    // The session is gone; its team logins can no longer reach anything. Remove them from Auth too.
+    const admin = createAdminClient()
+    const failed = (await Promise.all((logins as string[]).map(id => admin.auth.admin.deleteUser(id)))).filter(r => r.error).length
+    return failed ? { error: 'Session deleted; ' + failed + ' team login(s) could not be removed.' } : {}
+  }
 
   const admin = createAdminClient()
 
