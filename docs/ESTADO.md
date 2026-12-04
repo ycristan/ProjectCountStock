@@ -1,37 +1,34 @@
-# Estado — 2026-11-30
+# Estado — 2026-12-04
 
 Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consultar os conectores.
 
 ## Prazo
-Próxima contagem oficial de equipes: **02/01/2027**. Datas-limite (entregar antes se possível):
-- até 27/11: fluxo novo completo, testado e publicado em produção;
-- até 11/12: teste automático com 9 usuários em paralelo (feito, #127);
-- 12/12 a 02/01: produção congelada, só correção urgente.
-Plano B: sem fluxo novo pronto em 27/11, contar 02/01 no fluxo antigo (já com a correção do Independente).
+Próxima contagem oficial de equipes: **02/01/2027**. Produção congelada de 12/12 a 02/01, só correção urgente.
+Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 
 ## Em produção
-`main` com fluxo novo ligado (`TEAM_SETUP_ENABLED=true` desde 29/10), painel do admin, contagem ao vivo, Inventory com abas por warehouse, Audit Inventory (#119), Auditor (#122), assinatura no próprio aparelho (#124), título obrigatório (#125), teste com 9 usuários e repetição automática de Finish/Accept (#127), Excel em inglês e Sentry (#128, #129), textos em inglês britânico (#130) e "Start session count" (#131, migration aplicada em 30/11). Backup diário desde 28/10. Solo é usado quase todo dia.
+`main` com fluxo novo ligado desde 29/10: painel do admin, contagem ao vivo (equipe encerrada fica na tabela, #132), Inventory por warehouse, Audit Inventory, Auditor, assinatura no próprio aparelho, título obrigatório, Excel em inglês, Sentry, textos em inglês britânico e "Start session count" (#131). Backup diário desde 28/10.
 Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e importação da aba com 5 colunas).
 
-## Em andamento — item 3 dos achados de 02/11 (tabela depois do encerramento)
-A contagem ao vivo do admin mantém a equipe encerrada, só leitura, com placa "Closed" e o resultado congelado (mesmos números do Excel final), também com a tela já aberta e depois de fechar a sessão. O Auditor continua sem ver equipe encerrada. Junto: o contador não vê mais "Counting" antes do início. Sem migration.
-Provas em vídeo na pasta do Drive "Stock Count Project Tests" e no artefato `test-videos` do CI (90 dias).
+## Em andamento — Force Close, Delete e leitura da tela ao vivo (PR desta branch)
+- Force Close e Delete da lista de sessões não faziam nada numa sessão de equipes do fluxo novo, sem avisar. Agora: Force Close congela as equipes, tira o acesso das pessoas e guarda as contagens para o Audit Count (sem resultado oficial); Delete apaga sessão, equipes, contagens e logins, nunca uma sessão com resultado oficial. A tela mostra o erro quando falha.
+- Tela ao vivo do admin relê só a equipe que mudou (antes relia todas a cada evento); a releitura completa fica no timer de 15 s, no foco e na reconexão.
+- Migration `20261204100000_team_session_force_close_delete.sql`: aplicação manual só com autorização de Yuri. Depois dela, Yuri fecha ou apaga "Load test 03/12" e "Rehearsal 02/12" na warehouse TESTE pela própria tela.
+
+## Teste de carga de 03/12 (produção, warehouse TESTE, autorizado por Yuri)
+- Contagem com 15 equipes e 45 aparelhos: sem erro e sem perda. Encerramento simultâneo: o pool de conexões do plano gratuito esgotou e o app ficou indisponível de 15:55 a 16:02 UTC. Causa principal: a repetição agressiva do próprio script, não o uso real.
+- `tests/load/team-finish-load.mjs` não deve rodar em produção sem nova autorização; `LOAD_SERIAL=1` roda uma equipe por vez.
+- Plano gratuito do Supabase: sem cota diária ou semanal de requisições; cotas mensais (2 milhões de mensagens de tempo real, 5 GB de saída) e 200 conexões de tempo real. Projeto pausa após 7 dias sem uso.
 
 ## Decisões pendentes de Yuri
-- Tolerância em gramas (`default_tolerance_g`, `tolerance_g`): só o fluxo antigo usa; remover com ele depois de 02/01.
-- `solo_sessions.access_pin` sem uso: remover depois de 02/01 (precisa de `drop`, que o conector não roda).
-- O título da sessão não aparece no Auditor, nas telas dos contadores nem no nome do Excel: só se Yuri pedir.
-
-## Próximo (até o congelamento de 12/12)
-- Itens do fluxo de equipes de TEAM_COUNT_PLAN.md concluídos; nada novo planejado antes de 02/01. Sugestão: só correções e ensaio com Yuri na warehouse TESTE.
-- Tela Audit Inventory (INVENTORY_WAREHOUSES.md §1, PR 6): depois de 02/01.
+- Tolerância em gramas e `solo_sessions.access_pin` sem uso: remover depois de 02/01.
+- Título da sessão fora do Auditor, das telas dos contadores e do nome do Excel: só se Yuri pedir.
 
 ## A verificar
-- Idioma: 13 mensagens do banco ainda dizem "authorized" (exige migration) e o modelo do e-mail do Solo no EmailJS não foi conferido.
-- Yuri ainda não mediu o Inventory depois de #115 e #116 (antes: 4 a 5 s).
-- Inventário BDS: 2.295 → 2.301 → 2.310 produtos sem explicação; o Audit Inventory evita isso daqui em diante.
+- Pedido de término da Equipe 1 da sessão de carga estourou o tempo em 04/12 com 3 pessoas; Yuri atribui a teste interrompido. Conferir se repete num ensaio normal.
+- Idioma: 13 mensagens do banco ainda dizem "authorized" (exige migration).
 - O conector da Vercel não grava variáveis (403): produção é republicada por merge na `main`.
-- Sessão nova deste projeto: escolher o ambiente `countstock` (libera cdn.sheetjs.com para o npm).
+- Sessão nova deste projeto: escolher o ambiente `countstock`.
 
 ## Backlog aprovado, não iniciado
-- Bloqueio do login após PINs errados (não por IP: os celulares da warehouse saem pelo mesmo Wi-Fi); aprovação dupla de BPU; itens desconhecidos com foto; código de barras; ajuste pós-assinatura; substituição e Independente compartilhado; transferência de produto entre warehouses.
+- Bloqueio do login após PINs errados (não por IP); aprovação dupla de BPU; itens desconhecidos com foto; código de barras; ajuste pós-assinatura; substituição e Independente compartilhado; transferência de produto entre warehouses.

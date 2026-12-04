@@ -324,3 +324,10 @@ Consolidado em 2026-10-05 a partir de `docs/`, `.claude/memory/` e das branches 
 ## Tabela ao vivo depois do encerramento (2026-11-30)
 - Yuri aprovou o item 3 dos achados de 02/11: a contagem ao vivo do admin mantém a equipe encerrada, só leitura, com o resultado congelado da equipe (a mesma fonte do Excel final), em vez de "A team is closed or unavailable". Motivo: o admin continuava precisando ver os números depois de encerrar.
 - O Auditor não ganha esse acesso: o dele termina no encerramento (decisão de 24/11).
+
+## Force Close e Delete de sessão de equipes (2026-12-04)
+- Yuri: os dois botões da lista de sessões devem funcionar também no fluxo novo. Force Close fecha sem resultado oficial, congela as equipes, tira o acesso das pessoas e mantém contagens e histórico para auditoria, registrando quem fechou. Delete apaga a sessão inteira, com histórico e logins das equipes.
+- Limite do agente: Delete nunca apaga sessão com resultado oficial (esse é o registro da contagem). Motivo dos dois: sessões de teste interrompidas ficavam abertas sem saída pela tela.
+
+## Tela ao vivo do admin lê só a equipe que mudou (2026-12-04)
+- Yuri aprovou cortar a releitura: cada evento de tempo real relê só a sua equipe; leitura completa no timer de 15 s, no foco e na reconexão. Motivo: no teste de carga de 03/12, reler todas as equipes a cada evento multiplicava as leituras no banco gratuito.

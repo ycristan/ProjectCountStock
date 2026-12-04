@@ -52,13 +52,18 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
   const seen = useRef(new Map(initial.flatMap(s => s ? s.records.map(r => [s.teamId + ':' + r.brandCode + ':' + r.membershipId, r.revision] as const) : [])))
   const tick = useRef(0)
   const readSequence = useRef(0)
+  const latest = useRef({ states: initial, comparisons: [] as (TeamComparisonItem[] | null)[] })
 
-  const refresh = useCallback(async () => {
+  // `only`: the teams a change event named; the other teams keep their last read.
+  const refresh = useCallback(async (only?: string[]) => {
     const sequence = ++readSequence.current
     try {
-      const next = await Promise.all(teamIds.map(readTeamCount))
-      const compared = await Promise.all(next.map(s => s && !['setup', 'counting'].includes(s.phase) ? readTeamComparison(s.teamId) : null))
+      const ids = only ? teamIds.filter(id => only.includes(id)) : teamIds
+      const read = await Promise.all(ids.map(readTeamCount))
+      const readCompared = await Promise.all(read.map(s => s && !['setup', 'counting'].includes(s.phase) ? readTeamComparison(s.teamId) : null))
       if (sequence !== readSequence.current) return
+      const next = teamIds.map((id, i) => ids.includes(id) ? read[ids.indexOf(id)] : latest.current.states[i] ?? null)
+      const compared = teamIds.map((id, i) => ids.includes(id) ? readCompared[ids.indexOf(id)] : latest.current.comparisons[i] ?? null)
       const fresh = next.flatMap(s => s ? s.records.filter(r => seen.current.get(s.teamId + ':' + r.brandCode + ':' + r.membershipId) !== r.revision)
         .map(r => s.teamId + ':' + r.brandCode) : [])
       seen.current = new Map(next.flatMap(s => s ? s.records.map(r => [s.teamId + ':' + r.brandCode + ':' + r.membershipId, r.revision] as const) : []))
@@ -72,6 +77,7 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
       const sealed = !readOnly && gone.length ? await readClosedTeamResults(gone) : null
       if (sequence !== readSequence.current) return
       if (sealed?.length) setClosed(current => [...current.filter(c => !sealed.some(n => n.teamId === c.teamId)), ...sealed])
+      latest.current = { states: next, comparisons: compared }
       setStates(next)
       setComparisons(compared)
       setUnavailable(false)
