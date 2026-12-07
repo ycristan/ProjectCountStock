@@ -11,10 +11,11 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 #134 (07/12): no celular, comparação e contagem ao vivo da equipe viram cartões; reconciliação do Independente sem busca, só diferenças; botão cinza liso removido do app; inventário sem estourar a página em 1280px; busca do Solo com "Add all".
 Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e importação da aba com 5 colunas); fechar ou apagar "Load test 03/12" e "Rehearsal 02/12" na warehouse TESTE.
 
-## Em andamento — impeccable no lugar de frontend-design (PR desta branch)
-- Skill copiada para `.claude/skills/impeccable`, sem hooks e sem telemetria; `CLAUDE.md` passa a exigir modo Operate e lista as regras de tela que a CI reprova.
-- Detector da impeccable roda nas telas de admin renderizadas (notebook e tablet), via porta DevTools, só relatando: `design-findings.json` no artefato `test-videos`.
-- Próximo: lista P0–P3 dos achados para Yuri; corrigir antes de 12/12 o que afeta as telas da contagem de 02/01; estender a varredura às telas de celular (contador, Independente) pelo ensaio; tornar o detector bloqueante quando zerar.
+## Em andamento — visual novo + impeccable (PR #135, aguarda merge de Yuri)
+- Visual aprovado por Yuri em 07/12 (mockups): Plex Sans sem caixa alta, cantos de 8–10px, bordas finas, cabeçalho Yale Blue, menu lateral no admin (lg+). Tudo entra antes de 12/12; nenhuma outra mudança até lá.
+- Skill impeccable em `.claude/skills/impeccable` (sem hooks, sem telemetria); detector roda nas telas de admin da CI e só relata (`design-findings.json`).
+- Próximo: conferir vídeos e capturas da CI tela a tela; estender o detector às telas de celular; tornar bloqueante quando zerar.
+- Ficou para depois de 02/01: Home do admin com progresso por equipe (dado novo, não é só visual).
 
 ## Teste de carga de 03/12 (produção, warehouse TESTE, autorizado por Yuri)
 - 15 equipes e 45 aparelhos: sem erro e sem perda. Encerramento simultâneo esgotou o pool de conexões do plano gratuito (15:55 a 16:02 UTC), principalmente pela repetição agressiva do script.
