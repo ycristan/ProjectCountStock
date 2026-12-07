@@ -12,6 +12,7 @@ Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e import
 
 ## Em andamento — tabelas de equipe viram cartões no celular (PR desta branch)
 - No celular, a comparação e a contagem ao vivo da equipe eram tabelas largas: o botão "Enter reconciled count" do Independente ficava na última coluna, fora da tela, exigindo rolagem lateral. Agora, abaixo de `md`, cada produto é um cartão (valores dos contadores lado a lado, status e botões em largura total). Admin em tablet ou notebook segue com a tabela.
+- Lista delimitada do Solo: a lista de resultados deixa de ser uma caixa de 320 px com rolagem própria, o texto da busca permanece após adicionar um produto e há "Add all N".
 - Teste manual de Yuri só se o vídeo do ensaio não cobrir: Independente no celular, fase de reconciliação, botões visíveis sem rolar.
 
 ## Entregue — Force Close, Delete e leitura da tela ao vivo (#133)
