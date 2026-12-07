@@ -23,6 +23,7 @@ export function TeamCountClient({ initial, inventory, back }: {
   const [confirm, confirmDialog] = useConfirm()
   const [catalog, setCatalog] = useState(inventory)
   const [comparison, setComparison] = useState<TeamComparisonItem[]>([])
+  const [showEqual, setShowEqual] = useState(false)
   const [reviews, setReviews] = useState<TeamReview[]>([])
   const [signing, setSigning] = useState<TeamSigning | null>(null)
   const [selection, setSelection] = useState<Set<string>>(new Set())
@@ -206,12 +207,25 @@ export function TeamCountClient({ initial, inventory, back }: {
   const canReconcile = !unavailable && state.role === 'independent' && state.phase === 'reconciling'
   const reconcilingRow = canReconcile ? comparison.find(row => row.brandCode === reconciling && needsReconciliation(row)) : undefined
   const reconcilingItem = reconcilingRow && catalog.find(i => i.brand_code === reconcilingRow.brandCode)
+  // The Independent works from the list of differences: open items first, equal products tucked away
+  // behind one button. Everyone else (admin review, counters) keeps the full list in its order.
+  const isEqualRow = (row: TeamComparisonItem) => row.status === 'equal' && row.recounts === 0
+  const hiddenEqual = canReconcile && !showEqual ? comparison.filter(isEqualRow).length : 0
+  const shownRows = !canReconcile ? comparison
+    : comparison.filter(row => showEqual || !isEqualRow(row)).sort((a, b) => Number(resolved(a)) - Number(resolved(b)))
+  const equalCount = canReconcile ? comparison.filter(isEqualRow).length : 0
 
   const statusTone: Record<string, 'neutral' | 'info' | 'ok'> = { counting: 'neutral', requested: 'info', accepted: 'ok' }
   const th = 'px-3 py-2.5 text-left font-display text-[13px] font-bold uppercase tracking-[0.08em] whitespace-nowrap'
-  const td = 'px-3 py-2.5 align-top'
+  // Phone (below md): each product is a card, never a wide table, so no button hides in a far-right
+  // column. Rows stack: product, counts side by side, then result and buttons. Same markup on md+.
+  const td = 'px-3 py-2.5 align-top max-md:block'
+  const full = ' max-md:w-full'
+  const countTd = td + ' max-md:min-w-0 max-md:flex-1 max-md:pt-0 max-md:before:mb-0.5 max-md:before:block max-md:before:text-xs max-md:before:font-semibold max-md:before:text-ink-2 max-md:before:content-[attr(data-label)]'
+  const rowCard = 'border-t border-ground-2 max-md:flex max-md:flex-wrap max-md:overflow-hidden max-md:rounded-xl max-md:border max-md:border-line max-md:bg-surface '
+  const label = (m?: { order: number; name: string }) => m ? 'C' + m.order + ' · ' + m.name : ''
   const qty = 'font-display text-xl font-bold whitespace-nowrap'
-  const tableBox = 'overflow-x-auto rounded-xl border border-line bg-surface'
+  const tableBox = 'md:overflow-x-auto md:rounded-xl md:border md:border-line md:bg-surface'
   const stepIndex = PHASE_STEPS.indexOf(state.phase as typeof PHASE_STEPS[number])
   // One sentence: what is happening and what this person does now.
   const guidance = state.phase === 'setup' ? (state.role === 'admin' ? 'Everyone has their card? Start the count.' : 'Wait: the admin has not started the count yet.')
@@ -338,22 +352,22 @@ export function TeamCountClient({ initial, inventory, back }: {
       <h2 className="m-0 flex items-center gap-2 font-display text-lg font-bold uppercase tracking-[0.04em]">
         <span aria-hidden="true" className="cs-live size-2.5 rounded-full bg-ok" />Live counts — not a final result</h2>
       <div className={tableBox}>
-      <table className="w-full border-collapse text-sm">
-        <thead><tr className="bg-ink text-ground"><th className={th}>Product</th>
+      <table className="w-full border-collapse text-sm max-md:block">
+        <thead className="max-md:hidden"><tr className="bg-ink text-ground"><th className={th}>Product</th>
           {counters.map(m => <th key={m.id} className={th}>C{m.order} · {m.name}</th>)}
           <th className={th}>Status</th></tr></thead>
-        <tbody>{catalog.filter(i => counted.has(i.brand_code)).map(item => {
+        <tbody className="max-md:flex max-md:flex-col max-md:gap-3">{catalog.filter(i => counted.has(i.brand_code)).map(item => {
           const values = counters.map(m => records.get(item.brand_code + ':' + m.id))
           const status = values.some(r => !r) ? 'waiting' : new Set(values.map(r => r!.quantity)).size === 1 ? 'equal' : 'different'
           return <tr key={item.brand_code + ':' + (flash.get(item.brand_code) ?? 0)} data-brand={item.brand_code}
-            className={'border-t border-ground-2 ' + (flash.has(item.brand_code) ? 'cs-flash ' : '') + (status === 'different' ? 'bg-[#FFF4EC]' : '')}>
-            <td className={td}><span className="block font-mono text-xs font-semibold text-ink-2">{item.brand_code}</span>
+            className={rowCard + (flash.has(item.brand_code) ? 'cs-flash ' : '') + (status === 'different' ? 'bg-[#FFF4EC] max-md:border-ink max-md:bg-[#FFF4EC]' : '')}>
+            <td className={td + full}><span className="block font-mono text-xs font-semibold text-ink-2">{item.brand_code}</span>
               <span className="font-semibold">{item.brand_name}</span></td>
-            {values.map((r, index) => <td key={counters[index].id} className={td}>
+            {values.map((r, index) => <td key={counters[index].id} className={countTd} data-label={label(counters[index])}>
               {r ? <span className={qty + (status === 'different' ? ' text-diff' : '')}>{format(r.quantity, item.brand_code)}</span>
                 : <span className="text-ink-3">Not counted</span>}
             </td>)}
-            <td className={td}>{status === 'waiting' ? <Tag>Pending counts</Tag>
+            <td className={td + full}>{status === 'waiting' ? <Tag>Pending counts</Tag>
               : status === 'equal' ? <Tag tone="ok">Equal</Tag> : <Tag tone="diff">Provisional difference</Tag>}</td>
           </tr>
         })}</tbody>
@@ -361,7 +375,7 @@ export function TeamCountClient({ initial, inventory, back }: {
       </div>
     </div>}
 
-    {state.phase !== 'setup' && <div className={monitor ? 'mx-auto w-full max-w-lg' : ''}><BuscaClient key={canCount ? 'count' : 'consult'}
+    {state.phase !== 'setup' && !canReconcile && <div className={monitor ? 'mx-auto w-full max-w-lg' : ''}><BuscaClient key={canCount ? 'count' : 'consult'}
       items={items} readOnly={!canCount} onSubmit={submit}
       footerSlot={state.role === 'counter' && canCount && state.membershipId && <div className="sticky bottom-[var(--bottom-bar)] -mx-4 border-t border-line bg-ground px-4 py-3">
         <HoldButton label="Hold to finish" disabled={pending} onHeld={async () => {
@@ -378,12 +392,12 @@ export function TeamCountClient({ initial, inventory, back }: {
     {monitor && !unavailable && !['setup', 'counting'].includes(state.phase) && <div className="flex flex-col gap-3">
       <h2 className="m-0 font-display text-lg font-bold uppercase tracking-[0.04em]">Comparison</h2>
       <div className={tableBox}>
-      <table className="w-full border-collapse text-sm">
-        <thead><tr className="bg-ink text-ground"><th className={th}>Product</th>
+      <table className="w-full border-collapse text-sm max-md:block">
+        <thead className="max-md:hidden"><tr className="bg-ink text-ground"><th className={th}>Product</th>
           {counters.map(m => <th key={m.id} className={th}>C{m.order} · {m.name}</th>)}
           <th className={th}>Result</th>
           {reviewing && <th className={th}>Recount</th>}</tr></thead>
-        <tbody>{comparison.map(row => {
+        <tbody className="max-md:flex max-md:flex-col max-md:gap-3">{shownRows.map(row => {
           const item = catalog.find(i => i.brand_code === row.brandCode)
           const decided = row.decision
           const result = row.recounts > 0
@@ -396,16 +410,16 @@ export function TeamCountClient({ initial, inventory, back }: {
           const tone = resolved(row) ? 'ok' : row.status === 'tolerance' && !decided ? 'info' : 'diff'
           const choosing = row.status === 'tolerance' && !decided && !openRound && state.role === 'independent' && state.phase === 'reconciling'
           return <tr key={row.brandCode} data-brand={row.brandCode} data-result={result}
-            className={'border-t border-ground-2 ' + (tone === 'diff' ? 'bg-[#FFF4EC]' : '')}>
-            <td className={td}><span className="block font-mono text-xs font-semibold text-ink-2">{row.brandCode}</span>
+            className={rowCard + (tone === 'diff' ? 'bg-[#FFF4EC] max-md:border-ink max-md:bg-[#FFF4EC]' : '')}>
+            <td className={td + full}><span className="block font-mono text-xs font-semibold text-ink-2">{row.brandCode}</span>
               <span className="font-semibold">{item?.brand_name}</span></td>
-            {row.cells.map(cell => <td key={cell.membershipId} className={td}>
+            {row.cells.map(cell => <td key={cell.membershipId} className={countTd} data-label={label(counters.find(c => c.id === cell.membershipId))}>
               {cell.quantity == null ? <span className="text-ink-3">Not counted</span> : <span className={qty}>{format(cell.quantity, row.brandCode)}</span>}
             </td>)}
-            <td className={td}><div className="flex flex-col items-start gap-2"><Tag tone={tone}>{result}</Tag>
-              {choosing && <span className="flex flex-wrap gap-2">
+            <td className={td + full}><div className="flex flex-col items-start gap-2 max-md:items-stretch"><Tag tone={tone}>{result}</Tag>
+              {choosing && <span className="flex flex-wrap gap-2 max-md:flex-col max-md:[&>button]:min-h-12 max-md:[&>button]:w-full">
                 {row.cells.filter((c, i, all) => all.findIndex(o => o.quantity === c.quantity) === i).map(cell =>
-                  <Button key={cell.recordId} variant="dark" size="sm" disabled={pending}
+                  <Button key={cell.recordId} variant="primary" size="sm" disabled={pending}
                     onClick={() => finish(() => decideTeamItem(teamId, row.brandCode, cell.recordId, state.revision, crypto.randomUUID()),
                       'Using ' + format(cell.quantity!, row.brandCode) + ' for ' + row.brandCode + '.')}>
                     Use {format(cell.quantity!, row.brandCode)}</Button>)}
@@ -413,11 +427,11 @@ export function TeamCountClient({ initial, inventory, back }: {
                   onClick={() => finish(() => decideTeamItem(teamId, row.brandCode, null, state.revision, crypto.randomUUID()),
                     row.brandCode + ' sent to reconciliation.')}>Reconcile</Button>
               </span>}
-              {canReconcile && needsReconciliation(row) && <Button variant="dark" size="sm" disabled={pending}
+              {canReconcile && needsReconciliation(row) && <Button variant="primary" size="sm" className="max-md:min-h-12" disabled={pending}
                 onClick={() => { setNotice(''); setReconciling(row.brandCode) }}>
                 {row.reconciliation ? 'Edit reconciled count' : 'Enter reconciled count'}</Button>}
             </div></td>
-            {reviewing && <td className={td + ' text-center'}>
+            {reviewing && <td className={td + ' text-center max-md:text-left' + full}>
               <input type="checkbox" aria-label={'Recount ' + row.brandCode} disabled={pending} className="size-6 accent-ink"
                 checked={selection.has(row.brandCode)} onChange={event => setSelection(current => {
                   const next = new Set(current)
@@ -429,6 +443,8 @@ export function TeamCountClient({ initial, inventory, back }: {
         })}</tbody>
       </table>
       </div>
+      {equalCount > 0 && <Button variant="outline" size="md" full onClick={() => setShowEqual(v => !v)}>
+        {hiddenEqual > 0 ? 'Show ' + hiddenEqual + ' equal ' + (hiddenEqual === 1 ? 'product' : 'products') : 'Hide equal products'}</Button>}
       {canReconcile && comparison.length > 0 && <div className="sticky bottom-[var(--bottom-bar)] -mx-4 flex flex-col gap-2 border-t border-line bg-ground px-4 py-3">
         <p className="m-0 text-[15px] font-medium">{pendingItems === 0 ? 'Every item is resolved.' : pendingItems + ' item(s) still need a decision or reconciled count.'}</p>
         {/* Same safeguard as a counter's "Hold to finish" (Yuri, 24/11): hold 4 s, then confirm. */}

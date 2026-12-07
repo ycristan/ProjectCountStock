@@ -69,7 +69,7 @@ export function SoloCountClient({
       actions={<>
         <a href={`/api/solo/${sessionId}/export`} className={buttonClass('outline', 'sm') + ' no-underline'}>Export Excel</a>
         {isOpen && !assignedToCounter && (
-          <Button variant="dark" size="sm" onClick={handleFinalise} disabled={finalising}>
+          <Button variant="primary" size="sm" onClick={handleFinalise} disabled={finalising}>
             {finalising ? '...' : 'Finalise Solo Count'}
           </Button>
         )}

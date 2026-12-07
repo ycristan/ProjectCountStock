@@ -206,7 +206,7 @@ export function ReconciliacaoCounterClient({ items, teamId, readOnly = false }: 
                     {wCalc && wCalc.valid && (
                       <p className="m-0 text-[15px] font-semibold text-ok">→ {wCalc.units_total} units ({wCalc.final_cases} cases + {wCalc.final_units} units)</p>
                     )}
-                    <Button variant="dark" full onClick={() => handleSalvarPeso(item.id, item.weight_avg, item.box_tare_g, item.bpu)} disabled={savingId === item.id || !wCalc?.valid}>
+                    <Button variant="primary" full onClick={() => handleSalvarPeso(item.id, item.weight_avg, item.box_tare_g, item.bpu)} disabled={savingId === item.id || !wCalc?.valid}>
                       {savingId === item.id ? '...' : 'Save'}
                     </Button>
                   </>
@@ -223,7 +223,7 @@ export function ReconciliacaoCounterClient({ items, teamId, readOnly = false }: 
                       {field('Units', <input type="number" inputMode="numeric" min="0" value={inp.units} placeholder="0" className={bigInput}
                         onChange={(e) => setInputs((prev) => ({ ...prev, [item.id]: { ...getInput(item.id), units: e.target.value } }))} />)}
                     </div>
-                    <Button variant="dark" full onClick={() => handleSalvar(item)} disabled={savingId === item.id}>
+                    <Button variant="primary" full onClick={() => handleSalvar(item)} disabled={savingId === item.id}>
                       {savingId === item.id ? '...' : 'Save'}
                     </Button>
                   </>

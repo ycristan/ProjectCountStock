@@ -36,10 +36,12 @@ function toEdit(item: ItemInventario): EditRow {
   }
 }
 
-// Fixed widths (px) in column order; the table is table-layout: fixed so editing never moves a column.
-// Sum 1300: fits a 1366px screen; wider screens stretch every column in proportion.
+// Column proportions in column order; the table is table-layout: fixed so editing never moves a column.
+// Widths are shares of the screen, so the table never pushes the page sideways (Yuri, 07/12: it overflowed
+// a 1280px laptop). Below MIN_WIDTH (portrait tablet) the table scrolls sideways inside its own card.
 const COLS = [86, 96, 212, 116, 116, 72, 80, 84, 72, 72, 72, 72, 150]
-const MIN_WIDTH = COLS.reduce((a, b) => a + b, 0)
+const COLS_TOTAL = COLS.reduce((a, b) => a + b, 0)
+const MIN_WIDTH = 960
 const ROW_HEIGHT = 56
 const HEAD = 'px-3 py-2 text-left align-middle font-display text-[15px] font-bold'
 
@@ -170,14 +172,14 @@ export function InventarioClient({ items, warehouseId }: { items: ItemInventario
     <div className="flex flex-col gap-3">
       <div className="flex min-h-10 flex-wrap items-center gap-3">
         <span className="text-[15px] text-ink-2">{filtersOn ? `${shown.length} of ${items.length} products` : `${items.length} products`}</span>
-        <button type="button" onClick={() => setCreating(true)} className={buttonClass('dark', 'sm')}><Icon name="plus" size={16} />New product</button>
+        <button type="button" onClick={() => setCreating(true)} className={buttonClass('primary', 'sm')}><Icon name="plus" size={16} />New product</button>
         {anyActive && <button type="button" onClick={() => { setFilters(EMPTY_FILTERS); setOpen(null); toTop() }}
           className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-2 border-ink bg-surface px-3 font-display text-[15px] font-bold"><Icon name="close" size={16} />Clear all filters</button>}
       </div>
       {erro && <p role="alert" className="m-0 rounded-md bg-alert px-3 py-2 text-[15px] font-medium text-white">{erro}</p>}
-      <div ref={tableRef} data-testid="inventory-table" className="rounded-md border border-line bg-surface">
+      <div ref={tableRef} data-testid="inventory-table" className="rounded-md border border-line bg-surface max-lg:overflow-x-auto">
         <table className="w-full table-fixed border-collapse text-[15px]" style={{ minWidth: MIN_WIDTH }}>
-          <colgroup>{COLS.map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
+          <colgroup>{COLS.map((w, i) => <col key={i} style={{ width: (w / COLS_TOTAL * 100) + '%' }} />)}</colgroup>
           <thead className="sticky top-0 z-10 bg-ink text-ground">
             <tr>
               {COLUMNS.slice(0, 8).map((c) => <th key={c.key} rowSpan={2} className={HEAD}>{header(c.key, c.label)}</th>)}
@@ -216,7 +218,7 @@ export function InventarioClient({ items, warehouseId }: { items: ItemInventario
                       <td className="px-2 py-1 text-right">
                         <span className="inline-flex items-center gap-1">
                           <button type="button" onClick={cancel} disabled={isPending} className="min-h-10 px-1.5 text-sm font-semibold underline underline-offset-4">Cancel</button>
-                          <button type="button" onClick={save} disabled={isPending} className={buttonClass('dark', 'sm') + ' !px-3'}>{isPending ? 'Saving' : 'Save'}</button>
+                          <button type="button" onClick={save} disabled={isPending} className={buttonClass('primary', 'sm') + ' !px-3'}>{isPending ? 'Saving' : 'Save'}</button>
                         </span>
                       </td>
                     </>

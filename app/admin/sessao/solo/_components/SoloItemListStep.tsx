@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { ItemBusca } from '@/actions/contagem'
 import { filterItems } from '@/lib/inventory-search'
-import { inputClass } from '@/components/ui'
+import { Button, inputClass } from '@/components/ui'
 import { ResultList } from '@/app/(counter)/busca/_components/ResultList'
 
 type Item = { brand_code: string; brand_name: string }
@@ -19,9 +19,13 @@ export function SoloItemListStep({ inventory, items, onChange }: Props) {
   const listedCodes = new Set(items.map((i) => i.brand_code))
   const matches = filterItems(inventory, termo).filter((i) => !listedCodes.has(i.brand_code))
 
+  // The search text stays after an add: Yuri adds many products from one search (e.g. a brand).
   function addItem(item: ItemBusca) {
     onChange([...items, { brand_code: item.brand_code, brand_name: item.brand_name }])
-    setTermo('')
+  }
+
+  function addAll() {
+    onChange([...items, ...matches.map((i) => ({ brand_code: i.brand_code, brand_name: i.brand_name }))])
   }
 
   function removeItem(brandCode: string) {
@@ -37,9 +41,13 @@ export function SoloItemListStep({ inventory, items, onChange }: Props) {
         placeholder="Search item to add to the list..."
         className={inputClass}
       />
-      <div className="max-h-80 overflow-y-auto">
-        <ResultList items={matches} onSelect={addItem} />
-      </div>
+      {matches.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[15px] text-ink-2">{matches.length} {matches.length === 1 ? 'product' : 'products'} found</span>
+          <Button variant="outline" size="sm" onClick={addAll}>Add all {matches.length}</Button>
+        </div>
+      )}
+      <ResultList items={matches} onSelect={addItem} />
       <div className="flex flex-wrap gap-2">
         {items.map((i) => (
           <span key={i.brand_code} className="inline-flex items-center gap-1.5 rounded-sm border border-line-2 bg-ground-2 py-1 pl-2 pr-1 font-mono text-[13px] font-semibold">

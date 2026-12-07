@@ -7,13 +7,12 @@ import { NavLink } from './nav-link'
 // Shared building blocks of the "warehouse floor" visual. Every screen uses these
 // instead of its own classes, so buttons always look like buttons and screens match.
 
-type Variant = 'primary' | 'dark' | 'outline' | 'success' | 'alert' | 'danger' | 'quiet'
+type Variant = 'primary' | 'outline' | 'success' | 'alert' | 'danger' | 'quiet'
 type Size = 'lg' | 'md' | 'sm'
 
 const VARIANT: Record<Variant, string> = {
   // The one main action of a screen: Yale Blue with an ink edge.
   primary: 'bg-brand text-white border-2 border-ink shadow-[0_3px_0_var(--color-ink)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-ink)]',
-  dark: 'bg-ink text-white border-2 border-ink',
   outline: 'bg-surface text-ink border-2 border-ink',
   success: 'bg-ok text-white border-2 border-ok',
   alert: 'bg-alert text-white border-2 border-alert',
@@ -26,7 +25,7 @@ const SIZE: Record<Size, string> = {
   sm: 'min-h-11 px-3 text-[15px]',
 }
 
-export function buttonClass(variant: Variant = 'dark', size: Size = 'md', full = false) {
+export function buttonClass(variant: Variant = 'primary', size: Size = 'md', full = false) {
   return 'inline-flex items-center justify-center gap-2 rounded-md font-display font-bold uppercase tracking-[0.06em] '
     + 'transition-[transform,opacity] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none '
     + 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-info '

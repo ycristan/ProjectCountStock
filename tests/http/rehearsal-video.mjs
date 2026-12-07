@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import * as XLSX from 'xlsx'
-import { LAPTOP, PHONE, all, base, checked, composeGrid, confirmInApp, disposableSupabase, failureShots, hold,
+import { LAPTOP, PHONE, all, assertButtonsLookLikeButtons, base, checked, composeGrid, confirmInApp, disposableSupabase, failureShots, hold,
   openDevices, options, pace, startApp, until } from './multi-device.mjs'
 
 const { status, db } = disposableSupabase()
@@ -57,6 +57,7 @@ const finish = async c => {
 const row = code => ind.p.locator('tr[data-brand="' + code + '"]')
 const sign = async x => {
   const block = x.p.locator('[data-participant="' + x.name + '"]')
+  await assertButtonsLookLikeButtons(x.p, x.name + ' signing')
   await block.getByRole('button', { name: 'SIGN WITH PERSONAL PIN CODE', exact: true }).click()
   await block.locator('input[type="password"]').fill(x.pin)
   await pace()
@@ -148,10 +149,25 @@ try {
 
   await phase('Independent 4: weight tolerance, two reconciliations, submit', async () => {
     await ind.p.locator('tr[data-brand="TESTE-005"][data-result="Within weight tolerance"]').waitFor()
+    // Open items come first and equal products are hidden until asked for.
+    assert.equal(await ind.p.locator('tr[data-result="Equal"]').count(), 0, 'equal products hidden by default')
+    const rowsShown = await ind.p.locator('tr[data-brand]').evaluateAll(rows => rows.map(r => r.dataset.result))
+    assert.ok(rowsShown.length > 0 && rowsShown.every(r => r !== 'Equal'), 'only differences listed')
+    // Phone: every action button must be visible without scrolling sideways (the table used to hide them).
+    const onScreen = async button => {
+      const box = await button.boundingBox()
+      assert.ok(box && box.x >= 0 && box.x + box.width <= PHONE.width, 'button inside the phone width')
+      assert.ok(await ind.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no sideways page scroll')
+    }
+    await assertButtonsLookLikeButtons(ind.p, 'Independent reconciliation')
+    for (const name of ['Use 2+4', 'Reconcile']) await onScreen(row('TESTE-005').getByRole('button', { name, exact: true }))
+    if (videoDir) await ind.p.screenshot({ path: videoDir + '/independent-reconciliation-phone.png', fullPage: true })
     await row('TESTE-005').getByRole('button', { name: 'Use 2+4', exact: true }).click()
     await ind.p.locator('tr[data-brand="TESTE-005"][data-result="Using 2+4"]').waitFor()
     for (const [code, fields, result] of [['TESTE-003', [[1, 7], [2, 3]], 'Reconciled 7+3'], ['TESTE-007', [[2, 15]], 'Reconciled 15+0']]) {
       await ind.p.locator('tr[data-brand="' + code + '"][data-result="Needs reconciliation"]').waitFor()
+      await onScreen(row(code).getByRole('button', { name: 'Enter reconciled count', exact: true }))
+      if (videoDir && code === 'TESTE-003') await ind.p.screenshot({ path: videoDir + '/independent-reconciliation-button.png', fullPage: true })
       await row(code).getByRole('button', { name: 'Enter reconciled count', exact: true }).click()
       const inputs = ind.p.locator('input[type="number"]')
       for (const [i, v] of fields) await inputs.nth(i).fill(String(v))

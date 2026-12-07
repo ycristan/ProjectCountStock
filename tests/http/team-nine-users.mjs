@@ -178,6 +178,12 @@ try {
 
   await phase('both Independents reconcile and submit at the same time', () => all(teams, async t => {
     const p = t.independent.p, counted = Object.keys(Object.assign({}, ...t.counts))
+    // The Independent starts with the differences only; equal products sit behind one button.
+    await until(async () => (await p.locator('tr[data-result="Needs reconciliation"]').count()) === Object.keys(t.reconcile).length, t.name + ' differences listed')
+    assert.equal(await p.locator('tr[data-result="Equal"]').count(), 0, t.name + ': equal products hidden by default')
+    assert.equal(await p.getByRole('textbox', { name: 'Find product' }).count(), 0, t.name + ': no product search while reconciling')
+    const showEqual = p.getByRole('button', { name: /^Show \d+ equal products?$/ })
+    if (await showEqual.count()) await showEqual.click()
     await until(async () => (await p.locator('tr[data-brand]').count()) === counted.length, t.name + ' comparison rows')
     const pending = await p.locator('tr[data-result="Needs reconciliation"]').evaluateAll(rows => rows.map(r => r.dataset.brand).sort())
     assert.deepEqual(pending, Object.keys(t.reconcile).map(code).sort(), t.name + ': only real differences need reconciliation')

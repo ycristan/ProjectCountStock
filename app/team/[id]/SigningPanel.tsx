@@ -86,7 +86,7 @@ export function SigningPanel({ teamId, signing, isAdmin, viewer, pending, run }:
         </div>
         {!c && waiting && <p className="m-0 text-sm text-ink-2">Signs after every counter.</p>}
         {!c && !active && !waiting && <div className="flex flex-wrap gap-2">
-          {mine && !p.departed && <Button variant="dark" size="md" disabled={pending}
+          {mine && !p.departed && <Button variant="primary" size="md" disabled={pending}
             onClick={() => open({ membershipId: p.membershipId, mode: 'sign' })}>SIGN WITH PERSONAL PIN CODE</Button>}
           {canMarkAbsent && <Button variant="danger" size="sm" disabled={pending}
             onClick={() => open({ membershipId: p.membershipId, mode: 'absent' })}>Absent</Button>}

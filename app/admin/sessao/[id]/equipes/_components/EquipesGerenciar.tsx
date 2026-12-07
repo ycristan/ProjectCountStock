@@ -139,7 +139,7 @@ export function EquipesGerenciar({
                           <td className="px-3 py-2.5 print:hidden">
                             {editingId === c.auth_user_id ? (
                               <div className="flex gap-2">
-                                <Button variant="dark" size="sm" onClick={() => saveEdit(c.auth_user_id)} disabled={isPending || !editName.trim()}>Save</Button>
+                                <Button variant="primary" size="sm" onClick={() => saveEdit(c.auth_user_id)} disabled={isPending || !editName.trim()}>Save</Button>
                                 <Button variant="quiet" size="sm" onClick={cancelEdit} disabled={isPending}>Cancel</Button>
                               </div>
                             ) : (
