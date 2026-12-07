@@ -9,7 +9,7 @@ import { LAPTOP, all, assertButtonsLookLikeButtons, base, checked, composeGrid, 
 const TABLET = { width: 820, height: 1180 }
 const { status, db } = disposableSupabase()
 const videoDir = process.env.VIDEO_DIR
-const wh = checked(await db.from('warehouses').insert({ name: 'TESTE' }).select('id').single())
+const wh = checked(await db.from('warehouses').insert({ name: 'BUTTON-' + randomUUID() }).select('id').single())
 checked(await db.from('inventory_items').insert([1, 2, 3].map(n => ({ brand_code: 'BTN-00' + n, brand_name: 'Button test ' + n, bpu: 12, pallet_size: 50,
   weight_avg: 0, brand_active: true, warehouse_id: wh.id, category: 'Test', category1: 'Test' }))))
 const email = 'button-admin-' + randomUUID() + '@example.invalid', password = randomUUID() + 'aA!9'
