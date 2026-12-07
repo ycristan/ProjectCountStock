@@ -167,6 +167,9 @@ try {
     }
     await admin2.p.getByLabel('Session progress').getByText(/products counted/).waitFor()
     await pace()
+    // Back to the team screen this admin follows: the next phases wait for it there.
+    await admin2.p.goto(base + '/team/' + teams[1].id)
+    await admin2.p.locator('[data-phase="counting"]').waitFor()
   })
 
   // Same-instant finishes collide on the team revision (40001, nothing saved). The screen retries
