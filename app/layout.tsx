@@ -4,10 +4,6 @@ import './globals.css'
 
 // Fonts ship with the app (latin subset, SIL OFL licences in app/fonts): the build no longer downloads them
 // from Google, which failed twice on 03/11 and would block a production deploy.
-const barlow = localFont({ variable: '--font-barlow', display: 'swap', src: [
-  { path: './fonts/barlow-condensed-latin-600-normal.woff2', weight: '600' },
-  { path: './fonts/barlow-condensed-latin-700-normal.woff2', weight: '700' },
-] })
 const plexSans = localFont({ variable: '--font-plex-sans', display: 'swap', src: [
   { path: './fonts/ibm-plex-sans-latin-400-normal.woff2', weight: '400' },
   { path: './fonts/ibm-plex-sans-latin-500-normal.woff2', weight: '500' },
@@ -27,12 +23,12 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  themeColor: '#353535',
+  themeColor: '#284B63',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
       <body>{children}</body>
     </html>
   )

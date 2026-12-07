@@ -41,7 +41,9 @@ export async function startApp(status) {
   for (let i = 0; i < 60 && !ready; i++) { try { ready = (await fetch(base + '/login')).ok } catch {} if (!ready) await delay(1000) }
   assert.ok(ready, 'Next server must start')
   const { chromium } = await import('/tmp/count-stock-browser/node_modules/playwright/index.mjs')
-  const browser = await chromium.launch()
+  // DESIGN_SCAN_PORT: open a DevTools port so the impeccable detector can read the logged-in pages as rendered.
+  const port = process.env.DESIGN_SCAN_PORT
+  const browser = await chromium.launch(port ? { args: ['--remote-debugging-port=' + port] } : {})
   return { browser, stop: () => app.kill('SIGTERM'),
     lastLog: () => log.split('\n').filter(l => !/@count\.local|password/i.test(l)).slice(-15).join('\n') }
 }
@@ -54,7 +56,7 @@ export async function openDevices(browser, specs, videoDir, serverErrors) {
     // Name badge for the video only; aria-hidden and click-through, so no check can see or hit it.
     if (videoDir) await context.addInitScript(text => addEventListener('DOMContentLoaded', () => {
       const badge = document.createElement('div'); badge.textContent = text; badge.setAttribute('aria-hidden', 'true')
-      badge.style.cssText = 'position:fixed;top:4px;right:4px;z-index:99999;pointer-events:none;background:#E4572E;color:#fff;font:600 13px system-ui;padding:3px 8px;border-radius:4px'
+      badge.style.cssText = 'position:fixed;top:4px;right:4px;z-index:99999;pointer-events:none;background:#B42318;color:#fff;font:600 13px system-ui;padding:3px 8px;border-radius:4px'
       document.body.appendChild(badge)
     }), label)
     const p = await context.newPage(); p.setDefaultTimeout(60000)
@@ -103,4 +105,21 @@ export async function assertButtonsLookLikeButtons(p, where) {
 export async function assertNoSidewaysScroll(p, where) {
   const { page, view } = await p.evaluate(() => ({ page: document.documentElement.scrollWidth, view: window.innerWidth }))
   assert.ok(page <= view, where + ': page is ' + page + 'px wide on a ' + view + 'px screen')
+}
+
+// impeccable detector over a rendered page (Yuri, 07/12). Report only for now: findings are collected,
+// never fail the run. Needs DESIGN_SCAN_PORT and the skill's launcher; telemetry stays off.
+export function designScan(pageUrlPart, viewport) {
+  const port = process.env.DESIGN_SCAN_PORT
+  if (!port) return []
+  const env = { ...process.env, DO_NOT_TRACK: '1', IMPECCABLE_NO_TELEMETRY: '1' }
+  let out
+  try {
+    out = execFileSync('sh', ['.claude/skills/impeccable/scripts/impeccable', 'detect', '--json', '--cdp', port, '--target', pageUrlPart],
+      { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 })
+  } catch (error) {
+    if (error.status !== 2) return [{ antipattern: 'scan-failed', name: 'Scan failed', description: String(error.stderr || error.message).slice(0, 300), viewport }]
+    out = error.stdout
+  }
+  return JSON.parse(out || '[]').map(f => ({ ...f, viewport, page: pageUrlPart }))
 }

@@ -17,7 +17,7 @@ export function ResultList({ items, onSelect }: Props) {
         const group = items.filter(item => (item.brand_active !== false) === active)
         if (!group.length) return null
         return <section key={String(active)} aria-label={active ? 'Active products' : 'Inactive products'} className="flex flex-col gap-2">
-          <h3 className="m-0 font-display text-sm font-bold uppercase tracking-[0.08em] text-ink-2">{active ? 'Active' : 'Inactive'}</h3>
+          <h3 className="m-0 font-display text-sm font-semibold text-ink-2">{active ? 'Active' : 'Inactive'}</h3>
           {group.map((item) => (
             <button
               key={item.brand_code}

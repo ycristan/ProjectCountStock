@@ -68,12 +68,12 @@ type Props = {
   counters: Record<string, Record<string, string>>
 }
 
-const TD = 'px-3 py-2 text-center font-display text-lg font-bold'
-const TH_BASE = 'px-3 py-2.5 bg-ink text-ground text-left font-display text-[13px] font-bold uppercase tracking-[0.08em]'
-const TH_GROUP = 'px-3 py-2 bg-ink-2 text-white border-l border-ink text-center font-display text-[13px] font-bold uppercase tracking-[0.08em] whitespace-nowrap'
-const TH_SUB = 'px-2 py-1.5 bg-ground-2 text-ink-2 border-b border-line text-center font-display text-xs font-bold uppercase tracking-[0.08em]'
+const TD = 'px-3 py-2 text-center font-display text-lg font-semibold'
+const TH_BASE = 'px-3 py-2.5 bg-ground text-ink-2 border-b border-line text-left text-[13px] font-semibold'
+const TH_GROUP = 'px-3 py-2 bg-ground-2 text-ink border-l border-line text-center text-[13px] font-semibold whitespace-nowrap'
+const TH_SUB = 'px-2 py-1.5 bg-ground-2 text-ink-2 border-b border-line text-center font-display text-xs font-semibold'
 // Dark bar buttons (same look as the header's Log out).
-const GHOST = 'inline-flex min-h-10 items-center gap-1.5 rounded-md border-[1.5px] border-ground px-3 font-display text-sm font-bold uppercase tracking-[0.06em] text-ground no-underline hover:bg-white/10 whitespace-nowrap focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white'
+const GHOST = 'inline-flex min-h-10 items-center gap-1.5 rounded-md border-[1.5px] border-ground px-3 font-display text-sm font-semibold text-ground no-underline hover:bg-white/10 whitespace-nowrap focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white'
 const roleLabel: Record<string, string> = {
   contador_1: 'C1',
   contador_2: 'C2',
@@ -331,19 +331,19 @@ export function CombinacaoClient({
 
   return (
     <>
-      <div className="fixed inset-x-0 flex flex-col bg-ground" style={{ top, bottom: 'var(--bottom-bar)' }}>
+      <div className="fixed inset-x-0 flex flex-col bg-ground lg:left-60" style={{ top, bottom: 'var(--bottom-bar)' }}>
 
         {/* ── Page header bar ───────────────────────────── */}
-        <div className="flex min-h-14 flex-none flex-wrap items-center justify-between gap-3 bg-ink px-4 py-2 text-ground">
+        <div className="flex min-h-14 flex-none flex-wrap items-center justify-between gap-3 bg-brand px-4 py-2 text-white">
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/admin" className={GHOST}>← Home</Link>
-            <h1 className="m-0 truncate font-display text-xl font-bold uppercase tracking-[0.04em]">Live Count</h1>
+            <h1 className="m-0 truncate font-display text-xl font-semibold">Live Count</h1>
             <span className="hidden flex-shrink-0 text-sm text-on-ink-2 sm:inline">{dateStr} · {sessionStatus === 'fechada' ? 'Closed' : 'Open'}</span>
           </div>
           <div className="flex flex-shrink-0 items-center gap-2">
             <span className="flex items-center gap-2 text-sm font-semibold text-on-ink-2">
               <span className="cs-live size-2.5 rounded-full bg-white" />
-              {allReconciliada ? '✓ All teams reconciled' : `${finalizedCounters}/${totalCounters} finalised`}
+              {allReconciliada ? 'All teams reconciled' : `${finalizedCounters}/${totalCounters} finalised`}
             </span>
             {hasReconciliada && <a href={`/api/sessao/${sessionId}/export`} className={GHOST}>Excel</a>}
             <Link href={`/admin/sessao/${sessionId}/equipes`} className={GHOST + ' hidden sm:inline-flex'}>Teams</Link>
@@ -351,7 +351,7 @@ export function CombinacaoClient({
         </div>
 
         {/* ── Teams strip ─────────────────────────────── */}
-        <div className="flex min-h-14 flex-none items-center gap-2 overflow-x-auto border-t border-ink-2 bg-ink px-3 py-2">
+        <div className="flex min-h-14 flex-none items-center gap-2 overflow-x-auto border-t border-white/15 bg-brand px-3 py-2">
           {teams.map((team) => {
             const c1c2Fin =
               team.counters.filter((c) => c.role !== 'independente').length > 0 &&
@@ -360,7 +360,7 @@ export function CombinacaoClient({
             const isReconciliando = team.status === 'reconciliando'
             const isReconciliada = team.status === 'reconciliada'
             const isLoading = loadingTeam === team.id
-            const mini = 'rounded-sm bg-white px-2.5 py-1 text-xs font-bold text-ink disabled:opacity-50'
+            const mini = 'rounded-sm bg-white px-2.5 py-1 text-xs font-semibold text-ink disabled:opacity-50'
 
             return (
               <div
@@ -373,24 +373,24 @@ export function CombinacaoClient({
                       : 'border-ink-3 text-on-ink-2'
                 }`}
               >
-                <span className="font-display text-base font-bold uppercase tracking-[0.04em]">{team.team_name}</span>
-                {isReconciliada && <span className="font-bold">✓</span>}
+                <span className="font-display text-base font-semibold">{team.team_name}</span>
+                {isReconciliada && <span className="font-semibold">✓</span>}
                 {isReconciliando && (
-                  <Link href={`/admin/sessao/${sessionId}/reconciliacao/${team.id}`} className={mini + ' no-underline'}>Monitor →</Link>
+                  <Link href={`/admin/sessao/${sessionId}/reconciliacao/${team.id}`} className={mini + ' no-underline'}>Monitor</Link>
                 )}
                 {!isReconciliando && !isReconciliada && c1c2Fin && indConfirmed && (
                   <button onClick={() => handleFinalizarEquipe(team.id)} disabled={isLoading} className={mini}>
-                    {isLoading ? '...' : 'Check →'}
+                    {isLoading ? '...' : 'Check'}
                   </button>
                 )}
                 {!isReconciliando && !isReconciliada && c1c2Fin && !indConfirmed && (
                   <button
                     onClick={() => handleFinalizarEquipe(team.id)}
                     disabled={isLoading}
-                    className="rounded-sm border border-white/60 px-2.5 py-1 text-xs font-bold text-white disabled:opacity-50"
+                    className="rounded-sm border border-white/60 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50"
                     title="Independent has not confirmed yet"
                   >
-                    {isLoading ? '...' : 'Force →'}
+                    {isLoading ? '...' : 'Force'}
                   </button>
                 )}
               </div>
@@ -410,7 +410,7 @@ export function CombinacaoClient({
               <button
                 key={team.id}
                 onClick={() => setActiveTab(team.id)}
-                className={`min-h-11 px-4 font-display text-base font-bold uppercase tracking-[0.04em] border-b-[3px] -mb-[2px] flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 ${
+                className={`min-h-11 px-4 font-display text-base font-semibold border-b-[3px] -mb-[2px] flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 ${
                   activeTab === team.id
                     ? 'border-ink text-ink'
                     : 'border-transparent text-ink-3 hover:text-ink'
@@ -432,7 +432,7 @@ export function CombinacaoClient({
           {hasReconciliada && (
             <button
               onClick={() => setActiveTab('combinado')}
-              className={`min-h-11 px-4 font-display text-base font-bold uppercase tracking-[0.04em] border-b-[3px] -mb-[2px] whitespace-nowrap flex-shrink-0 ${
+              className={`min-h-11 px-4 font-display text-base font-semibold border-b-[3px] -mb-[2px] whitespace-nowrap flex-shrink-0 ${
                 activeTab === 'combinado'
                   ? 'border-ink text-ink'
                   : 'border-transparent text-ink-3 hover:text-ink'
@@ -510,8 +510,8 @@ export function CombinacaoClient({
                             <td className={TD}>{val(ri.contador_1_units)}</td>
                             <td className={TD}>{val(ri.contador_2_cases)}</td>
                             <td className={TD}>{val(ri.contador_2_units)}</td>
-                            <td className={`${TD} ${isResolvido ? 'text-info font-bold' : 'text-ink-3'}`}>{isResolvido ? val(ri.reconciliated_cases) : '—'}</td>
-                            <td className={`${TD} ${isResolvido ? 'text-info font-bold' : 'text-ink-3'}`}>{isResolvido ? val(ri.reconciliated_units) : '—'}</td>
+                            <td className={`${TD} ${isResolvido ? 'text-info font-semibold' : 'text-ink-3'}`}>{isResolvido ? val(ri.reconciliated_cases) : '—'}</td>
+                            <td className={`${TD} ${isResolvido ? 'text-info font-semibold' : 'text-ink-3'}`}>{isResolvido ? val(ri.reconciliated_units) : '—'}</td>
                           </tr>
                         )
                       })}
@@ -534,7 +534,7 @@ export function CombinacaoClient({
                                       : 'border border-line-2 bg-surface text-ink-2'
                                   }`}
                                 >
-                                  <span className="font-bold">{roleLabel[c.role] ?? c.role}</span>
+                                  <span className="font-semibold">{roleLabel[c.role] ?? c.role}</span>
                                   {c.full_name && <span>{c.full_name}</span>}
                                   <span>
                                     {c.finalized_at
@@ -559,7 +559,7 @@ export function CombinacaoClient({
                         <th colSpan={2} className={TH_GROUP}>{cName(team.id, 'independente', 'Independent')}</th>
                         <th colSpan={2} className={TH_GROUP}>{cName(team.id, 'contador_1', 'Count 1')}</th>
                         <th colSpan={2} className={TH_GROUP}>{cName(team.id, 'contador_2', 'Count 2')}</th>
-                        <th rowSpan={2} className="w-8 bg-ink" />
+                        <th rowSpan={2} className="w-8 bg-ground" />
                       </tr>
                       <tr>
                         <th className={TH_SUB}>Cases</th>
@@ -621,7 +621,7 @@ export function CombinacaoClient({
                               <td className={TD}>{val(c2?.units ?? null)}</td>
                               <td className="px-3 py-2.5 text-center text-base">
                                 {rStatus === 'combinado' && <span className="text-ok">✓</span>}
-                                {rStatus === 'resolvido' && <span className="text-ok text-xs font-bold">OK</span>}
+                                {rStatus === 'resolvido' && <span className="text-ok text-xs font-semibold">OK</span>}
                                 {rStatus === 'discrepancia' && <span className="text-diff">⚠</span>}
                               </td>
                             </tr>
@@ -649,7 +649,7 @@ export function CombinacaoClient({
                     <th
                       key={team.id}
                       colSpan={8}
-                      className={`px-3 py-2 border-l-2 border-ink text-center font-display text-[13px] font-bold uppercase tracking-[0.08em] whitespace-nowrap ${
+                      className={`px-3 py-2 border-l-2 border-ink text-center font-display text-[13px] font-semibold whitespace-nowrap ${
                         i % 2 === 0 ? 'bg-ink-2 text-white' : 'bg-accent text-white'
                       }`}
                     >
@@ -659,7 +659,7 @@ export function CombinacaoClient({
                   <th
                     colSpan={2}
                     rowSpan={2}
-                    className="px-3 py-2 bg-ok text-white border-l-2 border-ink text-center font-display text-[13px] font-bold uppercase tracking-[0.08em] align-middle whitespace-nowrap"
+                    className="px-3 py-2 bg-ok text-white border-l-2 border-ink text-center font-display text-[13px] font-semibold align-middle whitespace-nowrap"
                   >
                     Merged Count
                   </th>
@@ -725,19 +725,19 @@ export function CombinacaoClient({
                             <td className={TD}>
                               {ri ? val(ri.contador_2_units) : <span className="text-ink-3">—</span>}
                             </td>
-                            <td className={`${TD} ${ri && isResolvido ? 'text-info font-bold' : 'text-ink-3'}`}>
+                            <td className={`${TD} ${ri && isResolvido ? 'text-info font-semibold' : 'text-ink-3'}`}>
                               {ri ? (isResolvido ? val(ri.reconciliated_cases) : '—') : <span className="text-ink-3">—</span>}
                             </td>
-                            <td className={`${TD} ${ri && isResolvido ? 'text-info font-bold' : 'text-ink-3'}`}>
+                            <td className={`${TD} ${ri && isResolvido ? 'text-info font-semibold' : 'text-ink-3'}`}>
                               {ri ? (isResolvido ? val(ri.reconciliated_units) : '—') : <span className="text-ink-3">—</span>}
                             </td>
                           </Fragment>
                         )
                       })}
-                      <td className={`${TD} bg-ok/10 border-l-2 border-line text-ok font-bold`}>
+                      <td className={`${TD} bg-ok/10 border-l-2 border-line text-ok font-semibold`}>
                         {merged.cases}
                       </td>
-                      <td className={`${TD} bg-ok/10 text-ok font-bold`}>
+                      <td className={`${TD} bg-ok/10 text-ok font-semibold`}>
                         {merged.units}
                       </td>
                     </tr>
@@ -750,14 +750,14 @@ export function CombinacaoClient({
             <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3">
               <div className="flex flex-wrap items-center gap-3">
                 {confirmed ? (
-                  <span className="text-[15px] font-semibold text-ok">✓ Merge confirmed and saved</span>
+                  <span className="text-[15px] font-semibold text-ok">Merge confirmed and saved</span>
                 ) : (
                   <>
                     <span className="text-[15px] text-ink-2">
                       {reconcilidaTeams.length} team{reconcilidaTeams.length !== 1 ? 's' : ''} reconciled. Confirm to save.
                     </span>
                     <Button variant="primary" onClick={handleConfirmar} disabled={isPending || !allReconciliada}>
-                      {isPending ? 'Saving...' : 'Confirm Merge →'}
+                      {isPending ? 'Saving...' : 'Confirm Merge'}
                     </Button>
                   </>
                 )}

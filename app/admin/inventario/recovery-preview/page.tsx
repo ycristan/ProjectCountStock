@@ -46,8 +46,8 @@ export default async function RecoveryPreview({ searchParams }: {
   const moving = rows.filter(row => row.warehouse_id === source)
   return <div>
     <PageTop back={{ href: '/admin/inventario', label: 'Inventory' }} title="Inventory recovery check" />
-    <div className="mb-5 flex flex-col gap-2 rounded-md border-2 border-ink bg-diff/10 p-4 text-[15px]">
-      <strong className="font-display text-xl font-bold uppercase">READ-ONLY PREVIEW — NOT APPLIED</strong>
+    <div className="mb-5 flex flex-col gap-2 rounded-md border border-line-2 bg-diff/10 p-4 text-[15px]">
+      <strong className="font-display text-xl font-semibold">READ-ONLY PREVIEW — NOT APPLIED</strong>
       <p className="m-0">This screen reads the real data and projects the recovery. It does not create sessions, record counts or change the database.</p>
       <p className="m-0">{origin.name} → {destination.name}: {moving.length} products would be gathered in the destination; {moving.filter(row => row.brand_active).length} active products from the source would become inactive.</p>
       <p className="m-0">The empty source will no longer be offered for new counts once the recovery is applied and published. Old sessions and reports are kept.</p>

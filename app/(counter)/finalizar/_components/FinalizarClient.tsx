@@ -30,8 +30,8 @@ export function FinalizarClient({ jaFinalizado, finalizadoEm }: Props) {
   if (done) {
     return (
       <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-10 text-center">
-        <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-md bg-ok text-4xl font-bold text-white">✓</span>
-        <h1 className="m-0 font-display text-3xl font-bold uppercase">Count Finalised!</h1>
+        <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-md bg-ok text-4xl font-semibold text-white">✓</span>
+        <h1 className="m-0 text-2xl font-semibold">Count Finalised!</h1>
         {finalizadoEm && <p className="m-0 text-[15px] text-ink-2">{new Date(finalizadoEm).toLocaleString('en-GB')}</p>}
         <p className="m-0 mb-4 text-[15px] text-ink-2">The admin has been notified. You can still add more items if necessary.</p>
         <Link href="/busca" className={buttonClass('primary', 'lg', true) + ' no-underline'}>Continue Counting</Link>
@@ -41,8 +41,8 @@ export function FinalizarClient({ jaFinalizado, finalizadoEm }: Props) {
 
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-10 text-center">
-      <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-md bg-ink text-white"><FlagIcon /></span>
-      <h1 className="m-0 font-display text-3xl font-bold uppercase">Finalise Count</h1>
+      <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-md bg-brand/10 text-brand"><FlagIcon /></span>
+      <h1 className="m-0 text-2xl font-semibold">Finalise Count</h1>
       <p className="m-0 mb-4 text-[15px] text-ink-2">Confirm that you have finished counting all items under your responsibility?</p>
       {error && <Notice>{error}</Notice>}
       <Button variant="primary" size="lg" full onClick={handleFinalizar} disabled={loading}>

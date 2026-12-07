@@ -126,7 +126,7 @@ export function BuscaClient({ items: initialItems, onSubmit, headerSlot, footerS
   return (
     <div>
       {headerSlot}
-      <h2 className="m-0 mb-3 font-display text-2xl font-bold uppercase tracking-[0.02em]">
+      <h2 className="m-0 mb-3 text-lg font-semibold">
         {restrictToList ? `Your items (${items.length})` : 'Search Item'}
       </h2>
       {readOnly && <p className="mb-3 text-sm text-ink-2">Product consultation only. Initial counts are entered by the counters.</p>}
@@ -150,20 +150,20 @@ export function BuscaClient({ items: initialItems, onSubmit, headerSlot, footerS
         <div className="mt-4 flex flex-col gap-3 rounded-md border border-line bg-surface p-4">
           <span className="text-[15px] font-semibold">Search by any part of</span>
           <span className="flex items-center gap-3 text-[15px]">
-            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-md bg-ink font-mono text-[13px] font-semibold text-white">123</span>
+            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand/10 font-mono text-[13px] font-semibold text-brand">123</span>
             <span>Brand code, e.g. <strong className="font-mono">6323</strong></span>
           </span>
           <span className="flex items-center gap-3 text-[15px]">
-            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-md bg-ink text-white">
+            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square"><path d="M3 7l9-4 9 4v10l-9 4-9-4z" /><path d="M3 7l9 4 9-4M12 11v10" /></svg>
             </span>
             <span>Product name, e.g. <strong>kinder</strong></span>
           </span>
           <span className="flex items-center gap-3 text-[15px]">
-            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-md bg-ink text-white">
+            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square"><path d="M4 21V4h16v17" /><path d="M4 10h16M4 16h16" /></svg>
             </span>
-            <span>BIN, e.g. <span className="rounded-sm border-[1.5px] border-ink bg-line px-1.5 font-mono text-sm font-semibold">40A02</span></span>
+            <span>BIN, e.g. <span className="rounded-sm border border-line-2 bg-ground-2 px-1.5 font-mono text-sm font-semibold">40A02</span></span>
           </span>
         </div>
       )}
@@ -191,9 +191,9 @@ export function BuscaClient({ items: initialItems, onSubmit, headerSlot, footerS
                 </dl>
               )}
               {!readOnly && modalItem.entryExistente && (
-                <div className="mt-3 flex items-center justify-between rounded-md bg-ink px-3 py-2 text-ground">
+                <div className="mt-3 flex items-center justify-between rounded-md bg-brand px-3 py-2 text-white">
                   <span className="text-sm">Your count</span>
-                  <span className="font-display text-2xl font-bold text-white">
+                  <span className="font-display text-2xl font-semibold text-white">
                     {modalItem.entryExistente.pallets}p · {modalItem.entryExistente.cases}c · {modalItem.entryExistente.units}u
                   </span>
                 </div>

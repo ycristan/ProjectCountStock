@@ -12,9 +12,9 @@ export default async function TeamPage() {
     {!context.ok ? <p role="alert" className="rounded-md bg-alert px-3 py-2 text-white">Team access is unavailable. Please retry.</p>
       : context.teams.length === 0 ? <p className="text-ink-2">You are not in an active team.</p>
       : context.teams.map(team => <section key={team.membershipId}
-          className="mb-3 flex flex-col gap-3 rounded-xl border-2 border-ink bg-surface p-4">
+          className="mb-3 flex flex-col gap-3 rounded-xl border border-line-2 bg-surface p-4">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="m-0 font-display text-2xl font-bold uppercase">{team.teamName} — {team.warehouseName}</h2>
+          <h2 className="m-0 text-lg font-semibold">{team.teamName} — {team.warehouseName}</h2>
           <Tag tone={team.phase === 'setup' ? 'neutral' : 'brand'}>{PHASE_LABEL[team.phase] ?? team.phase}</Tag>
         </div>
         <p className="m-0 text-[15px]">{team.displayName} — {team.role === 'independent' ? 'Independent' : 'Counter ' + team.displayOrder}</p>

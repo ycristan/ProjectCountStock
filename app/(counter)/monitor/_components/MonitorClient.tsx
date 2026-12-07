@@ -139,25 +139,25 @@ export function MonitorClient({
           { label: 'Counter 2', c: c2 },
         ].map(({ label, c }) => (
           <Tag key={label} tone={c?.finalized_at ? 'ok' : 'neutral'}>
-            {label} {c?.finalized_at ? '✓ Finalised' : '…'}
+            {label} {c?.finalized_at ? 'Finalised' : '…'}
           </Tag>
         ))}
       </div>
 
       {bothFinalized && !indConfirmed && (
-        <div className="mb-4 flex flex-col gap-3 rounded-md border-2 border-ink bg-diff/10 p-4">
+        <div className="mb-4 flex flex-col gap-3 rounded-md border border-line-2 bg-diff/10 p-4">
           <p className="m-0 text-base font-semibold">Both counters have finalised their count.</p>
           <p className="m-0 text-[15px] text-ink-2">Review the results below, then confirm the count is complete.</p>
           {confirmError && <Notice>Could not confirm the count. Please try again.</Notice>}
           <Button variant="primary" size="lg" full onClick={handleConfirm} disabled={confirming}>
-            {confirming ? '…' : '✓ Confirm Count Complete →'}
+            {confirming ? '…' : 'Confirm Count Complete'}
           </Button>
         </div>
       )}
 
       {indConfirmed && (
         <p className="m-0 mb-4 rounded-md border border-ok/30 bg-ok/10 px-3 py-2 text-[15px] font-semibold text-ok">
-          ✓ Count confirmed. Admin has been notified to check for discrepancies.
+          Count confirmed. Admin has been notified to check for discrepancies.
         </p>
       )}
 
@@ -173,7 +173,7 @@ export function MonitorClient({
         <div className={tableWrapClass}>
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-ink text-ground">
+              <tr className="border-b border-line bg-ground text-ink-2">
                 <th className={thClass}>Item</th>
                 <th className={thClass + ' text-right'}>C1</th>
                 <th className={thClass + ' text-right'}>C2</th>
@@ -192,8 +192,8 @@ export function MonitorClient({
                       <span className="font-mono text-xs font-semibold text-ink-2">{code}</span><br />
                       <strong>{invMap[code] ?? ''}</strong>
                     </td>
-                    <td className="px-3 py-2.5 text-right font-display text-xl font-bold">{c1v}</td>
-                    <td className="px-3 py-2.5 text-right font-display text-xl font-bold">{c2v}</td>
+                    <td className="px-3 py-2.5 text-right font-display text-xl font-semibold">{c1v}</td>
+                    <td className="px-3 py-2.5 text-right font-display text-xl font-semibold">{c2v}</td>
                     <td className="px-3 py-2.5 text-center text-base">
                       {both && (match ? <span className="text-ok">✓</span> : <span className="text-diff">⚠</span>)}
                     </td>

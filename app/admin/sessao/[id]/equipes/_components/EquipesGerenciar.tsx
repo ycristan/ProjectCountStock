@@ -72,7 +72,7 @@ export function EquipesGerenciar({
       <div className="print:hidden">
         <PageTop back={{ href: '/admin', label: 'Home' }} kicker={`${contadores.length} counters · ${teams.length} teams`} title="Manage Teams" actions={<>
           <Link href={`/admin/sessao/${sessaoId}/imprimir`} className={buttonClass('outline', 'sm') + ' no-underline'}>QR Cards</Link>
-          <Link href={`/admin/sessao/${sessaoId}/combinacao`} className={buttonClass('primary', 'sm') + ' no-underline'}>Live Count →</Link>
+          <Link href={`/admin/sessao/${sessaoId}/combinacao`} className={buttonClass('primary', 'sm') + ' no-underline'}>Live Count</Link>
         </>} />
       </div>
 
@@ -84,9 +84,9 @@ export function EquipesGerenciar({
           return (
             <div key={first.team_id} className={cardClass + ' overflow-hidden'}>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-                <strong className="font-display text-2xl font-bold uppercase">{first.team_name}</strong>
+                <strong className="text-lg font-semibold">{first.team_name}</strong>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-sm border-[1.5px] border-ink bg-line px-2 py-1 font-mono text-sm font-semibold">
+                  <span className="rounded-sm border border-line-2 bg-ground-2 px-2 py-1 font-mono text-sm font-semibold">
                     Team Code: {first.team_pin}
                   </span>
                   {deletingTeamId === first.team_id ? (
@@ -105,7 +105,7 @@ export function EquipesGerenciar({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[480px] text-sm">
                   <thead>
-                    <tr className="bg-ink text-ground">
+                    <tr className="border-b border-line bg-ground text-ink-2">
                       <th className={thClass}>Role</th>
                       <th className={thClass}>Name</th>
                       <th className={thClass}>Personal PIN</th>

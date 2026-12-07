@@ -18,14 +18,14 @@ export function LoginCards({ credentials, sessionId, setupOnly = false }: { cred
         <PageTop back={{ href: '/admin/sessoes', label: 'Sessions' }} title="Logins Generated" actions={<>
           {!setupOnly && <Link href={`/admin/sessao/${sessionId}/equipes`} className={buttonClass('outline', 'sm') + ' no-underline'}>Manage Teams</Link>}
           <Link href={`/admin/sessao/${sessionId}/imprimir`} className={buttonClass(setupOnly ? 'primary' : 'outline', 'sm') + ' no-underline'}>Print login cards</Link>
-          {!setupOnly && <Link href={`/admin/sessao/${sessionId}/combinacao`} className={buttonClass('primary', 'sm') + ' no-underline'}>Live Count →</Link>}
+          {!setupOnly && <Link href={`/admin/sessao/${sessionId}/combinacao`} className={buttonClass('primary', 'sm') + ' no-underline'}>Live Count</Link>}
         </>} />
       </div>
       {setupOnly && <div className="mb-4"><Notice tone="warn">Setup saved. Start every team at once with &quot;Start session count&quot; below, or one team from its monitor.</Notice></div>}
       <div className={tableWrapClass}>
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-ink text-ground">
+            <tr className="border-b border-line bg-ground text-ink-2">
               <th className={thClass}>Team</th>
               <th className={thClass}>Team Code</th>
               <th className={thClass}>Role</th>

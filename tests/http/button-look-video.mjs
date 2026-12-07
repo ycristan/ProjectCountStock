@@ -2,9 +2,9 @@
 // a flat graphite rectangle and no screen may scroll sideways. One video per device plus a screenshot per screen.
 // Team and signing screens are covered inside rehearsal-video.mjs. Synthetic data only.
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { LAPTOP, all, assertButtonsLookLikeButtons, assertNoSidewaysScroll, base, checked, composeGrid, disposableSupabase, failureShots, openDevices, pace, startApp } from './multi-device.mjs'
+import { LAPTOP, all, assertButtonsLookLikeButtons, assertNoSidewaysScroll, base, checked, composeGrid, designScan, disposableSupabase, failureShots, openDevices, pace, startApp } from './multi-device.mjs'
 
 const TABLET = { width: 820, height: 1180 }
 const { status, db } = disposableSupabase()
@@ -40,6 +40,24 @@ try {
       console.log('PASS: ' + label + ' ' + path)
     }
   })
+  // impeccable detector, one device at a time so the DevTools target is unambiguous (report only).
+  if (process.env.DESIGN_SCAN_PORT) {
+    const findings = []
+    for (const { p, label } of devices) {
+      for (const other of devices) if (other.p !== p) await other.p.goto('about:blank')
+      for (const path of SCREENS) {
+        stage = 'design scan ' + label + ' ' + path
+        await p.goto(base + path, { waitUntil: 'load' }); await pace()
+        findings.push(...designScan(base + path, label))
+      }
+    }
+    const dir = videoDir ?? process.env.SCREENSHOT_DIR ?? '.'
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(dir + '/design-findings.json', JSON.stringify(findings, null, 1))
+    const count = {}
+    for (const f of findings) count[f.antipattern] = (count[f.antipattern] ?? 0) + 1
+    console.log('DESIGN SCAN (report only): ' + findings.length + ' findings ' + JSON.stringify(count))
+  }
   assert.deepEqual(serverErrors, [], 'No server error on any screen')
 } catch (error) {
   console.error('Last server log lines:\n' + lastLog())

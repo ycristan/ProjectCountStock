@@ -45,7 +45,7 @@ export function EquipesForm({
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {Array.from({ length: numEquipes }, (_, i) => (
           <div key={i} className={cardClass + ' flex flex-col gap-3 p-4'}>
-            <h3 className="m-0 font-display text-xl font-bold uppercase">Team {i + 1}</h3>
+            <h3 className="m-0 font-display text-xl font-semibold">Team {i + 1}</h3>
             <label className="flex flex-col gap-1.5">
               <Label>Team Name</Label>
               <input name={`team_${i}_name`} defaultValue={`Team ${i + 1}`} className={inputClass} />

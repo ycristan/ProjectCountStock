@@ -66,7 +66,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
       {sessionClosed ? (
         <main className="px-4 py-6 max-w-lg mx-auto">
           <div className={cardClass + ' p-6 text-center'}>
-            <p className="m-0 font-display text-2xl font-bold uppercase">Count session closed</p>
+            <p className="m-0 font-display text-2xl font-semibold">Count session closed</p>
             <p className="m-0 mt-2 text-[15px] text-ink-2">
               This session has been finalised by the admin. Access to counting and reconciliation is no longer available.
             </p>
@@ -79,7 +79,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
               href="/reconciliacao"
               className="block px-4 py-3 text-center text-[15px] font-semibold text-white no-underline bg-diff hover:bg-diff/90"
             >
-              ⚠️ {pendingCount} {pendingCount === 1 ? 'item needs' : 'items need'} reconciliation → View list
+              {pendingCount} {pendingCount === 1 ? 'item needs' : 'items need'} reconciliation · View list
             </Link>
           )}
           {bannerType === 'confirm' && (
@@ -95,7 +95,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
               href="/reconciliacao"
               className="block px-4 py-3 text-center text-[15px] font-semibold text-white no-underline bg-info hover:bg-info/90"
             >
-              ℹ️ {pendingCount} {pendingCount === 1 ? 'item needs' : 'items need'} reconciliation → View list
+              {pendingCount} {pendingCount === 1 ? 'item needs' : 'items need'} reconciliation · View list
             </Link>
           )}
           <main className="px-4 py-6 max-w-lg mx-auto">{children}</main>

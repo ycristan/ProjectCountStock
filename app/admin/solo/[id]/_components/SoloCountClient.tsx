@@ -81,7 +81,7 @@ export function SoloCountClient({
     <div className={tableWrapClass}>
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="bg-ink text-ground">
+          <tr className="border-b border-line bg-ground text-ink-2">
             <th className={thClass}>Brand Code</th>
             <th className={thClass}>Brand Name</th>
             <th className={thClass + ' text-right'}>Count</th>
@@ -95,7 +95,7 @@ export function SoloCountClient({
               <tr key={e.brand_code} className="border-t border-ground-2">
                 <td className="px-3 py-2.5 font-mono text-[13px] font-semibold">{e.brand_code}</td>
                 <td className="px-3 py-2.5">{e.brand_name}</td>
-                <td className="px-3 py-2.5 text-right font-display text-xl font-bold">{e.final_cases}+{e.final_units}</td>
+                <td className="px-3 py-2.5 text-right font-display text-xl font-semibold">{e.final_cases}+{e.final_units}</td>
               </tr>
             ))
           )}

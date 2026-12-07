@@ -42,3 +42,7 @@ graphify-out/
 # Supabase CLI local state (disposable stack)
 supabase/.branches/
 supabase/.temp/
+
+# impeccable: downloaded engine binary and local run state
+/.claude/skills/impeccable/scripts/bin/
+/.impeccable/
