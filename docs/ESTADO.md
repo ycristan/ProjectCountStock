@@ -15,7 +15,7 @@ Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e import
 - Visual aprovado por Yuri em 07/12 (mockups): Plex Sans sem caixa alta, cantos de 8–10px, bordas finas, cabeçalho Yale Blue, menu lateral no admin (lg+). Tudo entra antes de 12/12; nenhuma outra mudança até lá.
 - Skill impeccable em `.claude/skills/impeccable` (sem hooks, sem telemetria); detector roda nas telas de admin da CI e só relata (`design-findings.json`).
 - Próximo: conferir vídeos e capturas da CI tela a tela; estender o detector às telas de celular; tornar bloqueante quando zerar.
-- Ficou para depois de 02/01: Home do admin com progresso por equipe (dado novo, não é só visual).
+- Home do admin com progresso e tabela das equipes da sessão ao vivo, lidos como na tela Live count (sem regra nova).
 
 ## Teste de carga de 03/12 (produção, warehouse TESTE, autorizado por Yuri)
 - 15 equipes e 45 aparelhos: sem erro e sem perda. Encerramento simultâneo esgotou o pool de conexões do plano gratuito (15:55 a 16:02 UTC), principalmente pela repetição agressiva do script.
