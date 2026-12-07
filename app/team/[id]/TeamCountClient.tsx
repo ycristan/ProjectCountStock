@@ -23,6 +23,7 @@ export function TeamCountClient({ initial, inventory, back }: {
   const [confirm, confirmDialog] = useConfirm()
   const [catalog, setCatalog] = useState(inventory)
   const [comparison, setComparison] = useState<TeamComparisonItem[]>([])
+  const [showEqual, setShowEqual] = useState(false)
   const [reviews, setReviews] = useState<TeamReview[]>([])
   const [signing, setSigning] = useState<TeamSigning | null>(null)
   const [selection, setSelection] = useState<Set<string>>(new Set())
@@ -206,6 +207,13 @@ export function TeamCountClient({ initial, inventory, back }: {
   const canReconcile = !unavailable && state.role === 'independent' && state.phase === 'reconciling'
   const reconcilingRow = canReconcile ? comparison.find(row => row.brandCode === reconciling && needsReconciliation(row)) : undefined
   const reconcilingItem = reconcilingRow && catalog.find(i => i.brand_code === reconcilingRow.brandCode)
+  // The Independent works from the list of differences: open items first, equal products tucked away
+  // behind one button. Everyone else (admin review, counters) keeps the full list in its order.
+  const isEqualRow = (row: TeamComparisonItem) => row.status === 'equal' && row.recounts === 0
+  const hiddenEqual = canReconcile && !showEqual ? comparison.filter(isEqualRow).length : 0
+  const shownRows = !canReconcile ? comparison
+    : comparison.filter(row => showEqual || !isEqualRow(row)).sort((a, b) => Number(resolved(a)) - Number(resolved(b)))
+  const equalCount = canReconcile ? comparison.filter(isEqualRow).length : 0
 
   const statusTone: Record<string, 'neutral' | 'info' | 'ok'> = { counting: 'neutral', requested: 'info', accepted: 'ok' }
   const th = 'px-3 py-2.5 text-left font-display text-[13px] font-bold uppercase tracking-[0.08em] whitespace-nowrap'
@@ -367,7 +375,7 @@ export function TeamCountClient({ initial, inventory, back }: {
       </div>
     </div>}
 
-    {state.phase !== 'setup' && <div className={monitor ? 'mx-auto w-full max-w-lg' : ''}><BuscaClient key={canCount ? 'count' : 'consult'}
+    {state.phase !== 'setup' && !canReconcile && <div className={monitor ? 'mx-auto w-full max-w-lg' : ''}><BuscaClient key={canCount ? 'count' : 'consult'}
       items={items} readOnly={!canCount} onSubmit={submit}
       footerSlot={state.role === 'counter' && canCount && state.membershipId && <div className="sticky bottom-[var(--bottom-bar)] -mx-4 border-t border-line bg-ground px-4 py-3">
         <HoldButton label="Hold to finish" disabled={pending} onHeld={async () => {
@@ -389,7 +397,7 @@ export function TeamCountClient({ initial, inventory, back }: {
           {counters.map(m => <th key={m.id} className={th}>C{m.order} · {m.name}</th>)}
           <th className={th}>Result</th>
           {reviewing && <th className={th}>Recount</th>}</tr></thead>
-        <tbody className="max-md:flex max-md:flex-col max-md:gap-3">{comparison.map(row => {
+        <tbody className="max-md:flex max-md:flex-col max-md:gap-3">{shownRows.map(row => {
           const item = catalog.find(i => i.brand_code === row.brandCode)
           const decided = row.decision
           const result = row.recounts > 0
@@ -411,7 +419,7 @@ export function TeamCountClient({ initial, inventory, back }: {
             <td className={td + full}><div className="flex flex-col items-start gap-2 max-md:items-stretch"><Tag tone={tone}>{result}</Tag>
               {choosing && <span className="flex flex-wrap gap-2 max-md:flex-col max-md:[&>button]:min-h-12 max-md:[&>button]:w-full">
                 {row.cells.filter((c, i, all) => all.findIndex(o => o.quantity === c.quantity) === i).map(cell =>
-                  <Button key={cell.recordId} variant="dark" size="sm" disabled={pending}
+                  <Button key={cell.recordId} variant="primary" size="sm" disabled={pending}
                     onClick={() => finish(() => decideTeamItem(teamId, row.brandCode, cell.recordId, state.revision, crypto.randomUUID()),
                       'Using ' + format(cell.quantity!, row.brandCode) + ' for ' + row.brandCode + '.')}>
                     Use {format(cell.quantity!, row.brandCode)}</Button>)}
@@ -419,7 +427,7 @@ export function TeamCountClient({ initial, inventory, back }: {
                   onClick={() => finish(() => decideTeamItem(teamId, row.brandCode, null, state.revision, crypto.randomUUID()),
                     row.brandCode + ' sent to reconciliation.')}>Reconcile</Button>
               </span>}
-              {canReconcile && needsReconciliation(row) && <Button variant="dark" size="sm" className="max-md:min-h-12" disabled={pending}
+              {canReconcile && needsReconciliation(row) && <Button variant="primary" size="sm" className="max-md:min-h-12" disabled={pending}
                 onClick={() => { setNotice(''); setReconciling(row.brandCode) }}>
                 {row.reconciliation ? 'Edit reconciled count' : 'Enter reconciled count'}</Button>}
             </div></td>
@@ -435,6 +443,8 @@ export function TeamCountClient({ initial, inventory, back }: {
         })}</tbody>
       </table>
       </div>
+      {equalCount > 0 && <Button variant="outline" size="md" full onClick={() => setShowEqual(v => !v)}>
+        {hiddenEqual > 0 ? 'Show ' + hiddenEqual + ' equal ' + (hiddenEqual === 1 ? 'product' : 'products') : 'Hide equal products'}</Button>}
       {canReconcile && comparison.length > 0 && <div className="sticky bottom-[var(--bottom-bar)] -mx-4 flex flex-col gap-2 border-t border-line bg-ground px-4 py-3">
         <p className="m-0 text-[15px] font-medium">{pendingItems === 0 ? 'Every item is resolved.' : pendingItems + ' item(s) still need a decision or reconciled count.'}</p>
         {/* Same safeguard as a counter's "Hold to finish" (Yuri, 24/11): hold 4 s, then confirm. */}

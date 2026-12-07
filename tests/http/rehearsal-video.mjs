@@ -148,6 +148,10 @@ try {
 
   await phase('Independent 4: weight tolerance, two reconciliations, submit', async () => {
     await ind.p.locator('tr[data-brand="TESTE-005"][data-result="Within weight tolerance"]').waitFor()
+    // Open items come first and equal products are hidden until asked for.
+    assert.equal(await ind.p.locator('tr[data-result="Equal"]').count(), 0, 'equal products hidden by default')
+    const rowsShown = await ind.p.locator('tr[data-brand]').evaluateAll(rows => rows.map(r => r.dataset.result))
+    assert.ok(rowsShown.length > 0 && rowsShown.every(r => r !== 'Equal'), 'only differences listed')
     // Phone: every action button must be visible without scrolling sideways (the table used to hide them).
     const onScreen = async button => {
       const box = await button.boundingBox()
