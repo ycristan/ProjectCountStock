@@ -16,6 +16,7 @@ on:
       - 'tests/http/session-force-close-video.mjs'
       - 'tests/http/rehearsal-video.mjs'
       - 'tests/http/button-look-video.mjs'
+      - '.claude/skills/impeccable/**'
       - 'tests/http/solo-list-browser.mjs'
       - 'tests/http/multi-device.mjs'
       - 'package*.json'
@@ -101,6 +102,7 @@ jobs:
         env:
           SKIP_BUILD: '1'
           VIDEO_DIR: ${{ runner.temp }}/videos/button-look
+          DESIGN_SCAN_PORT: '9333'
           VIDEO_PACE_MS: '700'
           SCREENSHOT_DIR: ${{ runner.temp }}/videos/button-look/failure
         run: node tests/http/button-look-video.mjs

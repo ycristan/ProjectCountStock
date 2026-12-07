@@ -331,3 +331,8 @@ Consolidado em 2026-10-05 a partir de `docs/`, `.claude/memory/` e das branches 
 
 ## Tela ao vivo do admin lê só a equipe que mudou (2026-12-04)
 - Yuri aprovou cortar a releitura: cada evento de tempo real relê só a sua equipe; leitura completa no timer de 15 s, no foco e na reconexão. Motivo: no teste de carga de 03/12, reler todas as equipes a cada evento multiplicava as leituras no banco gratuito.
+
+## Skill de telas: impeccable no lugar de frontend-design (2026-12-07)
+- Yuri trocou `frontend-design` pela `impeccable` (pbakaus, Apache 2.0), copiada para `.claude/skills/impeccable`, sem hooks e sem telemetria. Motivo: a anterior é briefing de identidade visual para sites e não tem critério que se meça; a impeccable tem modo Operate, auditoria de telas existentes e detector com regras fixas (contraste, texto estourado, rótulo acima de título, ícone feito com emoji).
+- Avaliadas e descartadas no mesmo dia: UI UX Pro Max (catálogo de estilos, já recusada na #102), taste-skill (feita para landing page; só a ideia do verificador por largura foi aproveitada) e ui-skills (catálogo de terceiros).
+- Regras de tela medidas pela CI: sem rolagem lateral, botão com borda ou relevo. Detector começa só relatando; vira bloqueio depois que os achados atuais forem corrigidos.
