@@ -343,7 +343,7 @@ export function CombinacaoClient({
           <div className="flex flex-shrink-0 items-center gap-2">
             <span className="flex items-center gap-2 text-sm font-semibold text-on-ink-2">
               <span className="cs-live size-2.5 rounded-full bg-white" />
-              {allReconciliada ? '✓ All teams reconciled' : `${finalizedCounters}/${totalCounters} finalised`}
+              {allReconciliada ? 'All teams reconciled' : `${finalizedCounters}/${totalCounters} finalised`}
             </span>
             {hasReconciliada && <a href={`/api/sessao/${sessionId}/export`} className={GHOST}>Excel</a>}
             <Link href={`/admin/sessao/${sessionId}/equipes`} className={GHOST + ' hidden sm:inline-flex'}>Teams</Link>
@@ -376,11 +376,11 @@ export function CombinacaoClient({
                 <span className="font-display text-base font-semibold">{team.team_name}</span>
                 {isReconciliada && <span className="font-semibold">✓</span>}
                 {isReconciliando && (
-                  <Link href={`/admin/sessao/${sessionId}/reconciliacao/${team.id}`} className={mini + ' no-underline'}>Monitor →</Link>
+                  <Link href={`/admin/sessao/${sessionId}/reconciliacao/${team.id}`} className={mini + ' no-underline'}>Monitor</Link>
                 )}
                 {!isReconciliando && !isReconciliada && c1c2Fin && indConfirmed && (
                   <button onClick={() => handleFinalizarEquipe(team.id)} disabled={isLoading} className={mini}>
-                    {isLoading ? '...' : 'Check →'}
+                    {isLoading ? '...' : 'Check'}
                   </button>
                 )}
                 {!isReconciliando && !isReconciliada && c1c2Fin && !indConfirmed && (
@@ -390,7 +390,7 @@ export function CombinacaoClient({
                     className="rounded-sm border border-white/60 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50"
                     title="Independent has not confirmed yet"
                   >
-                    {isLoading ? '...' : 'Force →'}
+                    {isLoading ? '...' : 'Force'}
                   </button>
                 )}
               </div>
@@ -750,14 +750,14 @@ export function CombinacaoClient({
             <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3">
               <div className="flex flex-wrap items-center gap-3">
                 {confirmed ? (
-                  <span className="text-[15px] font-semibold text-ok">✓ Merge confirmed and saved</span>
+                  <span className="text-[15px] font-semibold text-ok">Merge confirmed and saved</span>
                 ) : (
                   <>
                     <span className="text-[15px] text-ink-2">
                       {reconcilidaTeams.length} team{reconcilidaTeams.length !== 1 ? 's' : ''} reconciled. Confirm to save.
                     </span>
                     <Button variant="primary" onClick={handleConfirmar} disabled={isPending || !allReconciliada}>
-                      {isPending ? 'Saving...' : 'Confirm Merge →'}
+                      {isPending ? 'Saving...' : 'Confirm Merge'}
                     </Button>
                   </>
                 )}

@@ -79,7 +79,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
               href="/reconciliacao"
               className="block px-4 py-3 text-center text-[15px] font-semibold text-white no-underline bg-diff hover:bg-diff/90"
             >
-              ⚠️ {pendingCount} {pendingCount === 1 ? 'item needs' : 'items need'} reconciliation → View list
+              {pendingCount} {pendingCount === 1 ? 'item needs' : 'items need'} reconciliation · View list
             </Link>
           )}
           {bannerType === 'confirm' && (
@@ -95,7 +95,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
               href="/reconciliacao"
               className="block px-4 py-3 text-center text-[15px] font-semibold text-white no-underline bg-info hover:bg-info/90"
             >
-              ℹ️ {pendingCount} {pendingCount === 1 ? 'item needs' : 'items need'} reconciliation → View list
+              {pendingCount} {pendingCount === 1 ? 'item needs' : 'items need'} reconciliation · View list
             </Link>
           )}
           <main className="px-4 py-6 max-w-lg mx-auto">{children}</main>

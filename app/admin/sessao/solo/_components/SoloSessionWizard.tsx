@@ -69,7 +69,7 @@ export function SoloSessionWizard({ inventory, soloCounterActive, warehouses }: 
           <Label>Title</Label>
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Aisle 3 spot check" autoFocus className={inputClass} />
         </label>
-        <Button variant="primary" size="lg" full onClick={() => setStep('who')} disabled={!title.trim() || !warehouseId}>Next →</Button>
+        <Button variant="primary" size="lg" full onClick={() => setStep('who')} disabled={!title.trim() || !warehouseId}>Next</Button>
       </div>
     )
   }
@@ -90,7 +90,7 @@ export function SoloSessionWizard({ inventory, soloCounterActive, warehouses }: 
             No solo counter configured yet. <a href="/admin/settings" className="font-semibold underline">Set one up in System Settings</a> or continue counting yourself.
           </Notice>
         )}
-        {nav('title', <Button variant="primary" className="flex-1" onClick={() => setStep('list')}>Next →</Button>)}
+        {nav('title', <Button variant="primary" className="flex-1" onClick={() => setStep('list')}>Next</Button>)}
       </div>
     )
   }
@@ -103,7 +103,7 @@ export function SoloSessionWizard({ inventory, soloCounterActive, warehouses }: 
           <p className="m-0 text-[15px] text-ink-2">
             Item list restriction only applies when the session is assigned to the solo counter. You&apos;ll be able to count any item.
           </p>
-          {nav('who', <Button variant="primary" className="flex-1" onClick={() => setStep('review')}>Next →</Button>)}
+          {nav('who', <Button variant="primary" className="flex-1" onClick={() => setStep('review')}>Next</Button>)}
         </div>
       )
     }
@@ -115,7 +115,7 @@ export function SoloSessionWizard({ inventory, soloCounterActive, warehouses }: 
           <button type="button" aria-pressed={restrictToList} className={choose(restrictToList)} onClick={() => setRestrictToList(true)}>Restricted list</button>
         </div>
         {restrictToList && <SoloItemListStep inventory={inventory.filter(i => i.warehouse_id === warehouseId)} items={itemCodes} onChange={setItemCodes} />}
-        {nav('who', <Button variant="primary" className="flex-1" onClick={() => setStep('review')} disabled={restrictToList && itemCodes.length === 0}>Next →</Button>)}
+        {nav('who', <Button variant="primary" className="flex-1" onClick={() => setStep('review')} disabled={restrictToList && itemCodes.length === 0}>Next</Button>)}
       </div>
     )
   }

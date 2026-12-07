@@ -72,7 +72,7 @@ export function EquipesGerenciar({
       <div className="print:hidden">
         <PageTop back={{ href: '/admin', label: 'Home' }} kicker={`${contadores.length} counters · ${teams.length} teams`} title="Manage Teams" actions={<>
           <Link href={`/admin/sessao/${sessaoId}/imprimir`} className={buttonClass('outline', 'sm') + ' no-underline'}>QR Cards</Link>
-          <Link href={`/admin/sessao/${sessaoId}/combinacao`} className={buttonClass('primary', 'sm') + ' no-underline'}>Live Count →</Link>
+          <Link href={`/admin/sessao/${sessaoId}/combinacao`} className={buttonClass('primary', 'sm') + ' no-underline'}>Live Count</Link>
         </>} />
       </div>
 

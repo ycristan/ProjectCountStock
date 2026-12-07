@@ -17,7 +17,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen flex-col bg-ground">
       <div className="bg-brand px-4 py-8 text-white">
         <div className="mx-auto flex max-w-sm items-center gap-3">
-          <span aria-hidden="true" className="flex size-12 items-center justify-center bg-accent font-display text-2xl font-semibold text-white">CS</span>
+          <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-lg bg-white text-lg font-semibold text-brand">CS</span>
           <div className="flex flex-col">
             <h1 className="m-0 text-2xl font-semibold">Count Stock</h1>
             <span className="text-sm text-on-ink-2">{adminMode ? 'Admin access' : 'Use the PINs on your login card'}</span>

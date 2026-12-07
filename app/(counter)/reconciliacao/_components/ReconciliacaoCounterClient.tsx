@@ -166,7 +166,7 @@ export function ReconciliacaoCounterClient({ items, teamId, readOnly = false }: 
                 </div>
                 <div className="flex flex-wrap justify-end gap-1.5">
                   {item.is_weight_count && <Tag tone="info">Weight</Tag>}
-                  {resolved && <Tag tone="ok">✓ Reconciled</Tag>}
+                  {resolved && <Tag tone="ok">Reconciled</Tag>}
                 </div>
               </div>
 
@@ -204,7 +204,7 @@ export function ReconciliacaoCounterClient({ items, teamId, readOnly = false }: 
                         onChange={(e) => setWeightInputs((prev) => ({ ...prev, [item.id]: { ...getWeightInput(item.id), pesoFmt: formatGrams(e.target.value) } }))} />)}
                     </div>
                     {wCalc && wCalc.valid && (
-                      <p className="m-0 text-[15px] font-semibold text-ok">→ {wCalc.units_total} units ({wCalc.final_cases} cases + {wCalc.final_units} units)</p>
+                      <p className="m-0 text-[15px] font-semibold text-ok">= {wCalc.units_total} units ({wCalc.final_cases} cases + {wCalc.final_units} units)</p>
                     )}
                     <Button variant="primary" full onClick={() => handleSalvarPeso(item.id, item.weight_avg, item.box_tare_g, item.bpu)} disabled={savingId === item.id || !wCalc?.valid}>
                       {savingId === item.id ? '...' : 'Save'}
