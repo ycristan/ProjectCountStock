@@ -156,6 +156,19 @@ try {
     await admin2.p.locator('[data-phase="counting"]').waitFor()
   })
 
+  await phase('admin 2 sees the teams and the progress on the Home', async () => {
+    await admin2.p.goto(base + '/admin')
+    const table = admin2.p.getByRole('region', { name: 'Teams in this session' })
+    for (const t of teams) {
+      const row = table.locator('tr', { hasText: t.name })
+      await row.getByText('Counting', { exact: true }).waitFor()
+      // Counted reads "N / total" with N > 0: the counters already registered products.
+      assert.match(await row.locator('td').nth(3).innerText(), /^[1-9]\d* \/ \d+$/)
+    }
+    await admin2.p.getByLabel('Session progress').getByText(/products counted/).waitFor()
+    await pace()
+  })
+
   // Same-instant finishes collide on the team revision (40001, nothing saved). The screen retries
   // with the current revision on its own, so nobody has to hold Finish or tap Accept twice.
   await phase('every counter holds Finish at the same time; Independents accept each one', () => all(teams, async t => {
