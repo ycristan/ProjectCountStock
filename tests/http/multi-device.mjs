@@ -98,3 +98,9 @@ export async function assertButtonsLookLikeButtons(p, where) {
   const flat = await flatGraphiteButtons(p)
   assert.deepEqual(flat, [], where + ': flat graphite buttons found')
 }
+
+// No screen may push the page sideways; a wide table scrolls inside its own card (Yuri, 07/12).
+export async function assertNoSidewaysScroll(p, where) {
+  const { page, view } = await p.evaluate(() => ({ page: document.documentElement.scrollWidth, view: window.innerWidth }))
+  assert.ok(page <= view, where + ': page is ' + page + 'px wide on a ' + view + 'px screen')
+}

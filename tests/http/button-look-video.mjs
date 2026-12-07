@@ -1,15 +1,15 @@
-// Every admin screen with buttons, on a laptop and a tablet, in a disposable database (Yuri, 07/12):
-// no button may be a flat graphite rectangle. One video per device plus a screenshot per screen.
+// Every admin screen, on a laptop and a tablet, in a disposable database (Yuri, 07/12): no button may be
+// a flat graphite rectangle and no screen may scroll sideways. One video per device plus a screenshot per screen.
 // Team and signing screens are covered inside rehearsal-video.mjs. Synthetic data only.
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { LAPTOP, all, assertButtonsLookLikeButtons, base, checked, composeGrid, disposableSupabase, failureShots, openDevices, pace, startApp } from './multi-device.mjs'
+import { LAPTOP, all, assertButtonsLookLikeButtons, assertNoSidewaysScroll, base, checked, composeGrid, disposableSupabase, failureShots, openDevices, pace, startApp } from './multi-device.mjs'
 
 const TABLET = { width: 820, height: 1180 }
 const { status, db } = disposableSupabase()
 const videoDir = process.env.VIDEO_DIR
-const wh = checked(await db.from('warehouses').insert({ name: 'BUTTON-' + randomUUID() }).select('id').single())
+const wh = checked(await db.from('warehouses').insert({ name: 'Screen check' }).select('id').single())
 checked(await db.from('inventory_items').insert([1, 2, 3].map(n => ({ brand_code: 'BTN-00' + n, brand_name: 'Button test ' + n, bpu: 12, pallet_size: 50,
   weight_avg: 0, brand_active: true, warehouse_id: wh.id, category: 'Test', category1: 'Test' }))))
 const email = 'button-admin-' + randomUUID() + '@example.invalid', password = randomUUID() + 'aA!9'
@@ -35,6 +35,7 @@ try {
       await p.goto(base + path, { waitUntil: 'load' })
       await pace()
       await assertButtonsLookLikeButtons(p, label + ' ' + path)
+      await assertNoSidewaysScroll(p, label + ' ' + path)
       if (videoDir) await p.screenshot({ path: videoDir + '/screens/' + label.replace(/ /g, '-') + path.replace(/\//g, '_') + '.png', fullPage: true })
       console.log('PASS: ' + label + ' ' + path)
     }
