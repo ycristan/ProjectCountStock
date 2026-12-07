@@ -86,3 +86,15 @@ export function composeGrid(videoDir, laptops, phones, name) {
     '-map', '[out]', '-r', '25', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'veryfast', videoDir + '/' + name], { stdio: 'inherit' })
   console.log('Video: ' + name + ' plus one webm per person')
 }
+
+// Buttons must look like buttons (Yuri, 07/12): the flat graphite fill with no edge or shadow read as a label.
+// Header and bottom bar are dark on purpose and are not buttons of the page.
+export async function flatGraphiteButtons(p) {
+  return p.evaluate(() => [...document.querySelectorAll('button, a')].filter(el => !el.closest('header, nav, [data-bottom-bar]') && el.offsetParent !== null)
+    .filter(el => { const c = getComputedStyle(el); return c.backgroundColor === 'rgb(53, 53, 53)' && c.boxShadow === 'none' && /font-display/.test(el.className) })
+    .map(el => (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40)))
+}
+export async function assertButtonsLookLikeButtons(p, where) {
+  const flat = await flatGraphiteButtons(p)
+  assert.deepEqual(flat, [], where + ': flat graphite buttons found')
+}

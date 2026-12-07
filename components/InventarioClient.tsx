@@ -170,7 +170,7 @@ export function InventarioClient({ items, warehouseId }: { items: ItemInventario
     <div className="flex flex-col gap-3">
       <div className="flex min-h-10 flex-wrap items-center gap-3">
         <span className="text-[15px] text-ink-2">{filtersOn ? `${shown.length} of ${items.length} products` : `${items.length} products`}</span>
-        <button type="button" onClick={() => setCreating(true)} className={buttonClass('dark', 'sm')}><Icon name="plus" size={16} />New product</button>
+        <button type="button" onClick={() => setCreating(true)} className={buttonClass('primary', 'sm')}><Icon name="plus" size={16} />New product</button>
         {anyActive && <button type="button" onClick={() => { setFilters(EMPTY_FILTERS); setOpen(null); toTop() }}
           className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-2 border-ink bg-surface px-3 font-display text-[15px] font-bold"><Icon name="close" size={16} />Clear all filters</button>}
       </div>
@@ -216,7 +216,7 @@ export function InventarioClient({ items, warehouseId }: { items: ItemInventario
                       <td className="px-2 py-1 text-right">
                         <span className="inline-flex items-center gap-1">
                           <button type="button" onClick={cancel} disabled={isPending} className="min-h-10 px-1.5 text-sm font-semibold underline underline-offset-4">Cancel</button>
-                          <button type="button" onClick={save} disabled={isPending} className={buttonClass('dark', 'sm') + ' !px-3'}>{isPending ? 'Saving' : 'Save'}</button>
+                          <button type="button" onClick={save} disabled={isPending} className={buttonClass('primary', 'sm') + ' !px-3'}>{isPending ? 'Saving' : 'Save'}</button>
                         </span>
                       </td>
                     </>

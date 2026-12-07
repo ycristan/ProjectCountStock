@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import * as XLSX from 'xlsx'
-import { LAPTOP, PHONE, all, base, checked, composeGrid, confirmInApp, disposableSupabase, failureShots, hold,
+import { LAPTOP, PHONE, all, assertButtonsLookLikeButtons, base, checked, composeGrid, confirmInApp, disposableSupabase, failureShots, hold,
   openDevices, options, pace, startApp, until } from './multi-device.mjs'
 
 const { status, db } = disposableSupabase()
@@ -57,6 +57,7 @@ const finish = async c => {
 const row = code => ind.p.locator('tr[data-brand="' + code + '"]')
 const sign = async x => {
   const block = x.p.locator('[data-participant="' + x.name + '"]')
+  await assertButtonsLookLikeButtons(x.p, x.name + ' signing')
   await block.getByRole('button', { name: 'SIGN WITH PERSONAL PIN CODE', exact: true }).click()
   await block.locator('input[type="password"]').fill(x.pin)
   await pace()
@@ -158,6 +159,7 @@ try {
       assert.ok(box && box.x >= 0 && box.x + box.width <= PHONE.width, 'button inside the phone width')
       assert.ok(await ind.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no sideways page scroll')
     }
+    await assertButtonsLookLikeButtons(ind.p, 'Independent reconciliation')
     for (const name of ['Use 2+4', 'Reconcile']) await onScreen(row('TESTE-005').getByRole('button', { name, exact: true }))
     if (videoDir) await ind.p.screenshot({ path: videoDir + '/independent-reconciliation-phone.png', fullPage: true })
     await row('TESTE-005').getByRole('button', { name: 'Use 2+4', exact: true }).click()

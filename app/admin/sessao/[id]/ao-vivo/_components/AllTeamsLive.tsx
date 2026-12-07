@@ -169,7 +169,7 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
           </div>
           <span className="text-[13px] text-ink-2">{counters.map(c => c.name + ' ' + s.records.filter(r => r.membershipId === c.id).length).join(', ')}</span>
           {asking.length > 0 && <span className="flex items-center gap-1.5 text-[13px] font-semibold text-info">{asking.join(' and ')} asked to finish</span>}
-          {!readOnly && <Link href={'/team/' + id} className={buttonClass(review ? 'dark' : 'outline', 'sm') + ' no-underline'}>
+          {!readOnly && <Link href={'/team/' + id} className={buttonClass(review ? 'primary' : 'outline', 'sm') + ' no-underline'}>
             <Icon name={review ? 'audit' : 'live'} />{review ? 'Review ' + s.teamName : 'Open ' + s.teamName}
           </Link>}
         </div>

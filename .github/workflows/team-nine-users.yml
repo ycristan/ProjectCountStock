@@ -15,6 +15,7 @@ on:
       - 'tests/http/session-start-video.mjs'
       - 'tests/http/session-force-close-video.mjs'
       - 'tests/http/rehearsal-video.mjs'
+      - 'tests/http/button-look-video.mjs'
       - 'tests/http/solo-list-browser.mjs'
       - 'tests/http/multi-device.mjs'
       - 'package*.json'
@@ -93,6 +94,16 @@ jobs:
           VIDEO_PACE_MS: '700'
           SCREENSHOT_DIR: ${{ runner.temp }}/videos/rehearsal/failure
         run: node tests/http/rehearsal-video.mjs
+
+      # No flat graphite buttons on any admin screen, laptop and tablet (Yuri, 07/12).
+      - name: Buttons look like buttons on admin screens (disposable only)
+        if: always()
+        env:
+          SKIP_BUILD: '1'
+          VIDEO_DIR: ${{ runner.temp }}/videos/button-look
+          VIDEO_PACE_MS: '700'
+          SCREENSHOT_DIR: ${{ runner.temp }}/videos/button-look/failure
+        run: node tests/http/button-look-video.mjs
 
       # Proof videos of a synthetic run (no real data, throwaway PINs), kept 90 days.
       - uses: actions/upload-artifact@v4

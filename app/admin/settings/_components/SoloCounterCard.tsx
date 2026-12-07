@@ -44,7 +44,7 @@ export function SoloCounterCard({ initialActive }: { initialActive: boolean }) {
             <span>Team: {revealedPin.team_pin}</span>
             <span>PIN: {revealedPin.user_pin}</span>
           </div>
-          <Button variant="dark" size="sm" className="w-fit" onClick={() => setRevealedPin(null)}>I&apos;ve saved it</Button>
+          <Button variant="primary" size="sm" className="w-fit" onClick={() => setRevealedPin(null)}>I&apos;ve saved it</Button>
         </div>
       ) : (
         <>
