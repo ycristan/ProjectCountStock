@@ -10,7 +10,11 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 `main` com fluxo novo ligado desde 29/10: painel do admin, contagem ao vivo (equipe encerrada fica na tabela, #132), Inventory por warehouse, Audit Inventory, Auditor, assinatura no próprio aparelho, título obrigatório, Excel em inglês, Sentry, textos em inglês britânico e "Start session count" (#131). Backup diário desde 28/10.
 Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e importação da aba com 5 colunas).
 
-## Em andamento — Force Close, Delete e leitura da tela ao vivo (PR desta branch)
+## Em andamento — tabelas de equipe viram cartões no celular (PR desta branch)
+- No celular, a comparação e a contagem ao vivo da equipe eram tabelas largas: o botão "Enter reconciled count" do Independente ficava na última coluna, fora da tela, exigindo rolagem lateral. Agora, abaixo de `md`, cada produto é um cartão (valores dos contadores lado a lado, status e botões em largura total). Admin em tablet ou notebook segue com a tabela.
+- Teste manual de Yuri só se o vídeo do ensaio não cobrir: Independente no celular, fase de reconciliação, botões visíveis sem rolar.
+
+## Entregue — Force Close, Delete e leitura da tela ao vivo (#133)
 - Force Close e Delete da lista de sessões não faziam nada numa sessão de equipes do fluxo novo, sem avisar. Agora: Force Close congela as equipes, tira o acesso das pessoas e guarda as contagens para o Audit Count (sem resultado oficial); Delete apaga sessão, equipes, contagens e logins, nunca uma sessão com resultado oficial. A tela mostra o erro quando falha.
 - Tela ao vivo do admin relê só a equipe que mudou (antes relia todas a cada evento); a releitura completa fica no timer de 15 s, no foco e na reconexão.
 - Migration `20261204100000_team_session_force_close_delete.sql`: aplicação manual só com autorização de Yuri. Depois dela, Yuri fecha ou apaga "Load test 03/12" e "Rehearsal 02/12" na warehouse TESTE pela própria tela.
