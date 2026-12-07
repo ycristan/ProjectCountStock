@@ -216,7 +216,7 @@ export function TeamCountClient({ initial, inventory, back }: {
   const equalCount = canReconcile ? comparison.filter(isEqualRow).length : 0
 
   const statusTone: Record<string, 'neutral' | 'info' | 'ok'> = { counting: 'neutral', requested: 'info', accepted: 'ok' }
-  const th = 'px-3 py-2.5 text-left font-display text-[13px] font-bold uppercase tracking-[0.08em] whitespace-nowrap'
+  const th = 'px-3 py-2.5 text-left font-display text-[13px] font-semibold whitespace-nowrap'
   // Phone (below md): each product is a card, never a wide table, so no button hides in a far-right
   // column. Rows stack: product, counts side by side, then result and buttons. Same markup on md+.
   const td = 'px-3 py-2.5 align-top max-md:block'
@@ -224,7 +224,7 @@ export function TeamCountClient({ initial, inventory, back }: {
   const countTd = td + ' max-md:min-w-0 max-md:flex-1 max-md:pt-0 max-md:before:mb-0.5 max-md:before:block max-md:before:text-xs max-md:before:font-semibold max-md:before:text-ink-2 max-md:before:content-[attr(data-label)]'
   const rowCard = 'border-t border-ground-2 max-md:flex max-md:flex-wrap max-md:overflow-hidden max-md:rounded-xl max-md:border max-md:border-line max-md:bg-surface '
   const label = (m?: { order: number; name: string }) => m ? 'C' + m.order + ' · ' + m.name : ''
-  const qty = 'font-display text-xl font-bold whitespace-nowrap'
+  const qty = 'font-display text-xl font-semibold whitespace-nowrap'
   const tableBox = 'md:overflow-x-auto md:rounded-xl md:border md:border-line md:bg-surface'
   const stepIndex = PHASE_STEPS.indexOf(state.phase as typeof PHASE_STEPS[number])
   // One sentence: what is happening and what this person does now.
@@ -278,25 +278,25 @@ export function TeamCountClient({ initial, inventory, back }: {
 
     {state.phase !== 'setup' && <ol aria-label="Steps" className="m-0 grid list-none grid-cols-4 gap-1 p-0">
       {PHASE_STEPS.map((step, index) => <li key={step} aria-current={index === stepIndex ? 'step' : undefined} className="flex flex-col gap-1">
-        <span className={'h-1 ' + (index <= stepIndex ? 'bg-ink' : 'bg-line')} />
-        <span className={'text-[11px] leading-tight ' + (index === stepIndex ? 'font-semibold' : 'text-ink-3')}>{PHASE_LABEL[step]}</span>
+        <span className={'h-1.5 rounded-full ' + (index <= stepIndex ? 'bg-brand' : 'bg-ground-2')} />
+        <span className={'text-xs leading-tight ' + (index === stepIndex ? 'font-semibold' : 'text-ink-3')}>{PHASE_LABEL[step]}</span>
       </li>)}
     </ol>}
 
     {state.role === 'counter' && rejected && state.finishState === 'counting' && <div role="alert"
-      className="flex items-start gap-3 rounded-xl bg-alert p-4 text-white">
+      className="flex items-start gap-3 rounded-lg bg-alert p-4 text-white">
       <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="shrink-0"><path d="M12 3l10 18H2z" /><path d="M12 10v5" /><path d="M12 18v.5" /></svg>
       <span className="flex flex-col gap-1">
-        <strong className="font-display text-lg uppercase tracking-[0.04em]">Finish rejected</strong>
+        <strong className="font-display text-lg">Finish rejected</strong>
         <span className="text-[15px] leading-snug">Your finish was rejected by the Independent. Check your counts, continue counting and tap &quot;Finish my count&quot; again.</span>
       </span>
     </div>}
 
-    <div className="flex flex-col gap-2 rounded-xl bg-ink p-4 text-ground">
+    <div className="flex flex-col gap-2 rounded-lg bg-brand p-4 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Label className="text-on-ink-2">{PHASE_LABEL[state.phase] ?? state.phase}</Label>
+        <strong className="text-lg font-semibold">{PHASE_LABEL[state.phase] ?? state.phase}</strong>
         {/* No count status before the start: "Counting" next to "Not started" confused people (video of 30/11). */}
-        {state.role === 'counter' && state.phase !== 'setup' && state.finishState && <span data-finish={state.finishState}>
+        {state.role === 'counter' && state.phase !== 'setup' && state.finishState && <span data-finish={state.finishState} className="rounded-full bg-white">
           <Tag tone={statusTone[state.finishState] ?? 'neutral'}>{statusLabel[state.finishState] ?? state.finishState}</Tag></span>}
       </div>
       <p className="m-0 text-[17px] leading-snug font-medium">{guidance}</p>
@@ -306,7 +306,7 @@ export function TeamCountClient({ initial, inventory, back }: {
     </div>
 
     {unavailable && <p role="alert" className="m-0 rounded-md bg-alert px-3 py-2 text-[15px] font-medium text-white">Connection or access unavailable. Counts are blocked until refreshed.</p>}
-    {notice && <p role="status" className="m-0 rounded-md border-2 border-ink bg-surface px-3 py-2 text-[15px] font-medium">{notice}</p>}
+    {notice && <p role="status" className="m-0 rounded-md border border-line-2 bg-surface px-3 py-2 text-[15px] font-medium">{notice}</p>}
 
     {state.role === 'admin' && state.phase === 'setup' && <Button variant="primary" size="lg" full disabled={pending || unavailable}
       onClick={() => startTransition(async () => {
@@ -316,10 +316,10 @@ export function TeamCountClient({ initial, inventory, back }: {
       })}>{pending ? 'Starting...' : 'Start team counting'}</Button>}
 
     {monitor && !unavailable && state.phase === 'counting' && <div className="flex flex-col gap-2">
-      <h2 className="m-0 font-display text-lg font-bold uppercase tracking-[0.04em]">Counters</h2>
+      <h2 className="m-0 font-display text-lg font-semibold">Counters</h2>
       <div className="grid gap-2 md:grid-cols-2">
       {counters.map(m => <div key={m.id} data-member={m.order}
-        className={'flex flex-wrap items-center gap-2 rounded-md bg-surface p-3 ' + (m.finishState === 'requested' ? 'border-2 border-ink' : 'border border-line')}>
+        className={'flex flex-wrap items-center gap-2 rounded-md bg-surface p-3 ' + (m.finishState === 'requested' ? 'border border-line-2' : 'border border-line')}>
         <span className="flex min-w-0 flex-grow flex-col gap-1">
           <span className="text-[15px] font-semibold">Counter {m.order} — {m.name}</span>
           <span>{m.departed ? <Tag tone="alert">Absent</Tag> : <Tag tone={statusTone[m.finishState] ?? 'neutral'}>{statusLabel[m.finishState] ?? m.finishState}</Tag>}</span>
@@ -349,18 +349,18 @@ export function TeamCountClient({ initial, inventory, back }: {
     </div>}
 
     {monitor && !unavailable && state.phase === 'counting' && <div className="flex flex-col gap-2">
-      <h2 className="m-0 flex items-center gap-2 font-display text-lg font-bold uppercase tracking-[0.04em]">
+      <h2 className="m-0 flex items-center gap-2 font-display text-lg font-semibold">
         <span aria-hidden="true" className="cs-live size-2.5 rounded-full bg-ok" />Live counts — not a final result</h2>
       <div className={tableBox}>
       <table className="w-full border-collapse text-sm max-md:block">
-        <thead className="max-md:hidden"><tr className="bg-ink text-ground"><th className={th}>Product</th>
+        <thead className="max-md:hidden"><tr className="border-b border-line bg-ground text-ink-2"><th className={th}>Product</th>
           {counters.map(m => <th key={m.id} className={th}>C{m.order} · {m.name}</th>)}
           <th className={th}>Status</th></tr></thead>
         <tbody className="max-md:flex max-md:flex-col max-md:gap-3">{catalog.filter(i => counted.has(i.brand_code)).map(item => {
           const values = counters.map(m => records.get(item.brand_code + ':' + m.id))
           const status = values.some(r => !r) ? 'waiting' : new Set(values.map(r => r!.quantity)).size === 1 ? 'equal' : 'different'
           return <tr key={item.brand_code + ':' + (flash.get(item.brand_code) ?? 0)} data-brand={item.brand_code}
-            className={rowCard + (flash.has(item.brand_code) ? 'cs-flash ' : '') + (status === 'different' ? 'bg-[#FFF4EC] max-md:border-ink max-md:bg-[#FFF4EC]' : '')}>
+            className={rowCard + (flash.has(item.brand_code) ? 'cs-flash ' : '') + (status === 'different' ? 'bg-[#FFF4EC] max-md:border-diff/50 max-md:bg-[#FFF4EC]' : '')}>
             <td className={td + full}><span className="block font-mono text-xs font-semibold text-ink-2">{item.brand_code}</span>
               <span className="font-semibold">{item.brand_name}</span></td>
             {values.map((r, index) => <td key={counters[index].id} className={countTd} data-label={label(counters[index])}>
@@ -390,10 +390,10 @@ export function TeamCountClient({ initial, inventory, back }: {
       </div>} /></div>}
 
     {monitor && !unavailable && !['setup', 'counting'].includes(state.phase) && <div className="flex flex-col gap-3">
-      <h2 className="m-0 font-display text-lg font-bold uppercase tracking-[0.04em]">Comparison</h2>
+      <h2 className="m-0 font-display text-lg font-semibold">Comparison</h2>
       <div className={tableBox}>
       <table className="w-full border-collapse text-sm max-md:block">
-        <thead className="max-md:hidden"><tr className="bg-ink text-ground"><th className={th}>Product</th>
+        <thead className="max-md:hidden"><tr className="border-b border-line bg-ground text-ink-2"><th className={th}>Product</th>
           {counters.map(m => <th key={m.id} className={th}>C{m.order} · {m.name}</th>)}
           <th className={th}>Result</th>
           {reviewing && <th className={th}>Recount</th>}</tr></thead>
@@ -410,24 +410,26 @@ export function TeamCountClient({ initial, inventory, back }: {
           const tone = resolved(row) ? 'ok' : row.status === 'tolerance' && !decided ? 'info' : 'diff'
           const choosing = row.status === 'tolerance' && !decided && !openRound && state.role === 'independent' && state.phase === 'reconciling'
           return <tr key={row.brandCode} data-brand={row.brandCode} data-result={result}
-            className={rowCard + (tone === 'diff' ? 'bg-[#FFF4EC] max-md:border-ink max-md:bg-[#FFF4EC]' : '')}>
+            className={rowCard + (tone === 'diff' ? 'bg-[#FFF4EC] max-md:border-diff/50 max-md:bg-[#FFF4EC]' : '')}>
             <td className={td + full}><span className="block font-mono text-xs font-semibold text-ink-2">{row.brandCode}</span>
               <span className="font-semibold">{item?.brand_name}</span></td>
             {row.cells.map(cell => <td key={cell.membershipId} className={countTd} data-label={label(counters.find(c => c.id === cell.membershipId))}>
               {cell.quantity == null ? <span className="text-ink-3">Not counted</span> : <span className={qty}>{format(cell.quantity, row.brandCode)}</span>}
             </td>)}
             <td className={td + full}><div className="flex flex-col items-start gap-2 max-md:items-stretch"><Tag tone={tone}>{result}</Tag>
-              {choosing && <span className="flex flex-wrap gap-2 max-md:flex-col max-md:[&>button]:min-h-12 max-md:[&>button]:w-full">
+              {/* Both counters can be wrong: counting again (Reconcile) is the main action, the
+                  counters' quantities are shortcuts beside it (Yuri, 07/12). */}
+              {choosing && <span className="grid grid-cols-2 gap-2 max-md:w-full max-md:[&>button]:min-h-12">
+                <Button variant="primary" size="sm" className="col-span-2" disabled={pending}
+                  onClick={() => finish(() => decideTeamItem(teamId, row.brandCode, null, state.revision, crypto.randomUUID()),
+                    row.brandCode + ' sent to reconciliation.')}>Reconcile</Button>
                 {row.cells.filter((c, i, all) => all.findIndex(o => o.quantity === c.quantity) === i).map(cell =>
-                  <Button key={cell.recordId} variant="primary" size="sm" disabled={pending}
+                  <Button key={cell.recordId} variant="outline" size="sm" disabled={pending}
                     onClick={() => finish(() => decideTeamItem(teamId, row.brandCode, cell.recordId, state.revision, crypto.randomUUID()),
                       'Using ' + format(cell.quantity!, row.brandCode) + ' for ' + row.brandCode + '.')}>
                     Use {format(cell.quantity!, row.brandCode)}</Button>)}
-                <Button variant="outline" size="sm" disabled={pending}
-                  onClick={() => finish(() => decideTeamItem(teamId, row.brandCode, null, state.revision, crypto.randomUUID()),
-                    row.brandCode + ' sent to reconciliation.')}>Reconcile</Button>
               </span>}
-              {canReconcile && needsReconciliation(row) && <Button variant="primary" size="sm" className="max-md:min-h-12" disabled={pending}
+              {canReconcile && needsReconciliation(row) && <Button variant="primary" size="sm" className="max-md:min-h-12 max-md:w-full" disabled={pending}
                 onClick={() => { setNotice(''); setReconciling(row.brandCode) }}>
                 {row.reconciliation ? 'Edit reconciled count' : 'Enter reconciled count'}</Button>}
             </div></td>

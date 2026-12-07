@@ -39,7 +39,7 @@ export function TeamSetupForm({ sessionId, numberOfTeams, savedDraft, credential
     {locked && <div className="mb-4"><p role="status" className="m-0 rounded-md border border-line-2 bg-ground-2 px-3 py-2 text-[15px]">Saved setup recovered. Retry resumes the same team codes and personal PINs.</p></div>}
     <form onSubmit={submit} className="flex flex-col gap-4">
       {teams.map((team, i) => <fieldset key={i} disabled={busy || locked} className={cardClass + ' m-0 flex flex-col gap-3 p-4'}>
-        <legend className="px-1 font-display text-xl font-bold uppercase">Team {i + 1} — {team.members.length} members</legend>
+        <legend className="px-1 font-display text-xl font-semibold">Team {i + 1} — {team.members.length} members</legend>
         <label className="flex flex-col gap-1.5"><Label>Team Name</Label>
           <input name={'team_' + i + '_name'} value={team.name} required className={inputClass}
             onChange={e => edit(i, { ...team, name: e.target.value })} />

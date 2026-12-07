@@ -38,7 +38,7 @@ export default async function EquipesPage({
     const auditor = teams.length ? await readAuditorAccess(id) : null
     const waiting = teams.filter(t => (t.team_flows as unknown as { phase: string }).phase === 'setup').length
     return <>
-      {session?.title && <h1 className="m-0 mb-4 font-display text-[28px] leading-tight font-bold uppercase">{session.title}</h1>}
+      {session?.title && <h1 className="m-0 mb-4 text-2xl leading-tight font-semibold">{session.title}</h1>}
       <TeamSetupForm sessionId={id} numberOfTeams={Number.isFinite(numEquipes) ? numEquipes : 1}
         savedDraft={saved.draft} credentials={saved.credenciais} />
       {teams.length > 0 && <StartSessionCount sessionId={id} waiting={waiting} />}

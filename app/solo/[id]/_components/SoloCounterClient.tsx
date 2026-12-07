@@ -52,8 +52,8 @@ export function SoloCounterClient({ sessionId, title, counterName, items, restri
 
   if (!name) {
     return (
-      <form onSubmit={handleSetName} className="flex flex-col gap-4 rounded-md border-2 border-ink bg-surface p-5">
-        <h1 className="m-0 font-display text-2xl font-bold uppercase">{title}</h1>
+      <form onSubmit={handleSetName} className="flex flex-col gap-4 rounded-md border border-line-2 bg-surface p-5">
+        <h1 className="m-0 text-lg font-semibold">{title}</h1>
         <label className="flex flex-col gap-1.5">
           <Label>Your name</Label>
           <input
@@ -61,7 +61,7 @@ export function SoloCounterClient({ sessionId, title, counterName, items, restri
             onChange={(e) => setNameInput(e.target.value)}
             autoFocus
             autoComplete="name"
-            className="min-h-13 rounded-md border-2 border-ink bg-surface px-3 text-[17px] font-medium outline-none focus-visible:outline-3 focus-visible:outline-info"
+            className="min-h-13 rounded-md border border-line-2 bg-surface px-3 text-[17px] font-medium outline-none focus-visible:outline-3 focus-visible:outline-info"
           />
           <span className="text-sm text-ink-2">Shown on this count and in the results. Enter it once, before you start.</span>
         </label>
@@ -74,7 +74,7 @@ export function SoloCounterClient({ sessionId, title, counterName, items, restri
   return <>
     {confirmDialog}
     <BuscaClient items={items} onSubmit={onSubmit} headerSlot={alert} restrictToList={restrictToList}
-      footerSlot={<div className="sticky bottom-[var(--bottom-bar)] -mx-4 mt-4 flex flex-col gap-1 border-t-2 border-ink bg-ground px-4 py-3">
+      footerSlot={<div className="sticky bottom-[var(--bottom-bar)] -mx-4 mt-4 flex flex-col gap-1 border-t border-line bg-ground px-4 py-3">
         <HoldButton label="Hold to finish" disabled={isPending} onHeld={handleFinish} />
       </div>} />
   </>

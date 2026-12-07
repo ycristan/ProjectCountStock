@@ -23,7 +23,7 @@ export function InventoryTemplateDownload() {
 
   return (
     <section aria-label="New inventory template" className="flex flex-col gap-2 rounded-md border border-line bg-surface p-4">
-      <h2 className="m-0 font-display text-xl font-bold uppercase">1. Fill in the template</h2>
+      <h2 className="m-0 font-display text-xl font-semibold">1. Fill in the template</h2>
       <button type="button" onClick={download} disabled={downloading} className={buttonClass('outline', 'md') + ' w-fit'}>
         <Icon name="download" size={20} />{downloading ? 'Preparing template...' : 'Download Excel template'}
       </button>

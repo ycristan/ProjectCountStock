@@ -66,7 +66,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
       {sessionClosed ? (
         <main className="px-4 py-6 max-w-lg mx-auto">
           <div className={cardClass + ' p-6 text-center'}>
-            <p className="m-0 font-display text-2xl font-bold uppercase">Count session closed</p>
+            <p className="m-0 font-display text-2xl font-semibold">Count session closed</p>
             <p className="m-0 mt-2 text-[15px] text-ink-2">
               This session has been finalised by the admin. Access to counting and reconciliation is no longer available.
             </p>

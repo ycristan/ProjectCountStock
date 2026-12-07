@@ -62,8 +62,8 @@ export function NewProductDialog({ warehouseId, onClose, onCreated, onEditExisti
 
   return (
     <dialog ref={ref} aria-labelledby="new-product-title" onCancel={(e) => { e.preventDefault(); onClose() }}
-      className="m-auto max-h-[92vh] w-[min(94vw,640px)] overflow-y-auto rounded-md border-2 border-ink bg-surface p-5 text-ink backdrop:bg-ink/60">
-      <h2 id="new-product-title" className="m-0 mb-4 font-display text-2xl font-bold uppercase">New product</h2>
+      className="m-auto max-h-[92vh] w-[min(94vw,640px)] overflow-y-auto rounded-md border border-line-2 bg-surface p-5 text-ink backdrop:bg-ink/60">
+      <h2 id="new-product-title" className="m-0 mb-4 text-lg font-semibold">New product</h2>
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (!exact) create() }}>
         <label className="flex flex-col gap-1">
           <Label>Brand Code</Label>

@@ -73,8 +73,8 @@ export function SessoesClient({ sessoes }: { sessoes: Session[] }) {
 
       {deleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="delete-title" className="w-full max-w-sm rounded-md border-2 border-ink bg-surface p-5">
-            <h2 id="delete-title" className="m-0 mb-2 font-display text-2xl font-bold uppercase">Delete session?</h2>
+          <div role="dialog" aria-modal="true" aria-labelledby="delete-title" className="w-full max-w-sm rounded-md border border-line-2 bg-surface p-5">
+            <h2 id="delete-title" className="m-0 mb-2 text-lg font-semibold">Delete session?</h2>
             <p className="m-0 mb-4 text-[15px] text-ink-2">
               {fmt(deleteModal.created_at)}
               <br />

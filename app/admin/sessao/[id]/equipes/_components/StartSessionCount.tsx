@@ -26,6 +26,6 @@ export function StartSessionCount({ sessionId, waiting }: { sessionId: string; w
         router.refresh()
       })
     }}>{pending ? 'Starting...' : 'Start session count'}</Button>}
-    {notice && <p role="status" className="m-0 rounded-md border-2 border-ink bg-surface px-3 py-2 text-[15px] font-medium">{notice}</p>}
+    {notice && <p role="status" className="m-0 rounded-md border border-line-2 bg-surface px-3 py-2 text-[15px] font-medium">{notice}</p>}
   </div>
 }

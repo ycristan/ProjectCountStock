@@ -35,10 +35,10 @@ export function SoloCounterCard({ initialActive }: { initialActive: boolean }) {
 
   return (
     <div className={cardClass + ' flex flex-col gap-4 p-4'}>
-      <h2 className="m-0 font-display text-xl font-bold uppercase">Solo Counter</h2>
+      <h2 className="m-0 font-display text-xl font-semibold">Solo Counter</h2>
 
       {revealedPin ? (
-        <div className="flex flex-col gap-3 rounded-md border-2 border-ink bg-ground p-4">
+        <div className="flex flex-col gap-3 rounded-md border border-line-2 bg-ground p-4">
           <Label>New credentials — write these down, they won&apos;t be shown again</Label>
           <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-lg font-semibold">
             <span>Team: {revealedPin.team_pin}</span>

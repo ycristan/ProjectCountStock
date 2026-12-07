@@ -16,7 +16,7 @@ export function TeamSessionClosing({ sessionId, initial }: { sessionId: string; 
 
   return <section className={cardClass + ' mt-6 flex flex-col gap-3 p-4'} data-closing={state.closed ? 'closed' : state.ready ? 'ready' : 'waiting'}>
     {confirmDialog}
-    <h2 className="m-0 font-display text-2xl font-bold uppercase">Close the count</h2>
+    <h2 className="m-0 text-lg font-semibold">Close the count</h2>
     <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[15px]">{state.teams.map(t => <li key={t.teamId}><strong>{t.name}</strong>: {t.phase === 'closed' ? 'Closed' : t.phase ?? 'Legacy team'}</li>)}</ul>
     {notice && <p role="status" className="m-0 rounded-md border border-line-2 bg-ground-2 px-3 py-2 text-[15px]">{notice}</p>}
     {!state.closed && !state.ready && <p className="m-0 text-[15px] text-ink-2">The count can be closed when every team has signed.</p>}
@@ -24,7 +24,7 @@ export function TeamSessionClosing({ sessionId, initial }: { sessionId: string; 
       <p className="m-0 text-[15px]">{state.uncounted.length === 0 ? 'Every active product was counted by a team.'
         : state.uncounted.length + ' active product(s) were not counted by any team. They will be 0 and marked "Not counted".'}</p>
       {state.uncounted.length > 0 && <div className={tableWrapClass}><table className="w-full border-collapse text-sm">
-        <thead><tr className="bg-ink text-ground"><th className={thClass}>BIN</th><th className={thClass}>Product</th></tr></thead>
+        <thead><tr className="border-b border-line bg-ground text-ink-2"><th className={thClass}>BIN</th><th className={thClass}>Product</th></tr></thead>
         <tbody>{state.uncounted.map(u => <tr key={u.brandCode} data-uncounted={u.brandCode} className="border-t border-ground-2">
           <td className="px-3 py-2.5 font-mono text-[13px] font-semibold">{u.bins.join(', ') || '—'}</td>
           <td className="px-3 py-2.5">{u.brandCode} — {u.brandName}</td>

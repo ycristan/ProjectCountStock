@@ -128,7 +128,7 @@ export function ReconciliacaoCounterClient({ items, teamId, readOnly = false }: 
     })
   }
 
-  const bigInput = 'w-full min-h-14 rounded-md border-2 border-ink bg-surface px-2 text-center font-display text-2xl font-bold outline-none focus-visible:outline-3 focus-visible:outline-info placeholder:text-ink-3 disabled:cursor-not-allowed disabled:border-ground-2 disabled:bg-ground-2 disabled:text-ink-3'
+  const bigInput = 'w-full min-h-14 rounded-md border border-line-2 bg-surface px-2 text-center font-display text-2xl font-semibold outline-none focus-visible:outline-3 focus-visible:outline-info placeholder:text-ink-3 disabled:cursor-not-allowed disabled:border-ground-2 disabled:bg-ground-2 disabled:text-ink-3'
   const field = (label: string, input: React.ReactNode) => (
     <label className="flex flex-1 flex-col items-center gap-1"><span className="text-[13px] font-semibold">{label}</span>{input}</label>
   )
@@ -157,12 +157,12 @@ export function ReconciliacaoCounterClient({ items, teamId, readOnly = false }: 
             : null
 
           return (
-            <div key={item.id} className={cardClass + ' overflow-hidden ' + (resolved ? '' : 'border-2 border-ink')}>
+            <div key={item.id} className={cardClass + ' overflow-hidden ' + (resolved ? '' : 'border border-line-2')}>
               <div className={'flex items-start justify-between gap-2 px-3.5 py-3 ' + (resolved ? 'bg-ok/10' : 'bg-diff/10')}>
                 <div className="flex min-w-0 flex-col">
                   <span className="font-mono text-xs font-semibold text-ink-2">{item.brand_code}</span>
                   <strong>{item.brand_name}</strong>
-                  {item.bin_location && <span className="mt-1 w-fit rounded-sm border-[1.5px] border-ink bg-line px-1.5 font-mono text-[13px] font-semibold">{item.bin_location}</span>}
+                  {item.bin_location && <span className="mt-1 w-fit rounded-sm border border-line-2 bg-ground-2 px-1.5 font-mono text-[13px] font-semibold">{item.bin_location}</span>}
                 </div>
                 <div className="flex flex-wrap justify-end gap-1.5">
                   {item.is_weight_count && <Tag tone="info">Weight</Tag>}
@@ -178,7 +178,7 @@ export function ReconciliacaoCounterClient({ items, teamId, readOnly = false }: 
                 ].map(({ label, cases, units }) => (
                   <div key={label} className="flex flex-col items-center px-3 py-2">
                     <Label>{label}</Label>
-                    <span className="font-display text-2xl font-bold">{cases === null ? '—' : `${cases}+${units}`}</span>
+                    <span className="font-display text-2xl font-semibold">{cases === null ? '—' : `${cases}+${units}`}</span>
                   </div>
                 ))}
               </div>
@@ -187,7 +187,7 @@ export function ReconciliacaoCounterClient({ items, teamId, readOnly = false }: 
                 {resolved ? (
                   <div className="flex items-center justify-between gap-2">
                     <Label>Reconciled Count</Label>
-                    <span className="font-display text-xl font-bold text-ok">{item.reconciliated_cases} cases + {item.reconciliated_units} units</span>
+                    <span className="font-display text-xl font-semibold text-ok">{item.reconciliated_cases} cases + {item.reconciliated_units} units</span>
                   </div>
                 ) : readOnly ? (
                   <p className="m-0 text-[15px] text-ink-2">Pending — the independent counter is reviewing this item.</p>

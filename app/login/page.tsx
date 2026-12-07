@@ -6,8 +6,8 @@ import { Button, Label } from '@/components/ui'
 
 type LoginState = { error: string } | null
 
-const pinInput = 'w-full rounded-lg border-2 border-ink bg-surface py-3 text-center font-mono text-[32px] font-semibold tracking-[0.5em] outline-none focus:outline-3 focus:outline-info placeholder:text-ink-3'
-const textInput = 'w-full rounded-lg border-2 border-ink bg-surface px-4 py-3 text-lg outline-none focus:outline-3 focus:outline-info'
+const pinInput = 'w-full rounded-lg border border-line-2 bg-surface py-3 text-center font-mono text-[32px] font-semibold tracking-[0.5em] outline-none focus:outline-3 focus:outline-info placeholder:text-ink-3'
+const textInput = 'w-full rounded-lg border border-line-2 bg-surface px-4 py-3 text-lg outline-none focus:outline-3 focus:outline-info'
 
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(login, null)
@@ -15,11 +15,11 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen flex-col bg-ground">
-      <div className="bg-ink px-4 py-8 text-ground">
+      <div className="bg-brand px-4 py-8 text-white">
         <div className="mx-auto flex max-w-sm items-center gap-3">
-          <span aria-hidden="true" className="flex size-12 items-center justify-center bg-accent font-display text-2xl font-bold text-white">CS</span>
+          <span aria-hidden="true" className="flex size-12 items-center justify-center bg-accent font-display text-2xl font-semibold text-white">CS</span>
           <div className="flex flex-col">
-            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-[0.04em]">Count Stock</h1>
+            <h1 className="m-0 text-2xl font-semibold">Count Stock</h1>
             <span className="text-sm text-on-ink-2">{adminMode ? 'Admin access' : 'Use the PINs on your login card'}</span>
           </div>
         </div>

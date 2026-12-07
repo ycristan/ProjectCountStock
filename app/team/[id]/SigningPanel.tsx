@@ -45,16 +45,16 @@ export function SigningPanel({ teamId, signing, isAdmin, viewer, pending, run }:
   const pinInput = (label: string) => <label className="flex flex-col gap-1.5"><Label>{label}</Label>
     <input type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin}
       onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
-      className="w-full rounded-lg border-2 border-ink bg-surface py-2.5 text-center font-mono text-[28px] font-semibold tracking-[0.5em] outline-none focus:outline-3 focus:outline-info" />
+      className="w-full rounded-lg border border-line-2 bg-surface py-2.5 text-center font-mono text-[28px] font-semibold tracking-[0.5em] outline-none focus:outline-3 focus:outline-info" />
   </label>
   const reasonInput = <label className="flex flex-col gap-1.5"><Label>Reason</Label>
     <input value={reason} onChange={e => setReason(e.target.value)}
-      className="w-full rounded-lg border-2 border-ink bg-surface px-3 py-2.5 text-[17px] outline-none focus:outline-3 focus:outline-info" />
+      className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2.5 text-[17px] outline-none focus:outline-3 focus:outline-info" />
   </label>
 
   return <div className="flex flex-col gap-3" data-signing={signing.versionId}>
     {confirmDialog}
-    <h2 className="m-0 font-display text-2xl font-bold uppercase tracking-[0.03em]">Sign the result</h2>
+    <h2 className="m-0 text-lg font-semibold">Sign the result</h2>
     <p className="m-0 text-[15px] leading-snug text-ink-2">{signing.frozen
       ? 'Result frozen: a confirmation was received. Only the remaining confirmations can be completed.'
       : 'Each person signs on their own device with their personal PIN.'} Counters sign first, the Independent last;
@@ -71,10 +71,10 @@ export function SigningPanel({ teamId, signing, isAdmin, viewer, pending, run }:
       const waiting = p.role === 'independent' && !countersDone
       const signed = c && (c.kind === 'pin' || p.role === 'counter' || c.witnessed)
       return <div key={p.membershipId} data-participant={p.name} data-status={status}
-        className={'flex flex-col gap-3 rounded-md p-3 ' + (active ? 'border-2 border-ink bg-surface'
+        className={'flex flex-col gap-3 rounded-md p-3 ' + (active ? 'border border-line-2 bg-surface'
           : waiting && !c ? 'border border-dashed border-line-2 bg-ground-2' : 'border border-line bg-surface')}>
         <div className="flex items-center gap-3">
-          <span aria-hidden="true" className={'flex size-8 shrink-0 items-center justify-center rounded-full font-display font-bold '
+          <span aria-hidden="true" className={'flex size-8 shrink-0 items-center justify-center rounded-full font-display font-semibold '
             + (signed ? 'bg-ok text-white' : c ? 'bg-info text-white' : waiting ? 'border border-line-2 bg-surface text-ink-2' : 'bg-brand text-white')}>
             {signed ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5 9-10" /></svg>
               : p.role === 'independent' ? 'I' : p.order}

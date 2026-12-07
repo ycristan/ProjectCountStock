@@ -30,7 +30,7 @@ export function RecoverySearch({ items, sourceId, targetId }: {
     <ResultList items={results} onSelect={setSelected} />
     {results.length === 0 && <p className="m-0 text-[15px] text-ink-2">No products found.</p>}
     {selected && <aside aria-label="Product details" className={cardClass + ' flex flex-col gap-1 p-4'}>
-      <h2 className="m-0 font-display text-2xl font-bold uppercase">{selected.brand_code} — {selected.brand_name}</h2>
+      <h2 className="m-0 text-lg font-semibold">{selected.brand_code} — {selected.brand_name}</h2>
       <p className="m-0">BPU: {selected.bpu} · Pallet Size: {selected.pallet_size} · Weight AVG: {selected.weight_avg}</p>
       <p className="m-0">BIN: {selected.bins.join(', ') || '—'}</p>
       <Notice tone="warn">Read-only. No count is saved on this screen.</Notice>

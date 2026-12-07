@@ -179,7 +179,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
     : 'Confirm Count'
 
   const fieldBox = 'flex flex-col gap-1.5 rounded-md border border-line bg-surface p-3'
-  const bigInput = 'w-full rounded-lg border-2 px-1 py-2.5 text-center font-display text-[28px] font-bold outline-none focus:outline-3 focus:outline-info'
+  const bigInput = 'w-full rounded-lg border-2 px-1 py-2.5 text-center font-display text-[28px] font-semibold outline-none focus:outline-3 focus:outline-info'
 
   return (
     <div className="flex flex-col gap-4">
@@ -214,7 +214,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
               { label: 'Units', value: entry.units },
             ].map(({ label, value }) => (
               <div key={label} className="rounded-md border border-line bg-ground-2 py-2 text-center">
-                <div className="font-display text-[26px] font-bold">{value}</div>
+                <div className="font-display text-[26px] font-semibold">{value}</div>
                 <div className="text-xs font-semibold text-ink-2">{label}</div>
               </div>
             ))}
@@ -227,7 +227,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
         <div role="group" aria-label="Count method" className="grid grid-cols-2 gap-1 rounded-md bg-ground-2 p-1">
           {([['normal', 'Count by Quantity'], ['peso', 'Count by Weight']] as const).map(([m, label]) =>
             <button key={m} type="button" aria-pressed={modo === m} onClick={() => switchModo(m)}
-              className={'min-h-11 rounded-lg text-[15px] font-semibold ' + (modo === m ? 'bg-ink text-white' : 'bg-transparent text-ink-2')}>
+              className={'min-h-11 rounded-lg text-[15px] font-semibold ' + (modo === m ? 'bg-brand text-white' : 'bg-transparent text-ink-2')}>
               {label}
             </button>)}
         </div>
@@ -254,7 +254,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
                     disabled={disabled}
                     className={bigInput + ' ' + (disabled
                       ? 'cursor-not-allowed border-ground-2 bg-ground-2 text-ink-3'
-                      : negative ? 'border-alert bg-[#FDECEA] text-alert' : 'border-ink bg-surface')}
+                      : negative ? 'border-alert bg-[#FDECEA] text-alert' : 'border-line-2 bg-surface')}
                   />
                 </label>
               )
@@ -263,14 +263,14 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
 
           {/* Total preview — additive mode only */}
           {isAdditive && entry && (
-            <div className="rounded-xl bg-ink p-4 text-ground">
+            <div className="rounded-lg bg-brand p-4 text-white">
               <div className="flex justify-between text-sm"><span className="text-on-ink-2">Registered</span>
                 <span className="font-semibold">{entry.pallets}p · {entry.cases}c · {entry.units}u</span></div>
               <div className="mt-1 flex justify-between text-sm"><span className="text-on-ink-2">+ Adding</span>
                 <span className="font-semibold">{addP}p · {addC}c · {addU}u</span></div>
               <div className="mt-3 flex items-center justify-between border-t border-ink-2 pt-3">
                 <Label className="text-on-ink-2">New total</Label>
-                <span className="font-display text-[34px] font-bold text-white">{previewAddCases}+{previewAddUnits}</span>
+                <span className="font-display text-[34px] font-semibold text-white">{previewAddCases}+{previewAddUnits}</span>
               </div>
             </div>
           )}
@@ -303,13 +303,13 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
                   <span className="text-[13px] font-semibold">Boxes on scale</span>
                   <input type="number" inputMode="numeric" min="0" value={r.caixas}
                     onChange={(e) => updateRodada(r.id, 'caixas', e.target.value)} placeholder="0"
-                    className={bigInput + ' border-ink bg-surface'} />
+                    className={bigInput + ' border-line-2 bg-surface'} />
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="text-[13px] font-semibold">Gross weight (g)</span>
                   <input type="text" inputMode="numeric" value={r.pesoFmt}
                     onChange={(e) => updateRodada(r.id, 'pesoFmt', e.target.value)} placeholder="0"
-                    className={bigInput + ' border-ink bg-surface'} />
+                    className={bigInput + ' border-line-2 bg-surface'} />
                 </label>
               </div>
             </div>
@@ -322,10 +322,10 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
             <span className="text-[15px] font-semibold">Full Cases (visually confirmed)</span>
             <div className="flex items-center justify-between gap-2">
               <button type="button" aria-label="One case less" onClick={() => setExtraCases((v) => Math.max(0, v - 1))}
-                className="flex size-12 items-center justify-center rounded-lg border-2 border-ink bg-surface font-display text-2xl font-bold">−</button>
-              <span className="font-display text-3xl font-bold">{extraCases}</span>
+                className="flex size-12 items-center justify-center rounded-lg border border-line-2 bg-surface font-display text-2xl font-semibold">−</button>
+              <span className="font-display text-3xl font-semibold">{extraCases}</span>
               <button type="button" aria-label="One case more" onClick={() => setExtraCases((v) => v + 1)}
-                className="flex size-12 items-center justify-center rounded-lg border-2 border-ink bg-surface font-display text-2xl font-bold">+</button>
+                className="flex size-12 items-center justify-center rounded-lg border border-line-2 bg-surface font-display text-2xl font-semibold">+</button>
             </div>
             {extraCases > 0 && (
               <span className="text-center text-[13px] text-ink-2">
@@ -334,7 +334,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
             )}
           </div>}
 
-          <div className="rounded-xl bg-ink p-4 text-ground">
+          <div className="rounded-lg bg-brand p-4 text-white">
             <div className="flex flex-col gap-1 text-sm text-on-ink-2">
               <div className="flex justify-between"><span>Total tare</span><span>{hasWeightData ? `${totalTara.toLocaleString('en-GB')} g` : '—'}</span></div>
               <div className="flex justify-between"><span>Net weight</span><span>{hasWeightData ? `${Math.max(0, liquido).toLocaleString('en-GB')} g` : '—'}</span></div>
@@ -343,7 +343,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
             </div>
             <div className="mt-3 flex items-center justify-between border-t border-ink-2 pt-3">
               <Label className="text-on-ink-2">Result</Label>
-              <span className="font-display text-[34px] font-bold text-white">
+              <span className="font-display text-[34px] font-semibold text-white">
                 {hasWeightData && weightQty > 0 ? `${previewCases}+${previewUnits}` : '—'}
               </span>
             </div>

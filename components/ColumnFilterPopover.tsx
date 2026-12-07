@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { BLANK, COLUMNS, codeList, pickCodes, searchValues, type ColumnKey } from '@/lib/inventory-filters'
 import { Icon } from '@/components/icons'
+import { buttonClass } from '@/components/ui'
 
 const ROW = 36
 const WIDTH = 300
@@ -85,9 +86,9 @@ export function ColumnFilterPopover({ column, anchor, values, selected, sortDir,
   const [ascLabel, descLabel] = col.numeric ? ['Sort smallest to largest', 'Sort largest to smallest'] : ['Sort A to Z', 'Sort Z to A']
   return createPortal(
     <div ref={ref} role="dialog" aria-label={`Filter ${col.label}`} style={{ position: 'fixed', top, left, width: WIDTH, maxHeight }}
-      className="z-50 flex flex-col overflow-hidden rounded-md border-2 border-ink bg-surface text-ink shadow-[0_8px_24px_rgba(53,53,53,0.25)]">
-      <div className="flex items-center justify-between bg-ink py-1.5 pl-3 pr-1 text-ground">
-        <span className="font-display text-base font-bold">{col.label}</span>
+      className="z-50 flex flex-col overflow-hidden rounded-md border border-line-2 bg-surface text-ink shadow-[0_8px_24px_rgba(53,53,53,0.25)]">
+      <div className="flex items-center justify-between border-b border-line bg-ground py-1.5 pl-3 pr-1 text-ink">
+        <span className="font-display text-base font-semibold">{col.label}</span>
         <button type="button" onClick={onClose} aria-label="Close" className="inline-flex size-9 items-center justify-center rounded-sm hover:bg-accent"><Icon name="close" size={16} /></button>
       </div>
       <div className="border-b border-line py-1">
@@ -103,7 +104,7 @@ export function ColumnFilterPopover({ column, anchor, values, selected, sortDir,
         </button>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
-        <label className="flex min-h-10 items-center gap-2 rounded-md border-2 border-ink px-2 focus-within:outline-3 focus-within:outline-info">
+        <label className="flex min-h-10 items-center gap-2 rounded-md border border-line-2 px-2 focus-within:outline-3 focus-within:outline-info">
           <Icon name="search" size={16} />
           <input type="search" aria-label="Search values" placeholder={column === 'brand_code' ? 'Search, or codes: 6323, 6324' : 'Search'} value={search} onChange={(e) => { setSearch(e.target.value); listRef.current?.scrollTo({ top: 0 }) }}
             onPaste={(e) => {
@@ -140,15 +141,15 @@ export function ColumnFilterPopover({ column, anchor, values, selected, sortDir,
           </div>
         </div>
         {picked && picked.missing.length > 0 && (
-          <p role="alert" className="m-0 rounded-sm border-l-4 border-diff bg-ground px-2 py-1.5 text-sm">
+          <p role="alert" className="m-0 rounded-md border border-diff/40 bg-diff/10 px-2 py-1.5 text-sm">
             <strong>Not found ({picked.missing.length}):</strong> <span className="break-all font-mono">{picked.missing.join(', ')}</span>
           </p>
         )}
         <p className="m-0 text-sm text-ink-2">{picked ? `${picked.found.length} of ${codes!.length} codes found` : matching.length === values.length ? `${values.length} values` : `${matching.length} of ${values.length} values`}</p>
       </div>
       <div className="flex justify-end gap-2 border-t border-line bg-ground px-3 py-2">
-        <button type="button" onClick={onClose} className="min-h-10 rounded-md border-2 border-ink bg-surface px-4 font-display text-[15px] font-bold">Cancel</button>
-        <button type="button" onClick={apply} disabled={ticked === 0} className="min-h-10 rounded-md border-2 border-ink bg-ink px-4 font-display text-[15px] font-bold text-white disabled:opacity-40">Apply</button>
+        <button type="button" onClick={onClose} className={buttonClass('outline', 'sm')}>Cancel</button>
+        <button type="button" onClick={apply} disabled={ticked === 0} className={buttonClass('primary', 'sm')}>Apply</button>
       </div>
     </div>,
     document.body,

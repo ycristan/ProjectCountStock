@@ -15,10 +15,10 @@ export default async function SoloListPage() {
           <Link
             key={s.id}
             href={`/solo/${s.id}`}
-            className="flex items-center gap-3 rounded-md border-2 border-ink bg-surface p-4 text-ink no-underline"
+            className="flex items-center gap-3 rounded-md border border-line-2 bg-surface p-4 text-ink no-underline"
           >
             <span className="flex min-w-0 flex-grow flex-col gap-1">
-              <span className="font-display text-xl font-bold uppercase leading-tight">{s.title}</span>
+              <span className="font-display text-xl font-semibold leading-tight">{s.title}</span>
               {s.counter_name && <span className="text-sm text-ink-2">Counted by {s.counter_name}</span>}
             </span>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square"><path d="M9 5l7 7-7 7" /></svg>

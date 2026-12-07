@@ -25,7 +25,7 @@ export function LoginCards({ credentials, sessionId, setupOnly = false }: { cred
       <div className={tableWrapClass}>
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-ink text-ground">
+            <tr className="border-b border-line bg-ground text-ink-2">
               <th className={thClass}>Team</th>
               <th className={thClass}>Team Code</th>
               <th className={thClass}>Role</th>

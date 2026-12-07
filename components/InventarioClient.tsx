@@ -12,7 +12,7 @@ import { Icon } from '@/components/icons'
 import { ColumnFilterPopover } from '@/components/ColumnFilterPopover'
 import { COLUMNS, EMPTY_FILTERS, activeFilterKeys, applyFilters, distinctValues, type ColumnKey, type FilterState } from '@/lib/inventory-filters'
 
-const inp = 'min-h-10 w-full min-w-0 rounded-md border-2 border-ink bg-surface px-1.5 text-[15px] outline-none focus-visible:outline-3 focus-visible:outline-info [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+const inp = 'min-h-10 w-full min-w-0 rounded-md border border-line-2 bg-surface px-1.5 text-[15px] outline-none focus-visible:outline-3 focus-visible:outline-info [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
 
 type EditRow = {
   brand_name: string
@@ -43,7 +43,7 @@ const COLS = [86, 96, 212, 116, 116, 72, 80, 84, 72, 72, 72, 72, 150]
 const COLS_TOTAL = COLS.reduce((a, b) => a + b, 0)
 const MIN_WIDTH = 960
 const ROW_HEIGHT = 56
-const HEAD = 'px-3 py-2 text-left align-middle font-display text-[15px] font-bold'
+const HEAD = 'px-3 py-2 text-left align-middle font-display text-[15px] font-semibold'
 
 export function InventarioClient({ items, warehouseId }: { items: ItemInventario[]; warehouseId: string }) {
   const router = useRouter()
@@ -151,10 +151,10 @@ export function InventarioClient({ items, warehouseId }: { items: ItemInventario
     const sorted = filters.sort?.key === key ? filters.sort.dir : null
     return (
       <div className="flex items-center justify-between gap-1">
-        <span className="min-w-0 leading-tight">{label}{sorted && <span className="ml-1 text-on-ink-2" aria-label={sorted === 'asc' ? 'sorted ascending' : 'sorted descending'}>{sorted === 'asc' ? '↑' : '↓'}</span>}</span>
+        <span className="min-w-0 leading-tight">{label}{sorted && <span className="ml-1 text-ink-3" aria-label={sorted === 'asc' ? 'sorted ascending' : 'sorted descending'}>{sorted === 'asc' ? '↑' : '↓'}</span>}</span>
         <button type="button" data-filter-button aria-label={`Filter ${fullLabel}`} aria-haspopup="dialog" aria-expanded={open?.key === key}
           onClick={(e) => setOpen(open?.key === key ? null : { key, rect: e.currentTarget.getBoundingClientRect() })}
-          className={'inline-flex size-7 shrink-0 items-center justify-center rounded-sm focus-visible:outline-3 focus-visible:outline-info ' + (filtered ? 'bg-accent text-white' : open?.key === key ? 'bg-ground text-ink' : 'text-on-ink-2 hover:bg-ink-2 hover:text-white')}>
+          className={'inline-flex size-7 shrink-0 items-center justify-center rounded-sm focus-visible:outline-3 focus-visible:outline-info ' + (filtered ? 'bg-accent text-white' : open?.key === key ? 'bg-surface text-ink border border-line-2' : 'text-ink-3 hover:bg-ground-2 hover:text-ink')}>
           <Icon name="filter" size={15} />
         </button>
       </div>
@@ -174,13 +174,13 @@ export function InventarioClient({ items, warehouseId }: { items: ItemInventario
         <span className="text-[15px] text-ink-2">{filtersOn ? `${shown.length} of ${items.length} products` : `${items.length} products`}</span>
         <button type="button" onClick={() => setCreating(true)} className={buttonClass('primary', 'sm')}><Icon name="plus" size={16} />New product</button>
         {anyActive && <button type="button" onClick={() => { setFilters(EMPTY_FILTERS); setOpen(null); toTop() }}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-2 border-ink bg-surface px-3 font-display text-[15px] font-bold"><Icon name="close" size={16} />Clear all filters</button>}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line-2 bg-surface px-3 font-display text-[15px] font-semibold"><Icon name="close" size={16} />Clear all filters</button>}
       </div>
       {erro && <p role="alert" className="m-0 rounded-md bg-alert px-3 py-2 text-[15px] font-medium text-white">{erro}</p>}
       <div ref={tableRef} data-testid="inventory-table" className="rounded-md border border-line bg-surface max-lg:overflow-x-auto">
         <table className="w-full table-fixed border-collapse text-[15px]" style={{ minWidth: MIN_WIDTH }}>
           <colgroup>{COLS.map((w, i) => <col key={i} style={{ width: (w / COLS_TOTAL * 100) + '%' }} />)}</colgroup>
-          <thead className="sticky top-0 z-10 bg-ink text-ground">
+          <thead className="sticky top-0 z-10 bg-ground text-ink-2 shadow-[inset_0_-1px_0_var(--color-line)]">
             <tr>
               {COLUMNS.slice(0, 8).map((c) => <th key={c.key} rowSpan={2} className={HEAD}>{header(c.key, c.label)}</th>)}
               <th colSpan={4} className={HEAD + ' border-b border-l border-ink-2 !py-1.5'}>BIN Location</th>

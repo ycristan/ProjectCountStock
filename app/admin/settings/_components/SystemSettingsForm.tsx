@@ -29,7 +29,7 @@ export function SystemSettingsForm({ initial }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className={cardClass + ' flex flex-col gap-4 p-4'}>
-      <h2 className="m-0 font-display text-xl font-bold uppercase">Defaults &amp; Notifications</h2>
+      <h2 className="m-0 font-display text-xl font-semibold">Defaults &amp; Notifications</h2>
       <label className="flex flex-col gap-1.5">
         <Label>Default Tare (g)</Label>
         <input type="number" min={1} value={tare} onChange={(e) => { setTare(e.target.value); setSaved(false) }} className={inputClass} />

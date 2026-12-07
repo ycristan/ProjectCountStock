@@ -14,12 +14,12 @@ export function AuditorAccess({ sessionId, initial }: { sessionId: string; initi
   const [pending, startTransition] = useTransition()
   const [confirm, confirmDialog] = useConfirm()
   const active = access && !access.revoked
-  const pin = 'font-mono text-2xl font-bold'
+  const pin = 'font-mono text-2xl font-semibold'
 
   return <section className={cardClass + ' mt-6 flex flex-col gap-3 p-4'} aria-label="Auditor access">
     {confirmDialog}
     <div className="flex items-center justify-between gap-2">
-      <h2 className="m-0 font-display text-2xl font-bold uppercase">Auditor access</h2>
+      <h2 className="m-0 text-lg font-semibold">Auditor access</h2>
       <Tag tone={active ? 'ok' : 'neutral'}>{active ? 'Active' : access ? 'Revoked' : 'Not created'}</Tag>
     </div>
     <p className="m-0 text-[15px] text-ink-2">Read-only. Sees only the live count of this session. Ends when the count closes.</p>

@@ -71,7 +71,7 @@ export function ReconciliacaoClient({
 
   const stat = (value: number, label: string, color = '') => (
     <div className={cardClass + ' flex flex-1 flex-col p-3.5'}>
-      <span className={'font-display text-[34px] leading-none font-bold ' + color}>{value}</span>
+      <span className={'font-display text-[34px] leading-none font-semibold ' + color}>{value}</span>
       <span className="text-[13px] text-ink-2">{label}</span>
     </div>
   )
@@ -104,7 +104,7 @@ export function ReconciliacaoClient({
       <div className={tableWrapClass}>
         <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr className="bg-ink text-ground">
+            <tr className="border-b border-line bg-ground text-ink-2">
               <th className={thClass}>Item</th>
               <th className={thClass + ' text-right'}>{counterNames.contador_1} (C1)</th>
               <th className={thClass + ' text-right'}>{counterNames.contador_2} (C2)</th>
@@ -120,13 +120,13 @@ export function ReconciliacaoClient({
                   <strong>{item.brand_name}</strong>
                   {item.bin_location && <><br /><span className="text-xs text-ink-2">{item.bin_location}</span></>}
                 </td>
-                <td className="px-3 py-2.5 text-right font-display text-xl font-bold">{formatVal(item.contador_1_cases, item.contador_1_units)}</td>
-                <td className="px-3 py-2.5 text-right font-display text-xl font-bold">{formatVal(item.contador_2_cases, item.contador_2_units)}</td>
-                <td className="px-3 py-2.5 text-right font-display text-xl font-bold">{formatVal(item.independente_cases, item.independente_units)}</td>
+                <td className="px-3 py-2.5 text-right font-display text-xl font-semibold">{formatVal(item.contador_1_cases, item.contador_1_units)}</td>
+                <td className="px-3 py-2.5 text-right font-display text-xl font-semibold">{formatVal(item.contador_2_cases, item.contador_2_units)}</td>
+                <td className="px-3 py-2.5 text-right font-display text-xl font-semibold">{formatVal(item.independente_cases, item.independente_units)}</td>
                 {activeTab === 'discrepancias' && (
                   <td className="px-3 py-2.5 text-right">
                     {item.status === 'resolvido'
-                      ? <span className="font-display text-xl font-bold text-ok">{formatVal(item.reconciliated_cases, item.reconciliated_units)}</span>
+                      ? <span className="font-display text-xl font-semibold text-ok">{formatVal(item.reconciliated_cases, item.reconciliated_units)}</span>
                       : <Tag tone="diff">Pending</Tag>}
                   </td>
                 )}

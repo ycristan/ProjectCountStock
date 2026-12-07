@@ -125,7 +125,7 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
       || a.team.teamName.localeCompare(b.team.teamName) || (a.item?.brand_name ?? a.brand).localeCompare(b.item?.brand_name ?? b.brand))
 
   const segment = segmentClass
-  const head = 'px-3 py-2.5 font-display text-[13px] font-bold uppercase tracking-[0.08em]'
+  const head = 'px-3 py-2.5 font-display text-[13px] font-semibold'
 
   return <div className="flex flex-col gap-4">
     <PageTop kicker={sessionTitle} back={readOnly ? undefined : { href: '/admin/sessao/' + sessionId + '/equipes', label: 'Session teams' }}
@@ -137,7 +137,7 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
     <div className="flex flex-wrap gap-6" aria-label="Totals">
       {([['products counted', rows.length, ''], ['equal', totals.equal + totals.tolerance, 'text-ok'], ['different', totals.different, 'text-diff'],
         ['reconciled', totals.reconciled, 'text-info'], ['waiting 2nd count', totals.waiting, '']] as const).map(([label, value, color]) =>
-        <div key={label} className="flex flex-col"><span className={'font-display text-[34px] leading-none font-bold ' + color}>{value}</span><span className="text-[13px] text-ink-2">{label}</span></div>)}
+        <div key={label} className="flex flex-col"><span className={'font-display text-[34px] leading-none font-semibold ' + color}>{value}</span><span className="text-[13px] text-ink-2">{label}</span></div>)}
     </div>
 
     <section aria-label="Teams" className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
@@ -146,7 +146,7 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
         const sealed = closed.find(c => c.teamId === id)
         if (!s && sealed) return <div key={id} data-team-card={sealed.name} data-phase="closed" className="flex flex-col gap-2.5 rounded-md border border-line bg-surface p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <strong className="font-display text-2xl font-bold uppercase">{sealed.name}</strong>
+            <strong className="text-lg font-semibold">{sealed.name}</strong>
             <Tag tone="ok">{PHASE_LABEL.closed}</Tag>
           </div>
           <span className="text-[13px] text-ink-2">Final result, read-only: the same numbers as the final Excel.</span>
@@ -158,9 +158,9 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
         const counters = s.members.filter(m => m.role === 'counter').sort((a, b) => a.order - b.order)
         const asking = counters.filter(m => m.finishState === 'requested').map(m => m.name)
         const review = s.phase === 'admin_review'
-        return <div key={id} className={'flex flex-col gap-2.5 rounded-md bg-surface p-3.5 ' + (review || asking.length ? 'border-2 border-ink' : 'border border-line')}>
+        return <div key={id} className={'flex flex-col gap-2.5 rounded-md bg-surface p-3.5 ' + (review || asking.length ? 'border border-line-2' : 'border border-line')}>
           <div className="flex items-center justify-between gap-2">
-            <strong className="font-display text-2xl font-bold uppercase">{s.teamName}</strong>
+            <strong className="text-lg font-semibold">{s.teamName}</strong>
             <Tag tone={PHASE_TONE[s.phase] ?? 'neutral'}>{PHASE_LABEL[s.phase] ?? s.phase}</Tag>
           </div>
           <div className="flex h-2.5 overflow-hidden rounded-sm bg-ground-2" aria-hidden="true">
@@ -187,7 +187,7 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
         <button type="button" aria-pressed={show === 'different'} className={segment(show === 'different')} onClick={() => setShow('different')}>Different {totals.different}</button>
         <button type="button" aria-pressed={show === 'waiting'} className={segment(show === 'waiting')} onClick={() => setShow('waiting')}>Waiting {totals.waiting}</button>
       </div>
-      <label className="flex min-h-12 min-w-64 flex-grow items-center gap-2 rounded-md border-2 border-ink bg-surface px-3 focus-within:outline-3 focus-within:outline-info">
+      <label className="flex min-h-12 min-w-64 flex-grow items-center gap-2 rounded-md border border-line-2 bg-surface px-3 focus-within:outline-3 focus-within:outline-info">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
         <span className="sr-only">Find product</span>
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find product: code, name or BIN" className="min-w-0 flex-grow bg-transparent text-base outline-none placeholder:text-ink-3" />
@@ -196,7 +196,7 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
 
     <div className="overflow-x-auto rounded-md border border-line bg-surface">
       <table className="w-full min-w-[960px] border-collapse text-sm">
-        <thead><tr className="bg-ink text-left text-ground">
+        <thead><tr className="border-b border-line bg-ground text-left text-ink-2">
           <th className={head}>Team</th><th className={head}>Product</th><th className={head}>BIN</th>
           {Array.from({ length: maxCounters }, (_, i) => <th key={i} className={head + ' text-right'}>Counter {i + 1}</th>)}
           <th className={head + ' text-right'}>Reconciled</th><th className={head}>Status</th>
@@ -207,16 +207,16 @@ export function AllTeamsLive({ sessionId, sessionTitle = null, teamIds, initial,
             return <tr key={row.key + ':' + (changed.get(row.key) ?? 0)} data-team={row.team.teamName} data-brand={row.brand} data-status={row.status} className={'border-t border-ground-2 ' + (changed.has(row.key) ? 'cs-flash ' : '') + (row.status === 'different' ? 'bg-[#FFF4EC]' : '')}>
               <td className="px-3 py-2.5"><Tag tone="dark">{row.team.teamName}</Tag></td>
               <td className="px-3 py-2.5"><span className="font-mono text-xs font-semibold text-ink-2">{row.brand}</span><br /><strong>{row.item?.brand_name ?? '—'}</strong></td>
-              <td className="px-3 py-2.5">{row.item?.bins.map(b => <span key={b} className="mr-1 rounded-sm border-[1.5px] border-ink bg-line px-1.5 py-0.5 font-mono text-[13px] font-semibold">{b}</span>)}</td>
+              <td className="px-3 py-2.5">{row.item?.bins.map(b => <span key={b} className="mr-1 rounded-sm border border-line-2 bg-ground-2 px-1.5 py-0.5 font-mono text-[13px] font-semibold">{b}</span>)}</td>
               {Array.from({ length: maxCounters }, (_, i) => {
                 const q = row.quantities[i]
                 const odd = q !== undefined && row.status === 'different' && row.quantities[0] !== undefined && q !== row.quantities[0]
                 return <td key={i} className="px-3 py-2.5 text-right">
-                  {q === undefined ? <span className="text-ink-3">—</span> : <span className={'font-display text-xl font-bold ' + (odd ? 'text-diff' : '')}>{format(q, bpu)}</span>}
+                  {q === undefined ? <span className="text-ink-3">—</span> : <span className={'font-display text-xl font-semibold ' + (odd ? 'text-diff' : '')}>{format(q, bpu)}</span>}
                   {row.counters[i] && <><br /><span className="text-xs text-ink-2">{row.counters[i].name}</span></>}
                 </td>
               })}
-              <td className="px-3 py-2.5 text-right">{row.reconciled ? <span className="font-display text-xl font-bold">{format(row.reconciled, bpu)}</span> : <span className="text-ink-3">—</span>}</td>
+              <td className="px-3 py-2.5 text-right">{row.reconciled ? <span className="font-display text-xl font-semibold">{format(row.reconciled, bpu)}</span> : <span className="text-ink-3">—</span>}</td>
               <td className="px-3 py-2.5"><Tag tone={STATUS[row.status].tone}>{STATUS[row.status].label}</Tag></td>
             </tr>
           })}
