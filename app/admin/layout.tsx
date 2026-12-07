@@ -14,8 +14,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/settings', label: 'Settings', icon: 'settings', more: true },
   ]
 
+  // The menu column is also painted down the whole page, so full-page captures match the screen.
   return (
-    <div className="min-h-screen bg-ground lg:pl-60">
+    <div className="min-h-screen bg-ground lg:bg-[linear-gradient(to_right,var(--color-brand)_15rem,var(--color-ground)_15rem)] lg:pl-60">
       <AppHeader name={name} detail="Admin" area="Admin" items={items} side />
       <main className="mx-auto max-w-7xl px-4 py-6 has-[[data-full-width]]:max-w-none">{children}</main>
     </div>
