@@ -155,11 +155,13 @@ try {
       assert.ok(await ind.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no sideways page scroll')
     }
     for (const name of ['Use 2+4', 'Reconcile']) await onScreen(row('TESTE-005').getByRole('button', { name, exact: true }))
+    if (videoDir) await ind.p.screenshot({ path: videoDir + '/independent-reconciliation-phone.png', fullPage: true })
     await row('TESTE-005').getByRole('button', { name: 'Use 2+4', exact: true }).click()
     await ind.p.locator('tr[data-brand="TESTE-005"][data-result="Using 2+4"]').waitFor()
     for (const [code, fields, result] of [['TESTE-003', [[1, 7], [2, 3]], 'Reconciled 7+3'], ['TESTE-007', [[2, 15]], 'Reconciled 15+0']]) {
       await ind.p.locator('tr[data-brand="' + code + '"][data-result="Needs reconciliation"]').waitFor()
       await onScreen(row(code).getByRole('button', { name: 'Enter reconciled count', exact: true }))
+      if (videoDir && code === 'TESTE-003') await ind.p.screenshot({ path: videoDir + '/independent-reconciliation-button.png', fullPage: true })
       await row(code).getByRole('button', { name: 'Enter reconciled count', exact: true }).click()
       const inputs = ind.p.locator('input[type="number"]')
       for (const [i, v] of fields) await inputs.nth(i).fill(String(v))

@@ -14,6 +14,8 @@ on:
       - 'tests/http/team-nine-users.mjs'
       - 'tests/http/session-start-video.mjs'
       - 'tests/http/session-force-close-video.mjs'
+      - 'tests/http/rehearsal-video.mjs'
+      - 'tests/http/solo-list-browser.mjs'
       - 'tests/http/multi-device.mjs'
       - 'package*.json'
       - '.github/workflows/team-nine-users.yml'
@@ -81,6 +83,16 @@ jobs:
           VIDEO_PACE_MS: '700'
           SCREENSHOT_DIR: ${{ runner.temp }}/videos/session-force-close/failure
         run: node tests/http/session-force-close-video.mjs
+
+      # Independent on a phone: comparison cards and reconciliation buttons fully on screen (Yuri, 07/12).
+      - name: Rehearsal with four screens, reconciliation on a phone (disposable only)
+        if: always()
+        env:
+          SKIP_BUILD: '1'
+          VIDEO_DIR: ${{ runner.temp }}/videos/rehearsal
+          VIDEO_PACE_MS: '700'
+          SCREENSHOT_DIR: ${{ runner.temp }}/videos/rehearsal/failure
+        run: node tests/http/rehearsal-video.mjs
 
       # Proof videos of a synthetic run (no real data, throwaway PINs), kept 90 days.
       - uses: actions/upload-artifact@v4

@@ -55,7 +55,9 @@ export async function verifySoloListBrowser({db,base,cookies}) {
     // Inactive selection, exclusion of an already selected code, removal and re-add.
     await inactive.getByRole('button').filter({hasText:'solo-list-00'}).click()
     await page.getByRole('button',{name:'Remove solo-list-00',exact:true}).waitFor()
-    assert.equal(await search.inputValue(),'')
+    assert.equal(await search.inputValue(),'  KiNdEr list  ','search text stays so several products can be added from one search')
+    assert.equal(await inactive.getByRole('button').count(),8,'added product leaves the results')
+    await page.getByText('9 products found',{exact:true}).waitFor()
     await search.fill('solo-list-00')
     assert.equal(await page.getByRole('region').getByRole('button').count(),0)
     await page.getByRole('button',{name:'Remove solo-list-00',exact:true}).click()
@@ -74,6 +76,12 @@ export async function verifySoloListBrowser({db,base,cookies}) {
     await page.getByText('Restricted (2 items)',{exact:true}).waitFor()
     await page.getByRole('button',{name:'← Back',exact:true}).click()
     assert.equal(await page.getByRole('button',{name:/^Remove solo-list-/}).count(),2)
+    // Add all: one search adds every remaining result (1 active + 9 inactive Kinder in total, 2 already listed).
+    await search.fill('kinder list')
+    await page.getByRole('button',{name:'Add all 8',exact:true}).click()
+    await page.getByText('No items added yet.',{exact:true}).waitFor({state:'detached'})
+    assert.equal(await page.getByRole('button',{name:/^Remove solo-list-/}).count(),10)
+    assert.equal(await page.getByRole('region').getByRole('button').count(),0,'nothing left to add')
     assert.equal(errors.length,0)
     console.log('PASS: Chromium restricted Solo list groups Active/Inactive, shows >8 matches, preserves WH scope, selects both statuses, prevents duplicates, removes/re-adds and retains review selection.')
   } finally {
