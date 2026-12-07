@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
-import { LAPTOP, PHONE, all, base, checked, composeGrid, confirmInApp, disposableSupabase, failureShots,
+import { LAPTOP, PHONE, all, assertNoSidewaysScroll, base, checked, composeGrid, confirmInApp, disposableSupabase, failureShots,
   openDevices, options, pace, startApp, until } from './multi-device.mjs'
 
 const { status, db } = disposableSupabase()
@@ -110,6 +110,11 @@ try {
   await phase('admin sees all three teams counting in the live view', async () => {
     await admin.p.goto(base + '/admin/sessao/' + session.id + '/ao-vivo')
     for (const t of teams) await admin.p.locator('tr', { hasText: 'Session start product' }).getByText(t.name, { exact: true }).first().waitFor()
+    // With the admin's left menu open, the live table still fits a 1280px laptop: more teams add rows, not columns.
+    await assertNoSidewaysScroll(admin.p, 'live count on laptop')
+    const table = await admin.p.locator('table').first().evaluate(t => ({ scroll: t.parentElement.scrollWidth, box: t.parentElement.clientWidth }))
+    assert.ok(table.scroll <= table.box, 'live table fits beside the menu: ' + JSON.stringify(table))
+    if (videoDir) await admin.p.screenshot({ path: videoDir + '/live-count-laptop.png', fullPage: true })
     await pace(); await pace()
   })
   assert.deepEqual(serverErrors, [], 'No server error on any of the ten screens')
