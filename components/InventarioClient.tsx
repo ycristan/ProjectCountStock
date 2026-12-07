@@ -43,7 +43,7 @@ const COLS = [86, 96, 212, 116, 116, 72, 80, 84, 72, 72, 72, 72, 150]
 const COLS_TOTAL = COLS.reduce((a, b) => a + b, 0)
 const MIN_WIDTH = 960
 const ROW_HEIGHT = 56
-const HEAD = 'px-3 py-2 text-left align-middle font-display text-[15px] font-semibold'
+const HEAD = 'px-2.5 py-2 text-left align-middle text-[13px] font-semibold'
 
 export function InventarioClient({ items, warehouseId }: { items: ItemInventario[]; warehouseId: string }) {
   const router = useRouter()
@@ -150,8 +150,8 @@ export function InventarioClient({ items, warehouseId }: { items: ItemInventario
     const filtered = filters.selected[key] !== undefined
     const sorted = filters.sort?.key === key ? filters.sort.dir : null
     return (
-      <div className="flex items-center justify-between gap-1">
-        <span className="min-w-0 leading-tight">{label}{sorted && <span className="ml-1 text-ink-3" aria-label={sorted === 'asc' ? 'sorted ascending' : 'sorted descending'}>{sorted === 'asc' ? '↑' : '↓'}</span>}</span>
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
+        <span className="leading-tight">{label}{sorted && <span className="ml-1 text-ink-3" aria-label={sorted === 'asc' ? 'sorted ascending' : 'sorted descending'}>{sorted === 'asc' ? '↑' : '↓'}</span>}</span>
         <button type="button" data-filter-button aria-label={`Filter ${fullLabel}`} aria-haspopup="dialog" aria-expanded={open?.key === key}
           onClick={(e) => setOpen(open?.key === key ? null : { key, rect: e.currentTarget.getBoundingClientRect() })}
           className={'inline-flex size-7 shrink-0 items-center justify-center rounded-sm focus-visible:outline-3 focus-visible:outline-info ' + (filtered ? 'bg-accent text-white' : open?.key === key ? 'bg-surface text-ink border border-line-2' : 'text-ink-3 hover:bg-ground-2 hover:text-ink')}>
@@ -187,7 +187,7 @@ export function InventarioClient({ items, warehouseId }: { items: ItemInventario
               <th rowSpan={2} className={HEAD}><span className="sr-only">Actions</span></th>
             </tr>
             <tr>
-              {COLUMNS.slice(8).map((c, i) => <th key={c.key} className={HEAD + ' !py-1.5' + (i === 0 ? ' border-l border-ink-2' : '')}>{header(c.key, String(i + 1), c.label)}</th>)}
+              {COLUMNS.slice(8).map((c, i) => <th key={c.key} className={HEAD + ' !py-1.5' + (i === 0 ? ' border-l border-line' : '')}>{header(c.key, String(i + 1), c.label)}</th>)}
             </tr>
           </thead>
           <tbody>

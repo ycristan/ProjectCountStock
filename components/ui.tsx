@@ -116,21 +116,21 @@ export function AppHeader({ name, detail, items = [], area, status, side }: {
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 md:py-3">
         <Link href="/" className="hidden items-center gap-2 text-white no-underline md:flex">
           <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-md bg-white text-sm font-semibold text-brand">CS</span>
-          <span className="text-lg font-semibold">Count Stock{area ? ' · ' + area : ''}</span>
+          <span className="text-lg font-semibold whitespace-nowrap max-lg:hidden">Count Stock{area ? ' · ' + area : ''}</span>
         </Link>
         {items.length > 0 && <nav className="hidden flex-wrap gap-1 md:ml-4 md:flex">
           {items.map(i => <NavLink key={i.href} href={i.href} icon={<Icon name={i.icon} />}>{i.label}</NavLink>)}
         </nav>}
         <div className="flex min-w-0 flex-grow items-center gap-3 md:ml-auto md:flex-grow-0">
           <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-base font-semibold text-white">{initials(shown)}</span>
-          <span className="flex min-w-0 flex-grow flex-col leading-tight">
+          <span className={'flex min-w-0 flex-grow flex-col leading-tight' + (items.length > 2 ? ' md:max-lg:hidden' : '')}>
             <span className="truncate text-base font-semibold">Hello, {shown}</span>
             {detail && <span className="truncate text-[13px] text-on-ink-2">{detail}</span>}
           </span>
           {status}
         </div>
         <form action={logout} className="hidden md:block">
-          <button type="submit" className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-white/60 px-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <button type="submit" className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-white/60 px-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
             <Icon name="logout" size={16} />
             Log out
           </button>
