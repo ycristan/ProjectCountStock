@@ -56,7 +56,7 @@ export async function openDevices(browser, specs, videoDir, serverErrors) {
     // Name badge for the video only; aria-hidden and click-through, so no check can see or hit it.
     if (videoDir) await context.addInitScript(text => addEventListener('DOMContentLoaded', () => {
       const badge = document.createElement('div'); badge.textContent = text; badge.setAttribute('aria-hidden', 'true')
-      badge.style.cssText = 'position:fixed;top:4px;right:4px;z-index:99999;pointer-events:none;background:#E4572E;color:#fff;font:600 13px system-ui;padding:3px 8px;border-radius:4px'
+      badge.style.cssText = 'position:fixed;top:4px;right:4px;z-index:99999;pointer-events:none;background:#B42318;color:#fff;font:600 13px system-ui;padding:3px 8px;border-radius:4px'
       document.body.appendChild(badge)
     }), label)
     const p = await context.newPage(); p.setDefaultTimeout(60000)
