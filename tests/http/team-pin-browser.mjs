@@ -175,8 +175,8 @@ export async function verifyTeamPinBrowser({base,db,status,sql}) {
     checked(await db.from('counter_accounts').update({finalized_at:new Date().toISOString()})
       .eq('team_id',team.id).in('role',['contador_1','contador_2']))
     await ind.goto(base+'/monitor')
-    const confirm=ind.getByRole('button',{name:'✓ Confirm Count Complete →',exact:true})
-    const success=ind.getByText('✓ Count confirmed. Admin has been notified to check for discrepancies.',{exact:true})
+    const confirm=ind.getByRole('button',{name:'Confirm Count Complete',exact:true})
+    const success=ind.getByText('Count confirmed. Admin has been notified to check for discrepancies.',{exact:true})
     const saved=async()=>checked(await db.from('teams').select('independente_confirmed_at').eq('id',team.id).single()).independente_confirmed_at
     await confirm.waitFor()
     assert.equal(await saved(),null)
