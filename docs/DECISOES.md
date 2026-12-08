@@ -341,3 +341,9 @@ Consolidado em 2026-10-05 a partir de `docs/`, `.claude/memory/` e das branches 
 Yuri aprovou os mockups de 07/12 e pediu que tudo entre antes do congelamento de 12/12, sem outra mudança funcional. Revoga os cantos de 4px (30/10) e a fonte condensada em caixa alta: agora uma família só (IBM Plex Sans), texto com maiúscula só no início, cantos de 8 a 10px, cards com borda fina e sombra leve, etiquetas de status em tom suave, cabeçalho e menu em Yale Blue, menu lateral no admin a partir do notebook (lg). A paleta Next Chain continua.
 Motivo: a caixa alta em todo lugar, as bordas pretas grossas, os ícones em quadrado preto e a faixa zebrada davam ao app aparência de tela gerada.
 Na conciliação, se a diferença está dentro da tolerância, o botão principal é "Reconcile" (os dois contadores podem estar errados); "Use X" vira atalho secundário.
+
+## Vídeo de briefing da contagem (2026-12-08)
+- Yuri: vídeo para contadores e Independentes, do login à assinatura; admin só numa cena curta. Inglês com legenda em inglês, voz sintética masculina e calma, até 5 minutos.
+- Estilo: fundo azul do app, linhas neon brancas se formando, telas reais do app (capturadas em banco descartável). Momento central: "Hold to finish".
+- Conteúdo além do fluxo: consolidado entre equipes, Auditor acompanhando ao vivo e Audit Count como rastro completo.
+- Ferramenta: HyperFrames (Apache 2.0). Remotion descartado: licença paga para empresa com mais de 3 funcionários e faz o mesmo trabalho.
