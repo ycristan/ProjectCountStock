@@ -101,7 +101,7 @@ export async function verifyTeamCountBrowser({base,db,status,sql,login,browser,p
       assert.equal(checked(await independent.client.from('team_count_records').select('*').eq('team_id',stored.id)).length,1)
       assert.ok((await first.client.from('team_count_records').update({units:99}).eq('team_id',stored.id)).error)
       stage='zero, stale revisions, retry and physical restrictions '+index
-      const args=saveArgs(stored.id,codes[0],7,'0')
+      const args={...saveArgs(stored.id,codes[0],7,'0'),p_parcel:await parcelOf(first.client,stored.id,codes[0])}
       const [a,b]=await Promise.all([first.client.rpc('save_team_count',args),first.client.rpc('save_team_count',args)])
       assert.ok(!a.error&&!b.error);assert.deepEqual(a.data,b.data)
       assert.equal(a.data.revision,'1')
