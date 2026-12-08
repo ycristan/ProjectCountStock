@@ -13,8 +13,8 @@ Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e import
 
 ## Em andamento
 - #135 (visual novo + impeccable) na `main` desde 07/12. Próximo: estender o detector às telas de celular; bloquear quando zerar.
-- Texto da tela do contador ainda dizia "tap Finish my count"; o botão é "Hold to finish" desde 24/11. Corrigido em PR própria (aguarda merge de Yuri).
-- Vídeo de briefing (contadores e Independente), em HyperFrames: roteiro v3 com Yuri; decisões em DECISOES.md (08/12). Telas reais capturadas do app em banco descartável.
+- Vídeo de briefing (contadores e Independente), decisões em DECISOES.md (08/12). Fontes em `video/briefing/`; telas reais por `tests/http/briefing-capture.mjs` em banco descartável; voz bm_lewis (Kokoro). Versão 1 com 3:49 enviada a Yuri para revisão.
+- Achado ao capturar: a tela da equipe aberta pelo admin ainda usa o cabeçalho antigo, sem o menu lateral. Fora do congelamento só se Yuri pedir.
 
 ## Teste de carga de 03/12 (produção, warehouse TESTE, autorizado por Yuri)
 - 15 equipes e 45 aparelhos: sem erro e sem perda. Encerramento simultâneo esgotou o pool de conexões do plano gratuito (15:55 a 16:02 UTC), principalmente pela repetição agressiva do script.

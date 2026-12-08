@@ -1,0 +1,55 @@
+:root { --glow: drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px rgba(180, 225, 255, 0.85)); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1b3547; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: #fff;
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: radial-gradient(ellipse 70% 75% at 55% 45%, #284b63 0%, #1b3547 100%); }
+#grid { position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size: 64px 64px; }
+#fadeout { position: absolute; inset: 0; background: #1b3547; opacity: 0; z-index: 50; }
+.abs { position: absolute; }
+.clip { position: absolute; }
+svg.neon { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+svg.neon .ln { fill: none; stroke: #fff; stroke-width: var(--w, 3); stroke-linecap: round; stroke-linejoin: round; filter: var(--glow); }
+.kicker { font-size: 30px; color: rgba(255,255,255,.78); }
+.title { font-size: 72px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin-top: 8px;
+  text-shadow: 0 0 10px rgba(255,255,255,.5), 0 0 30px rgba(180,225,255,.4); }
+.rule { width: 0; height: 3px; background: #fff; margin-top: 24px; filter: var(--glow); }
+.bullet { font-size: 36px; line-height: 1.25; }
+.bullet::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #fff; margin-right: 18px; vertical-align: middle;
+  box-shadow: 0 0 8px #fff, 0 0 18px rgba(180,225,255,.9); }
+.bullet.strong { font-weight: 600; }
+.bullet.nodot::before { display: none; }
+.lbl { font-size: 30px; font-weight: 600; }
+.big { font-size: 96px; font-weight: 600; letter-spacing: -0.02em; text-shadow: 0 0 12px rgba(255,255,255,.55), 0 0 36px rgba(180,225,255,.45); }
+.sub { font-size: 36px; color: rgba(255,255,255,.8); margin-top: 14px; }
+.logo { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 92px; font-weight: 600; }
+.quote { font-size: 46px; font-weight: 600; font-style: italic; text-shadow: 0 0 10px rgba(255,255,255,.5); }
+.hidden { font-size: 72px; text-align: center; letter-spacing: 0.2em; color: rgba(255,255,255,.85); }
+.pill { display: inline-block; padding: 6px 26px; border-radius: 999px; font-weight: 600; color: #fff; box-shadow: 0 0 24px rgba(0,0,0,.25); }
+.digit { font-size: 200px; font-weight: 600; line-height: 1; text-shadow: 0 0 12px #fff, 0 0 40px rgba(180,225,255,.9); }
+.card img { width: 760px; display: block; border-radius: 10px; box-shadow: 0 0 0 3px #fff, 0 0 24px rgba(180,225,255,.8); }
+.phone .screen, .laptop .screen { position: absolute; inset: 0; overflow: hidden; border-radius: 34px; background: #f4f6f7; }
+.laptop .screen { border-radius: 10px; }
+.phone .screen img { position: absolute; left: 0; top: 0; width: 429px; }
+.laptop .screen img { position: absolute; left: 0; top: 0; width: 100%; }
+.phone .ov { position: absolute; inset: 0; }
+.phone svg.neon { position: absolute; }
+.mark { position: absolute; }
+.mark .ln { stroke-width: 4; filter: drop-shadow(0 0 2px #1b3547) drop-shadow(0 0 3px #1b3547) drop-shadow(0 0 12px rgba(120,200,255,.95)) !important; }
+.tap { position: absolute; width: 60px; height: 60px; border-radius: 50%; border: 4px solid #fff;
+  box-shadow: 0 0 0 2px #1b3547, 0 0 18px rgba(120,200,255,.95); }
+.dot { width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #fff, 0 0 30px rgba(180,225,255,1); }
+.cap { bottom: 64px; font-size: 34px; font-weight: 600; line-height: 1.3; z-index: 40; }
+.cap span { background: rgba(10, 22, 32, 0.78); padding: 8px 20px; border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cap-left { left: 150px; width: 820px; }
+.cap-right { left: 150px; width: 820px; }
+.cap-center { left: 260px; width: 1400px; text-align: center; }
+.ev { display: flex; gap: 28px; font-size: 32px; align-items: baseline; }
+.ev .tm { font-family: 'IBM Plex Mono', monospace; color: rgba(255,255,255,.7); width: 150px; }
+.ev .who { width: 260px; font-weight: 600; }
+.ev .what { width: 520px; }
+.ev .val { color: rgba(255,255,255,.85); }
+.src { font-size: 28px; color: rgba(255,255,255,.7); }
+.rule-line { font-size: 52px; font-weight: 600; text-shadow: 0 0 10px rgba(255,255,255,.45); }
