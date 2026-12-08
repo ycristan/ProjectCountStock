@@ -43,7 +43,7 @@ create function pg_temp.rev(t text) returns bigint language sql security definer
 create function pg_temp.version(t text) returns uuid language sql security definer as $$
   select result_version_id from public.team_flows where team_id=pg_temp.team(t) $$;
 create function pg_temp.c(t text,b text,u integer) returns jsonb language sql as $$
-  select public.save_team_count(pg_temp.team(t),gen_random_uuid(),b,null,0,0,u,false,10,5,100,300,null) $$;
+  select public.save_team_count(pg_temp.team(t),gen_random_uuid(),b,null,null,0,0,u,false,10,5,100,300,null) $$;
 grant execute on function pg_temp.as_user(integer),pg_temp.team(text),pg_temp.rev(text),pg_temp.version(text),
   pg_temp.c(text,text,integer) to authenticated;
 

@@ -1,6 +1,9 @@
+import type { CountParcel } from '@/actions/contagem'
+
 export type TeamCountRecord = {
   brandCode: string; membershipId: string; pallets: number; cases: number; units: number
   quantity: string; method: 'manual' | 'weight'; revision: string
+  parcels?: CountParcel[]
 }
 export type TeamCountState = {
   teamId: string; teamName: string; warehouseName: string; phase: string; revision: string

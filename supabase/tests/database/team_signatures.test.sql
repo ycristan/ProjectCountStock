@@ -30,7 +30,7 @@ create function pg_temp.as_user(n integer) returns void language sql as $$
 create function pg_temp.flow() returns public.team_flows language sql security definer as $$
   select * from public.team_flows where team_id='70000000-0000-0000-0000-000000000200' $$;
 create function pg_temp.c(b text,u integer) returns jsonb language sql as $$
-  select public.save_team_count('70000000-0000-0000-0000-000000000200',gen_random_uuid(),b,null,0,0,u,false,10,5,100,300,null) $$;
+  select public.save_team_count('70000000-0000-0000-0000-000000000200',gen_random_uuid(),b,null,null,0,0,u,false,10,5,100,300,null) $$;
 create function pg_temp.member(n integer) returns uuid language sql as $$ select ('70000000-0000-0000-0000-00000000030'||n)::uuid $$;
 create function pg_temp.finish(n integer,action text) returns jsonb language sql as $$
   select case when action='request' then public.request_team_finish('70000000-0000-0000-0000-000000000200',pg_temp.member(n),

@@ -31,7 +31,7 @@ create function pg_temp.w(grams bigint) returns jsonb language sql as $$
   select jsonb_build_object('rounds',jsonb_build_array(jsonb_build_object('boxes',0,'grams',grams)),'visualCases',0) $$;
 -- c(): count as the current user (manual unless weighing given); r(): reconcile as the current user.
 create function pg_temp.c(b text,u integer,w jsonb default null,bpu integer default 10)
-returns jsonb language sql as $$ select public.save_team_count('60000000-0000-0000-0000-000000000200',gen_random_uuid(),b,null,
+returns jsonb language sql as $$ select public.save_team_count('60000000-0000-0000-0000-000000000200',gen_random_uuid(),b,null,null,
   0,0,u,w is not null,bpu,case when bpu=1 then 0 else 5 end,100,300,w) $$;
 create function pg_temp.r(b text,rev bigint,u integer,bpu integer default 10)
 returns jsonb language sql as $$ select public.save_team_reconciliation('60000000-0000-0000-0000-000000000200',gen_random_uuid(),b,rev,

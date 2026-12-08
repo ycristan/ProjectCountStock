@@ -7,7 +7,8 @@ const HOLD_MS = 4000
 
 // Hold to finish (Yuri, 02/11): press for 4 s while it counts 4-3-2-1; releasing early
 // cancels. Space or Enter held down does the same for keyboards and screen readers.
-export function HoldButton({ label, onHeld, disabled }: { label: string; onHeld: () => void; disabled?: boolean }) {
+// tone 'alert': the same hold for a destructive action (Hold to exclude), without the finish flag.
+export function HoldButton({ label, onHeld, disabled, tone = 'primary' }: { label: string; onHeld: () => void; disabled?: boolean; tone?: 'primary' | 'alert' }) {
   const [left, setLeft] = useState<number | null>(null)
   const [early, setEarly] = useState(false)
   const hold = useRef<{ start: number; frame: number } | null>(null)
@@ -43,15 +44,15 @@ export function HoldButton({ label, onHeld, disabled }: { label: string; onHeld:
 
   return <div className="flex flex-col gap-1">
     <button type="button" disabled={disabled} aria-describedby={hint}
-      className={buttonClass('primary', 'lg', true) + ' relative touch-none select-none overflow-hidden [-webkit-touch-callout:none]'}
+      className={buttonClass(tone, 'lg', true) + ' relative touch-none select-none overflow-hidden [-webkit-touch-callout:none]'}
       onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); start() }}
       onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onBlur={stop}
       onContextMenu={e => e.preventDefault()}
       onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start() } }}
       onKeyUp={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stop() } }}>
-      <span ref={fill} aria-hidden="true" className="absolute inset-y-0 left-0 w-0 bg-ok" />
+      <span ref={fill} aria-hidden="true" className={'absolute inset-y-0 left-0 w-0 ' + (tone === 'alert' ? 'bg-[#8a1a12]' : 'bg-ok')} />
       <span className="relative flex items-center gap-2">
-        {left === null ? <><FlagIcon />{label}</> : <>Keep holding <span className="text-[28px] leading-none">{left}</span></>}
+        {left === null ? <>{tone === 'primary' && <FlagIcon />}{label}</> : <>Keep holding <span className="text-[28px] leading-none">{left}</span></>}
       </span>
     </button>
     <p id={hint} aria-live="polite" className={'m-0 text-center text-[13px] ' + (early ? 'font-semibold text-diff' : 'text-ink-2')}>

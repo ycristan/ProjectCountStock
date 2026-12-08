@@ -2,12 +2,13 @@
 
 import { useState, useCallback, useMemo } from 'react'
 import { filterItems } from '@/lib/inventory-search'
-import type { EntryExistente, ItemBusca, LancarContagemPayload, LancarContagemResult } from '@/actions/contagem'
+import type { CountParcel, EntryExistente, ItemBusca, LancarContagemPayload, LancarContagemResult } from '@/actions/contagem'
 import { SearchInput } from './SearchInput'
 import { ResultList } from './ResultList'
 import { CountForm } from './CountForm'
 import { SuccessScreen } from './SuccessScreen'
 import { Button } from '@/components/ui'
+import { LocalTime } from '@/components/local-time'
 
 type Tela = 'busca' | 'form' | 'sucesso'
 
@@ -36,14 +37,19 @@ type Props = {
   // ponytail: quando true, items já é a lista pré-selecionada (pequena) do admin —
   // mostra ela direto em vez de exigir que o contador já saiba o que procurar
   restrictToList?: boolean
+  // Team flow: exclude one of the counter's parcels with their personal PIN.
+  onExclude?: (brand: string, parcelId: string, pin: string) => Promise<{ error?: string }>
 }
 
-export function BuscaClient({ items: initialItems, onSubmit, headerSlot, footerSlot, restrictToList, readOnly = false }: Props) {
+export function BuscaClient({ items: initialItems, onSubmit, onExclude, headerSlot, footerSlot, restrictToList, readOnly = false }: Props) {
   const [tela, setTela] = useState<Tela>('busca')
   const [termo, setTermo] = useState('')
   const [itemSelecionado, setItemSelecionado] = useState<ItemBusca | null>(null)
   const [isAdditive, setIsAdditive] = useState(false)
   const [modalItem, setModalItem] = useState<ItemBusca | null>(null)
+  // Edit Count with several parcels: the counter first picks which one.
+  const [choosing, setChoosing] = useState(false)
+  const [parcel, setParcel] = useState<CountParcel | null>(null)
   const [sucesso, setSucesso] = useState<SucessoData | null>(null)
   // ponytail: tracks the entry actually saved this session, keyed by brand_code —
   // the next addition must build on this, not on the page-load snapshot in initialItems
@@ -72,7 +78,8 @@ export function BuscaClient({ items: initialItems, onSubmit, headerSlot, footerS
   const handleSucesso = useCallback(
     (result: SucessoResult) => {
       if (!itemSelecionado) return
-      setEntryOverrides((prev) => ({ ...prev, [itemSelecionado.brand_code]: result.entry }))
+      // Team flow reads its parcels back from the server; the override is the legacy running sum.
+      if (!itemSelecionado.parcels) setEntryOverrides((prev) => ({ ...prev, [itemSelecionado.brand_code]: result.entry }))
       setSucesso({
         brandCode: itemSelecionado.brand_code,
         brandName: result.brand_name,
@@ -92,9 +99,11 @@ export function BuscaClient({ items: initialItems, onSubmit, headerSlot, footerS
     setSucesso(null)
   }, [])
 
-  const abrirForm = useCallback((item: ItemBusca, additive: boolean) => {
+  const abrirForm = useCallback((item: ItemBusca, additive: boolean, edited: CountParcel | null = null) => {
     setModalItem(null)
-    setItemSelecionado(item)
+    setChoosing(false)
+    setParcel(edited)
+    setItemSelecionado(edited ? { ...item, entryExistente: { pallets: edited.pallets, cases: edited.cases, units: edited.units } } : item)
     setIsAdditive(additive)
     setTela('form')
   }, [])
@@ -119,6 +128,9 @@ export function BuscaClient({ items: initialItems, onSubmit, headerSlot, footerS
         onVoltar={handleVoltar}
         onSucesso={handleSucesso}
         onSubmit={onSubmit}
+        parcel={parcel}
+        onExclude={parcel && onExclude ? (pin) => onExclude(itemSelecionado.brand_code, parcel.id, pin) : undefined}
+        onExcluded={handleDone}
       />
     )
   }
@@ -171,7 +183,7 @@ export function BuscaClient({ items: initialItems, onSubmit, headerSlot, footerS
       {modalItem && (
         <div
           className="fixed inset-0 z-50 flex flex-col justify-end bg-ink/60 p-3"
-          onClick={() => setModalItem(null)}
+          onClick={() => { setModalItem(null); setChoosing(false) }}
         >
           <div
             role="dialog"
@@ -200,11 +212,28 @@ export function BuscaClient({ items: initialItems, onSubmit, headerSlot, footerS
               )}
             </div>
             <div className="flex flex-col gap-2 p-4">
-              {!readOnly && <>
-                <Button variant="primary" size="lg" full onClick={() => abrirForm(modalItem, true)}>Add to Count</Button>
-                <Button variant="outline" size="md" full onClick={() => abrirForm(modalItem, false)}>Edit Count</Button>
+              {!readOnly && choosing && <>
+                <span className="text-[15px] font-semibold">Which count do you want to edit?</span>
+                {modalItem.parcels!.map((p, i) => (
+                  <Button key={p.id} variant="outline" size="md" full className="justify-between"
+                    onClick={() => abrirForm(modalItem, false, p)}>
+                    {/* Numbered by save time: an edited count moves to the end, so no 'first count' label. */}
+                    <span>Count {i + 1}{p.method === 'weight' ? ' · weight' : ''}</span>
+                    <span className="font-display">{p.pallets}p · {p.cases}c · {p.units}u</span>
+                    <span className="text-[13px] font-normal text-ink-2"><LocalTime iso={p.recordedAt} /></span>
+                  </Button>
+                ))}
               </>}
-              <Button variant="quiet" size="md" full onClick={() => setModalItem(null)}>Cancel</Button>
+              {!readOnly && !choosing && <>
+                <Button variant="primary" size="lg" full onClick={() => abrirForm(modalItem, true)}>Add to Count</Button>
+                <Button variant="outline" size="md" full onClick={() => {
+                  const parcels = modalItem.parcels
+                  if (parcels && parcels.length > 1) setChoosing(true)
+                  // Never edit without a parcel in the team flow: the server would take it as an addition.
+                  else if (!parcels || parcels.length) abrirForm(modalItem, false, parcels?.[0] ?? null)
+                }}>Edit Count</Button>
+              </>}
+              <Button variant="quiet" size="md" full onClick={() => { setModalItem(null); setChoosing(false) }}>Cancel</Button>
             </div>
           </div>
         </div>

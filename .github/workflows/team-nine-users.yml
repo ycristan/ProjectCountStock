@@ -15,6 +15,7 @@ on:
       - 'tests/http/session-start-video.mjs'
       - 'tests/http/session-force-close-video.mjs'
       - 'tests/http/rehearsal-video.mjs'
+      - 'tests/http/count-parcels-video.mjs'
       - 'tests/http/button-look-video.mjs'
       - '.claude/skills/impeccable/**'
       - 'tests/http/solo-list-browser.mjs'
@@ -95,6 +96,16 @@ jobs:
           VIDEO_PACE_MS: '700'
           SCREENSHOT_DIR: ${{ runner.temp }}/videos/rehearsal/failure
         run: node tests/http/rehearsal-video.mjs
+
+      # Count parcels (Yuri, 08/12): add by weight, choose which count to edit, exclude with hold + message + PIN.
+      - name: Count parcels on four screens (disposable only)
+        if: always()
+        env:
+          SKIP_BUILD: '1'
+          VIDEO_DIR: ${{ runner.temp }}/videos/count-parcels
+          VIDEO_PACE_MS: '700'
+          SCREENSHOT_DIR: ${{ runner.temp }}/videos/count-parcels/failure
+        run: node tests/http/count-parcels-video.mjs
 
       # No flat graphite buttons on any admin screen, laptop and tablet (Yuri, 07/12).
       - name: Buttons look like buttons on admin screens (disposable only)

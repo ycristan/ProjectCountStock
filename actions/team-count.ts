@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase-server'
 import { reportTeamContextError } from '@/lib/report-team-context-error'
+import { asMember } from '@/lib/team-member-pin'
 import type { ItemBusca, LancarContagemPayload, LancarContagemResult } from '@/actions/contagem'
 import type { TeamComparisonItem, TeamCountState, TeamReview } from '@/lib/team-count-types'
 
@@ -97,7 +98,7 @@ export async function saveTeamCount(teamId: string, command: string, revision: s
   if (process.env.TEAM_SETUP_ENABLED !== 'true') return { error: 'Team access unavailable.' }
   const db = await createClient()
   const { data, error } = await db.rpc('save_team_count', {
-    p_team: teamId, p_command: command, p_brand: payload.brand_code, p_revision: revision,
+    p_team: teamId, p_command: command, p_brand: payload.brand_code, p_revision: revision, p_parcel: payload.parcel_id ?? null,
     p_pallets: payload.pallets, p_cases: payload.cases, p_units: payload.units,
     p_weight: payload.is_weight_count ?? false, p_bpu: item.bpu, p_pallet_size: item.pallet_size,
     p_weight_avg: item.weight_avg, p_tare: item.box_tare_g, p_weighing: payload.weighing ?? null,
@@ -109,6 +110,22 @@ export async function saveTeamCount(teamId: string, command: string, revision: s
       : 'Count was not confirmed. Check access and retry.' }
   }
   return data as LancarContagemResult
+}
+
+// Count parcels (Yuri, 08/12): excluding a parcel needs the counter's own personal PIN,
+// checked like a signature (R11). The database ends the parcel; the last one leaves the item not counted.
+export async function excludeTeamCountParcel(teamId: string, membershipId: string, pin: string, command: string,
+  revision: string, brand: string, parcelId: string): Promise<{ error?: string; revision?: string; excluded?: boolean }> {
+  if (process.env.TEAM_SETUP_ENABLED !== 'true') return { error: 'Team access unavailable.' }
+  const r = await asMember<{ revision: string; excluded: boolean }>(teamId, membershipId, pin, 'counter', db => db.rpc('exclude_team_count_parcel', {
+    p_team: teamId, p_command: command, p_brand: brand, p_revision: revision, p_parcel: parcelId }))
+  if (r.denied) return { error: r.denied }
+  if (r.error) {
+    if (!['40001', '42501', '22023'].includes(r.error.code ?? '')) await reportTeamContextError('team.count')
+    return { error: r.error.code === '40001' ? 'Count changed. Close this form, refresh and retry.'
+      : 'Count was not excluded. Check access and retry.' }
+  }
+  return { revision: r.data?.revision, excluded: r.data?.excluded }
 }
 
 // Block 7 (R06): reconciled count by the Independent, same form and checks as a count.

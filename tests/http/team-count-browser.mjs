@@ -50,9 +50,11 @@ export async function verifyTeamCountBrowser({base,db,status,sql,login,browser,p
     return {p,client,context}
   }
   const saveArgs=(team,brand=codes[0],units=7,revision=null)=>({
-    p_team:team,p_command:randomUUID(),p_brand:brand,p_revision:revision,
+    p_team:team,p_command:randomUUID(),p_brand:brand,p_revision:revision,p_parcel:null,
     p_pallets:0,p_cases:0,p_units:units,p_weight:false,p_bpu:10,p_pallet_size:5,p_weight_avg:100,p_tare:300,
   })
+  // An edit replaces the counter's single parcel of that product (count parcels, 08/12).
+  const parcelOf=async(client,team,brand)=>checked(await client.rpc('read_team_count',{p_team:team})).records.find(r=>r.brandCode===brand).parcels[0].id
   const weighing=grams=>({rounds:[{boxes:0,grams}],visualCases:0})
   const search=async(p,name)=>p.getByRole('textbox',{name:'Find product'}).fill(name)
   try {
@@ -158,7 +160,7 @@ export async function verifyTeamCountBrowser({base,db,status,sql,login,browser,p
         stage='reconnection: offline'
         await independent.context.setOffline(true)
         stage='reconnection: count while monitor offline'
-        checked(await first.client.rpc('save_team_count',{...saveArgs(stored.id),p_revision:'2',p_units:14}))
+        checked(await first.client.rpc('save_team_count',{...saveArgs(stored.id),p_revision:'2',p_units:14,p_parcel:await parcelOf(first.client,stored.id,codes[0])}))
         stage='reconnection: online'
         await independent.context.setOffline(false)
         stage='reconnection: dispatch online'
@@ -203,8 +205,8 @@ export async function verifyTeamCountBrowser({base,db,status,sql,login,browser,p
         await independent.p.getByRole('button',{name:'Refresh team',exact:true}).click()
         await row.getByText('1+4',{exact:true}).waitFor()
         stage='weight counts inside tolerance (block 6 fixture through authorized RPC)'
-        checked(await first.client.rpc('save_team_count',{...unit,p_command:randomUUID(),p_weight:true,p_units:50,p_revision:'0',p_weighing:weighing(5000)}))
-        checked(await second.client.rpc('save_team_count',{...unit,p_command:randomUUID(),p_weight:true,p_units:49,p_revision:'0',p_weighing:weighing(4900)}))
+        checked(await first.client.rpc('save_team_count',{...unit,p_command:randomUUID(),p_weight:true,p_units:50,p_revision:'0',p_weighing:weighing(5000),p_parcel:await parcelOf(first.client,stored.id,codes[2])}))
+        checked(await second.client.rpc('save_team_count',{...unit,p_command:randomUUID(),p_weight:true,p_units:49,p_revision:'0',p_weighing:weighing(4900),p_parcel:await parcelOf(second.client,stored.id,codes[2])}))
         stage='finish request through the screen (block 5)'
         const current=checked(await first.client.rpc('read_team_count',{p_team:stored.id}))
         const requestFinish=async()=>{

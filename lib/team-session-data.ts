@@ -12,7 +12,7 @@ type Db = SupabaseClient
 const KEYS: Record<string, string[]> = {
   team_session_result_items: ['brand_code'], team_result_versions: ['id'], team_result_items: ['version_id', 'brand_code'],
   team_recount_items: ['review_id', 'brand_code'], teams: ['id'], team_memberships: ['id'], team_slot_assignments: ['id'],
-  team_count_records: ['id'], team_count_record_history: ['record_id', 'revision'], team_reconciliations: ['id'],
+  team_count_records: ['id'], team_count_record_history: ['record_id', 'revision'], team_count_parcels: ['id'], team_reconciliations: ['id'],
   team_item_decisions: ['id'], team_finish_events: ['id'], team_departures: ['id'], team_admin_reviews: ['id'],
   team_confirmations: ['id'], team_flows: ['team_id'],
 }
@@ -89,8 +89,8 @@ export async function loadTeamAudit(db: Db, sessionId: string) {
       all<Member>(db, 'team_memberships', 'id,team_id,user_id,display_name', 'team_id', teamIds),
       all<{ id: string; membership_id: string }>(db, 'team_slot_assignments', 'id,membership_id', 'team_id', teamIds),
       all<{ id: string; team_id: string; assignment_id: string; brand_code: string; revision: number; pallets: number; cases: number
-        units: number; quantity_units: number; method: string; weighing: AuditCount['weighing']; recorded_at: string }>(db,
-        'team_count_records', 'id,team_id,assignment_id,brand_code,revision,pallets,cases,units,quantity_units,method,weighing,recorded_at',
+        units: number; quantity_units: number; method: string; weighing: AuditCount['weighing']; recorded_at: string; excluded_at: string | null }>(db,
+        'team_count_records', 'id,team_id,assignment_id,brand_code,revision,pallets,cases,units,quantity_units,method,weighing,recorded_at,excluded_at',
         'team_id', teamIds),
       all<{ team_id: string; reconciled_by: string; brand_code: string; recount_review_id: string | null; pallets: number
         cases: number; units: number; quantity_units: number; method: string; weighing: AuditCount['weighing']; recorded_at: string }>(db,
@@ -111,9 +111,14 @@ export async function loadTeamAudit(db: Db, sessionId: string) {
       all<{ team_id: string; closed_by: string | null; closed_at: string | null }>(db, 'team_flows', 'team_id,closed_by,closed_at', 'team_id', teamIds),
     ])
   const history = await all<{ record_id: string; revision: number; pallets: number; cases: number; units: number
-    quantity_units: number; method: string; weighing: AuditCount['weighing']; recorded_at: string; superseded_at: string }>(db,
-    'team_count_record_history', 'record_id,revision,pallets,cases,units,quantity_units,method,weighing,recorded_at,superseded_at',
+    quantity_units: number; method: string; weighing: AuditCount['weighing']; recorded_at: string; superseded_at: string
+    excluded_at: string | null }>(db,
+    'team_count_record_history', 'record_id,revision,pallets,cases,units,quantity_units,method,weighing,recorded_at,superseded_at,excluded_at',
     'record_id', records.map(r => r.id))
+  // Count parcels (08/12): edited and excluded ones are events of the Audit Count.
+  const parcels = await all<{ record_id: string; pallets: number; cases: number; units: number; method: string
+    ended_at: string | null; ended_reason: string | null; ended_by: string | null }>(db, 'team_count_parcels',
+    'id,record_id,pallets,cases,units,method,ended_at,ended_reason,ended_by', 'record_id', records.map(r => r.id))
   const { data: closing } = await db.from('team_session_results').select('acknowledged_by,acknowledged_at,uncounted_count')
     .eq('session_id', sessionId).maybeSingle()
 
@@ -136,10 +141,11 @@ export async function loadTeamAudit(db: Db, sessionId: string) {
     .sort((a, b) => a.decided_at.localeCompare(b.decided_at)).forEach((r, i) => roundOf.set(r.id, i + 1))
 
   const counts: AuditCount[] = [
-    ...records.map(r => ({ ...r, team: teamName.get(r.team_id)!, person: authorOf.get(r.assignment_id)!, replaced_at: null })),
+    ...records.map(r => ({ ...r, method: r.excluded_at ? 'excluded' : r.method, team: teamName.get(r.team_id)!,
+      person: authorOf.get(r.assignment_id)!, replaced_at: null })),
     ...history.map(h => {
       const r = recordById.get(h.record_id)!
-      return { ...h, brand_code: r.brand_code, team: teamName.get(r.team_id)!, person: authorOf.get(r.assignment_id)!, replaced_at: h.superseded_at }
+      return { ...h, method: h.excluded_at ? 'excluded' : h.method, brand_code: r.brand_code, team: teamName.get(r.team_id)!, person: authorOf.get(r.assignment_id)!, replaced_at: h.superseded_at }
     }),
   ]
   const recs: AuditReconciliation[] = reconciliations.map(r => ({ ...r, team: teamName.get(r.team_id)!,
@@ -147,6 +153,12 @@ export async function loadTeamAudit(db: Db, sessionId: string) {
   const finishLabel: Record<string, string> = { request: 'Finish requested', accept: 'Finish accepted', reject: 'Finish rejected' }
   const reviewLabel: Record<string, string> = { accept: 'Result accepted', return: 'Returned for recount', cancel_signing: 'Signature collection cancelled' }
   const events: AuditEvent[] = [
+    ...parcels.filter(p => p.ended_at).map(p => {
+      const r = recordById.get(p.record_id)!
+      return { team: teamName.get(r.team_id)!, at: p.ended_at!, person: person(p.ended_by),
+        action: p.ended_reason === 'excluded' ? 'Count parcel excluded' : 'Count parcel edited',
+        detail: r.brand_code + ': ' + p.pallets + 'p ' + p.cases + 'c ' + p.units + 'u' + (p.method === 'weight' ? ' (weight)' : '') }
+    }),
     ...finishes.map(f => ({ team: teamName.get(f.team_id)!, at: f.occurred_at, person: byMember.get(f.actor_membership_id) ?? '',
       action: finishLabel[f.action] ?? f.action, detail: byMember.get(f.subject_membership_id) ?? '' })),
     ...decisions.map(d => ({ team: teamName.get(d.team_id)!, at: d.decided_at, person: byMember.get(d.decided_by) ?? '',

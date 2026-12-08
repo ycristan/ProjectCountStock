@@ -176,12 +176,12 @@ await Promise.all(teams.flatMap(t => t.counters.map(async (c, ci) => {
     // BPU 1 takes units only; otherwise cases plus loose units below one case.
     const cases = item.bpu === 1 ? 0 : Math.floor(Math.random() * 30), units = item.bpu === 1 ? Math.floor(Math.random() * 200) : Math.floor(Math.random() * item.bpu)
     const r = await timed('save count', () => d.client.rpc('save_team_count', {
-      p_team: t.id, p_command: randomUUID(), p_brand: item.brand_code, p_revision: prev ? prev.revision : null,
+      p_team: t.id, p_command: randomUUID(), p_brand: item.brand_code, p_revision: prev ? prev.revision : null, p_parcel: prev ? prev.parcel : null,
       p_pallets: 0, p_cases: cases, p_units: units, p_weight: false,
       p_bpu: item.bpu, p_pallet_size: item.pallet_size, p_weight_avg: item.weight_avg, p_tare: tare, p_weighing: null,
     }))
     saves++
-    if (!r.error) expected.set(key, { quantity: cases * item.bpu + units, revision: r.data.revision, team: t.id, counter: c.name, brand: item.brand_code })
+    if (!r.error) expected.set(key, { quantity: cases * item.bpu + units, revision: r.data.revision, parcel: r.data.parcel, team: t.id, counter: c.name, brand: item.brand_code })
     void d.reload() // the counter screen refreshes after its own save
     await delay(PAUSE[0] + Math.random() * (PAUSE[1] - PAUSE[0]))
   }
