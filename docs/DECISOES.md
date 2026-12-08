@@ -347,3 +347,8 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 - Estilo: fundo azul do app, linhas neon brancas se formando, telas reais do app (capturadas em banco descartável). Momento central: "Hold to finish".
 - Conteúdo além do fluxo: consolidado entre equipes, Auditor acompanhando ao vivo e Audit Count como rastro completo.
 - Ferramenta: HyperFrames (Apache 2.0). Remotion descartado: licença paga para empresa com mais de 3 funcionários e faz o mesmo trabalho.
+
+## Parcelas da contagem editáveis (2026-12-08)
+- Yuri aprovou como requisito futuro, só no fluxo de equipes: escolher qual parcela editar quando houver mais de uma, anular parcela com "Hold to exclude" + aviso + PIN pessoal, e "Add to Count" também por peso. Regras em TEAM_COUNT_PLAN.md.
+- Motivo: hoje um erro numa adição só se corrige recalculando o total de cabeça. Fica para depois de 02/01 por causa do congelamento.
+- Total continua em `team_count_records`; parcelas ficam por baixo dele para não mexer em comparação, reconciliação e relatórios.

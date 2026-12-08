@@ -56,3 +56,15 @@ Ordem proposta pelo agente; itens marcados "decisão" precisam do sim de Yuri an
 5. **Barra de navegação inferior — proposta B aprovada e implementada em 02/11 (abas + "Me", Hold to finish, confirmação do app; ver DECISOES).** No celular (contador, Independente, Solo e admin pelo celular): barra embaixo com as telas e o Log out; cabeçalho só com quem está logado. "Finish" fica fora da barra, como ação da tela. No notebook do admin, o menu de cima continua. Mostrar na proposta, como opção, o "slide to finish" (deslizar para terminar) no lugar do botão com confirmação (sugestão de Yuri, 02/11). O "Home" com a contagem em andamento (#105) vira a primeira aba.
 6. **Teste automático com 9 usuários (prazo 11/12)** depois do item 4, para não ser refeito.
 Parte D do visual (Sessões e Ajustes) fica parada até estes itens.
+
+## Requisito futuro: editar ou anular uma parcela da contagem (aprovado por Yuri em 08/12, não iniciado)
+Só no fluxo de equipes; `/busca` antigo e Solo ficam como estão. Não entra antes de 02/01 (congelamento).
+Hoje o "Add to Count" soma no aparelho e grava só o total; o "Edit Count" edita esse total. O histórico de versões do total já existe (Audit Count).
+1. Item com uma contagem só: "Edit Count" altera o total direto, como hoje. Com duas ou mais parcelas: o contador escolhe qual parcela editar; o total é recalculado.
+2. Anular parcela (para contagem lançada em item errado ou inativo), com três confirmações: "Hold to exclude", mensagem avisando que a contagem será apagada e PIN pessoal conferido no servidor. A parcela sai da soma, mas continua no Audit Count com quem anulou e quando.
+3. Anular a única parcela do item faz o item voltar a "Not counted".
+4. "Add to Count" passa a oferecer os mesmos métodos de uma contagem nova: convencional ou por peso, quando o item permite. Cada parcela guarda o próprio método e a própria pesagem; editar uma parcela por peso reabre a pesagem dela.
+5. Contagem cega: as parcelas aparecem só para quem contou.
+6. Edição e anulação só na fase de contagem. Pedido de finalização bloqueia tudo; se o Independente rejeitar, o contador volta a poder editar; se aceitar, nada mais.
+7. Contagens anteriores à mudança ficam como estão (o total atual vira uma parcela única).
+Desenho técnico sugerido: o total continua em `team_count_records` (comparação, reconciliação e relatórios não mudam); parcelas numa tabela nova, sem exclusão física, com o total recalculado na mesma transação do RPC de gravação.
