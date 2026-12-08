@@ -230,7 +230,7 @@ export function TeamCountClient({ initial, inventory, back }: {
   // One sentence: what is happening and what this person does now.
   const guidance = state.phase === 'setup' ? (state.role === 'admin' ? 'Everyone has their card? Start the count.' : 'Wait: the admin has not started the count yet.')
     : state.phase === 'counting' ? (state.role === 'counter'
-        ? state.finishState === 'counting' ? 'Find each product, count it and save. When you are done, tap Finish my count.'
+        ? state.finishState === 'counting' ? 'Find each product, count it and save. When you are done, press and hold Hold to finish.'
         : state.finishState === 'requested' ? 'You asked to finish. Wait for the Independent to accept.'
         : 'Your count is accepted. Wait for the others.'
       : state.role === 'independent' ? 'Watch the counts. Accept or reject each counter who asks to finish.'
@@ -288,7 +288,7 @@ export function TeamCountClient({ initial, inventory, back }: {
       <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="shrink-0"><path d="M12 3l10 18H2z" /><path d="M12 10v5" /><path d="M12 18v.5" /></svg>
       <span className="flex flex-col gap-1">
         <strong className="font-display text-lg">Finish rejected</strong>
-        <span className="text-[15px] leading-snug">Your finish was rejected by the Independent. Check your counts, continue counting and tap &quot;Finish my count&quot; again.</span>
+        <span className="text-[15px] leading-snug">Your finish was rejected by the Independent. Check your counts, continue counting and hold &quot;Hold to finish&quot; again.</span>
       </span>
     </div>}
 
