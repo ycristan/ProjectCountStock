@@ -1,0 +1,8 @@
+# Generated: app shots (tests/http/briefing-capture.mjs), voice (voice.py), renders and tool state.
+assets/
+index.html
+vo-durations.json
+renders/
+.hyperframes/
+node_modules/
+*.mp4
