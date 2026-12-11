@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { decideTeamFinish, decideTeamItem, readLastFinishAction, readTeamComparison, readTeamCount, readTeamInventory, readTeamReviews, requestTeamFinish, reviewTeamResult, saveTeamCount, saveTeamReconciliation, startTeamCount, submitTeamReconciliation } from '@/actions/team-count'
+import { decideTeamFinish, decideTeamItem, excludeTeamCountParcel, readLastFinishAction, readTeamComparison, readTeamCount, readTeamInventory, readTeamReviews, requestTeamFinish, reviewTeamResult, saveTeamCount, saveTeamReconciliation, startTeamCount, submitTeamReconciliation } from '@/actions/team-count'
 import { useTeamLive } from '@/lib/use-team-live'
 import type { ItemBusca, LancarContagemPayload } from '@/actions/contagem'
 import type { TeamComparisonItem, TeamCountState, TeamReview, TeamSigning } from '@/lib/team-count-types'
@@ -93,7 +93,7 @@ export function TeamCountClient({ initial, inventory, back }: {
   const own = new Map(state.records.filter(r => r.membershipId === state.membershipId).map(r => [r.brandCode, r]))
   const items = catalog.map(item => {
     const record = own.get(item.brand_code)
-    return { ...item, jaContado: !!record, entryExistente: record
+    return { ...item, jaContado: !!record, parcels: record?.parcels ?? [], entryExistente: record
       ? { pallets: record.pallets, cases: record.cases, units: record.units } : null }
   })
   const bpu = new Map(catalog.map(item => [item.brand_code, item.bpu]))
@@ -107,18 +107,40 @@ export function TeamCountClient({ initial, inventory, back }: {
     return Math.floor(q / b) + '+' + (q % b)
   }
 
+  // Newest revision this screen knows for its own count: the read state or the last save.
+  function knownRevision(brand: string) {
+    const known = [own.get(brand)?.revision, saved.current.get(brand)].filter((r): r is string => r != null).map(BigInt)
+    return known.length ? known.reduce((a, b) => (a > b ? a : b)).toString() : null
+  }
+
+  // Excluding a parcel: the PIN is checked on the server; a retry reuses the same command.
+  async function exclude(brand: string, parcelId: string, pin: string) {
+    const revision = knownRevision(brand)
+    if (!canCount || !state.membershipId || !revision) return { error: 'Counting is blocked. Refresh your team.' }
+    const fingerprint = 'exclude:' + parcelId
+    if (command.current?.payload !== fingerprint) command.current = { payload: fingerprint, id: crypto.randomUUID(), revision }
+    try {
+      const result = await excludeTeamCountParcel(teamId, state.membershipId, pin, command.current.id, command.current.revision!, brand, parcelId)
+      if (result.error) return result
+      command.current = null
+      // Not counted any more: the next count starts without a revision.
+      if (result.excluded || !result.revision) saved.current.delete(brand)
+      else saved.current.set(brand, result.revision)
+      void refresh()
+      return result
+    } catch (error) {
+      reportScreenError('team.save', error)
+      return { error: 'Response unavailable. Try again to confirm it safely.' }
+    }
+  }
+
   async function submit(payload: LancarContagemPayload) {
     const item = catalog.find(i => i.brand_code === payload.brand_code)
     if (!item || !canCount) return { error: 'Counting is blocked. Refresh your team.' }
     // A retry of the same count reuses its command and revision, even if a refresh
     // already brought the saved result: the database then returns the original receipt.
     const fingerprint = JSON.stringify(payload)
-    if (command.current?.payload !== fingerprint) {
-      const known = [own.get(item.brand_code)?.revision, saved.current.get(item.brand_code)]
-        .filter((r): r is string => r != null).map(BigInt)
-      const revision = known.length ? known.reduce((a, b) => (a > b ? a : b)).toString() : null
-      command.current = { payload: fingerprint, id: crypto.randomUUID(), revision }
-    }
+    if (command.current?.payload !== fingerprint) command.current = { payload: fingerprint, id: crypto.randomUUID(), revision: knownRevision(item.brand_code) }
     try {
       const result = await saveTeamCount(teamId, command.current.id, command.current.revision, item, payload)
       if (result.error) { void reloadCatalog(); return result }
@@ -376,7 +398,7 @@ export function TeamCountClient({ initial, inventory, back }: {
     </div>}
 
     {state.phase !== 'setup' && !canReconcile && <div className={monitor ? 'mx-auto w-full max-w-lg' : ''}><BuscaClient key={canCount ? 'count' : 'consult'}
-      items={items} readOnly={!canCount} onSubmit={submit}
+      items={items} readOnly={!canCount} onSubmit={submit} onExclude={exclude}
       footerSlot={state.role === 'counter' && canCount && state.membershipId && <div className="sticky bottom-[var(--bottom-bar)] -mx-4 border-t border-line bg-ground px-4 py-3">
         <HoldButton label="Hold to finish" disabled={pending} onHeld={async () => {
           const ok = await confirm({ title: 'Finish my count?', confirm: 'Confirm finish',

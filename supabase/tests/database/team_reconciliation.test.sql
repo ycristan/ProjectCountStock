@@ -30,6 +30,9 @@ update public.team_flows set phase='counting',revision=1 where team_id='50000000
 -- c(brand, revision, cases, units, weighing) saves as the current user; bpu 10 products.
 create function pg_temp.c(b text,r bigint,cs integer,u integer,w jsonb,weight boolean default true,bpu integer default 10)
 returns jsonb language sql as $$ select public.save_team_count('50000000-0000-0000-0000-000000000200',gen_random_uuid(),b,r,
+  -- With a revision the test edits the count: its single active parcel (count parcels, 2026-12-08).
+  (select p.id from public.team_count_parcels p join public.team_count_records x on x.id=p.record_id
+    where x.brand_code=b and x.revision=r and p.ended_at is null and r is not null),
   0,cs,u,weight,bpu,case when bpu=1 then 0 else 5 end,100,300,w) $$;
 create function pg_temp.w(grams bigint,boxes integer default 0,visual integer default 0) returns jsonb language sql as $$
   select jsonb_build_object('rounds',jsonb_build_array(jsonb_build_object('boxes',boxes,'grams',grams)),'visualCases',visual) $$;

@@ -1,10 +1,12 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import type { ItemBusca, LancarContagemPayload, LancarContagemResult } from '@/actions/contagem'
+import type { CountParcel, ItemBusca, LancarContagemPayload, LancarContagemResult } from '@/actions/contagem'
 import { lancarContagem } from '@/actions/contagem'
 import { weightUnits } from '@/lib/weight-count'
 import { Button, Label, Tag } from '@/components/ui'
+import { HoldButton } from '@/components/hold-button'
+import { useConfirm } from '@/components/confirm'
 
 type SucessoResult = {
   final_cases: number
@@ -20,6 +22,10 @@ type Props = {
   isAdditive?: boolean
   // ponytail: solo count injeta seu próprio submit; padrão é o fluxo de equipe
   onSubmit?: (payload: LancarContagemPayload) => Promise<LancarContagemResult>
+  // Team flow: the parcel being edited, and its exclusion (personal PIN checked on the server).
+  parcel?: CountParcel | null
+  onExclude?: (pin: string) => Promise<{ error?: string }>
+  onExcluded?: () => void
 }
 
 type Rodada = { id: number; caixas: string; pesoFmt: string }
@@ -39,15 +45,18 @@ function isNeg(v: string) {
   return (parseInt(v) || 0) < 0
 }
 
-export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSubmit }: Props) {
+export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSubmit, parcel, onExclude, onExcluded }: Props) {
   const entry = item.entryExistente
   const isEdit = !!entry && !isAdditive
+  // Team flow keeps each addition as its own parcel: the screen sends only what was added,
+  // and an addition may be weighed like a new count. Legacy and Solo still send the sum.
+  const separate = !!item.parcels
   // ponytail: pallet_size=0 → item has no pallets, field locked at 0
   const noPallets = !item.pallet_size
   // ponytail: bpu=1 → 1cs=1un, no distinction between cases and units
   const noBpu = item.bpu === 1
 
-  const [modo, setModo] = useState<'normal' | 'peso'>('normal')
+  const [modo, setModo] = useState<'normal' | 'peso'>(parcel?.method === 'weight' ? 'peso' : 'normal')
   const [rodadas, setRodadas] = useState<Rodada[]>([{ id: 0, caixas: '', pesoFmt: '' }])
   const [extraCases, setExtraCases] = useState(0)
   // ponytail: input em branco (não "0") evita erro de digitação (apagar "0" e teclar 1 → "10").
@@ -61,6 +70,18 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
   )
   const [erro, setErro] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
+  const [confirm, confirmDialog] = useConfirm()
+  const [pin, setPin] = useState<string | null>(null)
+
+  function exclude() {
+    if (!onExclude || pin?.length !== 4) return
+    setErro(null)
+    startTransition(async () => {
+      const result = await onExclude(pin)
+      if (result.error) setErro(result.error)
+      else onExcluded?.()
+    })
+  }
 
   function switchModo(m: 'normal' | 'peso') {
     setModo(m)
@@ -131,7 +152,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
       p = Math.max(0, parseInt(pallets) || 0)
       c = Math.max(0, parseInt(cases) || 0)
       u = Math.max(0, parseInt(units) || 0)
-      if (isAdditive && entry) {
+      if (isAdditive && entry && !separate) {
         p += noPallets ? 0 : entry.pallets
         c += entry.cases
         u += entry.units
@@ -146,6 +167,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
           cases: c,
           units: u,
           is_weight_count: modo === 'peso',
+          parcel_id: parcel?.id,
           weighing: modo === 'peso' ? {
             rounds: rodadas.map((r) => ({ boxes: parseInt(r.caixas || '0', 10), grams: parseGrams(r.pesoFmt) })),
             visualCases: extraCases,
@@ -183,6 +205,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
 
   return (
     <div className="flex flex-col gap-4">
+      {confirmDialog}
       <button type="button" onClick={onVoltar}
         className="inline-flex min-h-11 w-fit items-center gap-1 text-[15px] font-medium text-ink">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 5l-7 7 7 7" /></svg>
@@ -222,8 +245,8 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
         </div>
       )}
 
-      {/* Weight mode toggle — hidden in additive mode */}
-      {!isAdditive && item.weight_avg > 0 && (
+      {/* Weight mode toggle — hidden in additive mode, except in the team flow */}
+      {(!isAdditive || separate) && item.weight_avg > 0 && (
         <div role="group" aria-label="Count method" className="grid grid-cols-2 gap-1 rounded-md bg-ground-2 p-1">
           {([['normal', 'Count by Quantity'], ['peso', 'Count by Weight']] as const).map(([m, label]) =>
             <button key={m} type="button" aria-pressed={modo === m} onClick={() => switchModo(m)}
@@ -348,6 +371,27 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
               </span>
             </div>
           </div>
+        </div>
+      )}
+
+      {parcel && onExclude && (
+        <div className="flex flex-col gap-2 rounded-md border border-line bg-surface p-3">
+          <Label>Delete this count</Label>
+          <p className="m-0 text-[13px] text-ink-2">Only for a count entered on the wrong product.</p>
+          {pin === null ? <HoldButton label="Hold to exclude" tone="alert" disabled={isPending} onHeld={async () => {
+            if (await confirm({ title: 'Exclude this count?', tone: 'alert', confirm: 'Continue',
+              text: 'This count will be deleted from your total. If it is your only count, the product goes back to Not counted.' })) setPin('')
+          }} /> : <>
+            <label className="flex flex-col gap-1.5"><Label>Your personal PIN</Label>
+              <input type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                className="w-full rounded-lg border border-line-2 bg-surface py-2.5 text-center font-mono text-[28px] font-semibold tracking-[0.5em] outline-none focus:outline-3 focus:outline-info" />
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="outline" size="md" onClick={() => setPin(null)} disabled={isPending}>Cancel</Button>
+              <Button variant="alert" size="md" onClick={exclude} disabled={isPending || pin.length !== 4}>Exclude count</Button>
+            </div>
+          </>}
         </div>
       )}
 

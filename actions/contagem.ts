@@ -24,7 +24,11 @@ export type ItemBusca = {
   bins: string[]
   jaContado: boolean
   entryExistente: EntryExistente | null
+  // Team flow only: the counter's own active parcels ("Add to Count" entries), oldest first.
+  parcels?: CountParcel[]
 }
+
+export type CountParcel = EntryExistente & { id: string; method: 'manual' | 'weight'; recordedAt: string }
 
 export type LancarContagemPayload = {
   brand_code: string
@@ -34,6 +38,8 @@ export type LancarContagemPayload = {
   is_weight_count?: boolean
   // Raw weighing (rounds of boxes + gross grams); stored by the new team flow only.
   weighing?: { rounds: { boxes: number; grams: number }[]; visualCases: number }
+  // Team flow only: the parcel this count replaces (Edit Count). Absent: a new parcel.
+  parcel_id?: string
 }
 
 export type LancarContagemResult = {

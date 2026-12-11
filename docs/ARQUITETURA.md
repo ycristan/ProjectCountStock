@@ -53,5 +53,6 @@
 - `team_flows` marca equipes do novo fluxo; ausência = legado, sem conversão implícita.
 - `team_memberships` separa identidade Auth de participação/papel (uma pessoa pode estar em várias equipes). `team_count_slots` e `team_slot_assignments` guardam posição lógica e autoria em substituições. Sem colunas `contador_3`, `contador_4`.
 - `team_count_records` guarda componentes físicos, BPU e método usados; total canônico calculado pelo banco.
+- `team_count_parcels` (08/12): cada contagem e cada "Add to Count" é uma parcela; o registro guarda a soma das parcelas ativas (por peso só se todas forem por peso). Editar encerra a parcela como `edited` e cria outra (`replaces_id`); excluir encerra como `excluded` (quem e quando). Sem parcela ativa, o registro fica com `excluded_at` e todo leitor o ignora ("Not counted"). A tela envia só a parcela, nunca o total; `save_team_count` exige `p_parcel` (nulo = nova parcela).
 - `team_result_versions` / `team_result_items`: versões seladas por revisão, imutáveis.
 - Comandos via funções no schema `private`, com wrappers públicos invoker. Autoria vem de `auth.uid()` e do vínculo protegido. Nenhuma escrita direta nas tabelas. Retry idempotente por UUID de comando.

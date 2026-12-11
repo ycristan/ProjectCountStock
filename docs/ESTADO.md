@@ -12,6 +12,7 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e importação da aba com 5 colunas); fechar ou apagar "Load test 03/12" e "Rehearsal 02/12" na warehouse TESTE.
 
 ## Em andamento
+- Parcelas da contagem (equipes): escolher qual contagem editar, Add to Count por peso, excluir com hold + aviso + PIN pessoal. PR aberta; migration `20261209100000_team_count_parcels` só com autorização e sem equipe contando. Merge antes de 02/01 se aprovado por Yuri.
 - #135 (visual novo + impeccable) na `main` desde 07/12. Próximo: estender o detector às telas de celular; bloquear quando zerar.
 - #136 (08/12) na `main`: texto da tela do contador fala em "Hold to finish".
 - Vídeo de briefing (contadores e Independente), em HyperFrames: roteiro v3 com Yuri; decisões em DECISOES.md (08/12). Telas reais capturadas do app em banco descartável.
@@ -33,4 +34,4 @@ Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e import
 - O conector da Vercel não grava variáveis (403): produção é republicada por merge na `main`.
 
 ## Backlog aprovado, não iniciado
-- Bloqueio do login após PINs errados (não por IP); aprovação dupla de BPU; itens desconhecidos com foto; código de barras; ajuste pós-assinatura; substituição e Independente compartilhado; transferência de produto entre warehouses; editar/anular parcela da contagem e Add to Count por peso (só equipes, depois de 02/01; regras em TEAM_COUNT_PLAN.md).
+- Bloqueio do login após PINs errados (não por IP); aprovação dupla de BPU; itens desconhecidos com foto; código de barras; ajuste pós-assinatura; substituição e Independente compartilhado; transferência de produto entre warehouses.

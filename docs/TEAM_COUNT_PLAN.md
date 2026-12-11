@@ -57,8 +57,8 @@ Ordem proposta pelo agente; itens marcados "decisão" precisam do sim de Yuri an
 6. **Teste automático com 9 usuários (prazo 11/12)** depois do item 4, para não ser refeito.
 Parte D do visual (Sessões e Ajustes) fica parada até estes itens.
 
-## Requisito futuro: editar ou anular uma parcela da contagem (aprovado por Yuri em 08/12, não iniciado)
-Só no fluxo de equipes; `/busca` antigo e Solo ficam como estão. Não entra antes de 02/01 (congelamento).
+## Editar ou anular uma parcela da contagem (aprovado por Yuri em 08/12; implementação iniciada em 08/12 a pedido dele)
+Só no fluxo de equipes; `/busca` antigo e Solo ficam como estão. Yuri decidiu em 08/12 começar já e mergear antes de 02/01 se os testes passarem.
 Hoje o "Add to Count" soma no aparelho e grava só o total; o "Edit Count" edita esse total. O histórico de versões do total já existe (Audit Count).
 1. Item com uma contagem só: "Edit Count" altera o total direto, como hoje. Com duas ou mais parcelas: o contador escolhe qual parcela editar; o total é recalculado.
 2. Anular parcela (para contagem lançada em item errado ou inativo), com três confirmações: "Hold to exclude", mensagem avisando que a contagem será apagada e PIN pessoal conferido no servidor. A parcela sai da soma, mas continua no Audit Count com quem anulou e quando.
