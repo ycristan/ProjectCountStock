@@ -352,3 +352,8 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 - Yuri aprovou como requisito futuro, só no fluxo de equipes: escolher qual parcela editar quando houver mais de uma, anular parcela com "Hold to exclude" + aviso + PIN pessoal, e "Add to Count" também por peso. Regras em TEAM_COUNT_PLAN.md.
 - Motivo: hoje um erro numa adição só se corrige recalculando o total de cabeça. Fica para depois de 02/01 por causa do congelamento.
 - Total continua em `team_count_records`; parcelas ficam por baixo dele para não mexer em comparação, reconciliação e relatórios.
+
+## Cartões de login em etiqueta Zebra (2026-12-16)
+- Yuri pediu cada cartão (Team PIN, PIN pessoal e QR) numa etiqueta de 101 × 51 mm da Zebra ZD420, agora, antes de 02/01. Etiqueta é o padrão da impressão; o A4 continua a um clique como plano B se a impressora falhar.
+- Cada etiqueta traz o nome da equipe, porque etiquetas soltas se misturam. Texto longo diminui de tamanho em vez de ser cortado: equipes que só diferem no fim precisam continuar distinguíveis.
+- Sem fundo preto atrás do QR (gasta ribbon e borra na térmica). Impressão pelo navegador com o driver da Zebra; ZPL direto descartado porque exige instalar programa da Zebra no computador.

@@ -98,7 +98,7 @@ export async function verifyTeamSetupBrowser({base,db,status,sql,login,envelopes
     await page.waitForURL(base+'/admin/sessao/'+session.id+'/imprimir')
     await page.getByText('12 cards').waitFor()
     for(const team of final.plan){
-      await page.getByRole('heading',{name:team.name,exact:true}).waitFor()
+      await page.getByRole('heading',{name:team.name,exact:true}).first().waitFor()  // labels repeat the team name on every card
       for(const m of team.members)assert.equal(await page.getByText(m.pin,{exact:true}).count()>0,true,'card shows the personal PIN')
     }
     assert.equal(await page.locator('svg').count()>=12,true,'one QR code per card')

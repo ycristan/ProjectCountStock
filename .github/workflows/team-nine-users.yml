@@ -17,6 +17,7 @@ on:
       - 'tests/http/rehearsal-video.mjs'
       - 'tests/http/count-parcels-video.mjs'
       - 'tests/http/button-look-video.mjs'
+      - 'tests/http/print-labels-video.mjs'
       - '.claude/skills/impeccable/**'
       - 'tests/http/solo-list-browser.mjs'
       - 'tests/http/multi-device.mjs'
@@ -117,6 +118,16 @@ jobs:
           VIDEO_PACE_MS: '700'
           SCREENSHOT_DIR: ${{ runner.temp }}/videos/button-look/failure
         run: node tests/http/button-look-video.mjs
+
+      # Login cards on Zebra labels 101 × 51 mm, one card per label, A4 as fallback (Yuri, 16/12).
+      - name: Login cards on Zebra labels, laptop and tablet (disposable only)
+        if: always()
+        env:
+          SKIP_BUILD: '1'
+          VIDEO_DIR: ${{ runner.temp }}/videos/print-labels
+          VIDEO_PACE_MS: '700'
+          SCREENSHOT_DIR: ${{ runner.temp }}/videos/print-labels/failure
+        run: node tests/http/print-labels-video.mjs
 
       # Proof videos of a synthetic run (no real data, throwaway PINs), kept 90 days.
       - uses: actions/upload-artifact@v4
