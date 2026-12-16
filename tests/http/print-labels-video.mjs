@@ -34,6 +34,7 @@ const measure = p => p.locator('.zl').evaluateAll(els => els.map(el => {
       (x.tagName !== 'svg' && x.scrollWidth > x.clientWidth + 1)
   }).map(x => x.className.baseVal ?? x.className)
   if (r('.zl-who').bottom > r('.zl-pins').top + 0.5) spill.push('name overlaps PINs')
+  if (r('.zl-name').top < r('.zl-role').bottom - 0.5) spill.push('name not on the line below the role')
   return { w: box.width, h: box.height, team: el.querySelector('.zl-team').textContent, text: el.textContent, qr: !!el.querySelector('.zl-qr svg'), spill }
 }))
 

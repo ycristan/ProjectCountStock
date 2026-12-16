@@ -82,6 +82,7 @@ export default async function ImprimirPage({
         .zl-left { display: flex; flex-direction: column; min-width: 0; }
         .zl-team { margin: 0; font-weight: 900; line-height: 1.05; padding-bottom: 1.2mm; border-bottom: 0.5mm solid #000; overflow-wrap: anywhere; }
         .zl-who { margin-top: 1.5mm; line-height: 1.15; overflow-wrap: anywhere; }
+        .zl-role { font-size: 10.5pt; font-weight: 700; }
         .zl-pins { margin-top: auto; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2mm; }
         .zl-pin { border: 0.5mm solid #000; border-radius: 1.5mm; padding: 0.8mm 1.5mm; }
         .zl-cap { font-size: 6.5pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -119,7 +120,11 @@ export default async function ImprimirPage({
             <div key={c.key} className="zl">
               <div className="zl-left">
                 <h2 className="zl-team" style={{ fontSize: fit(c.team, [[12, 19], [22, 14], [36, 11]], 9) }}>{c.team}</h2>
-                <div className="zl-who" style={{ fontSize: fit(c.role + c.name, [[40, 10.5], [60, 9]], 8) }}><b>{c.role}</b>{c.name ? ' · ' + c.name : ''}</div>
+                {/* Role on its own line, the person's name below it (Yuri, 16/12). */}
+                <div className="zl-who">
+                  <div className="zl-role">{c.role}</div>
+                  {c.name && <div className="zl-name" style={{ fontSize: fit(c.name, [[28, 10.5], [45, 9]], 8) }}>{c.name}</div>}
+                </div>
                 <div className="zl-pins">
                   <div className="zl-pin"><div className="zl-cap">Team PIN</div><div className="zl-num">{c.team_pin}</div></div>
                   <div className="zl-pin"><div className="zl-cap">Personal PIN</div><div className="zl-num">{c.user_pin}</div></div>
