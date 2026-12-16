@@ -78,7 +78,7 @@ export default async function ImprimirPage({
         @page { size: 101mm 51mm; margin: 0; }
         .zl-list { display: flex; flex-wrap: wrap; gap: 6mm; padding: 8mm 6mm; }
         .zl { width: 101mm; height: 51mm; padding: 2.5mm; box-sizing: border-box; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 40mm; gap: 3mm;
-          background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; box-shadow: 0 0 0 1px #9aa3ad; }
+          background: #fff; font-family: Arial, Helvetica, sans-serif; box-shadow: 0 0 0 1px #9aa3ad; }
         .zl-left { display: flex; flex-direction: column; min-width: 0; }
         .zl-team { margin: 0; font-weight: 900; line-height: 1.05; padding-bottom: 1.2mm; border-bottom: 0.5mm solid #000; overflow-wrap: anywhere; }
         .zl-who { margin-top: 1.5mm; line-height: 1.15; overflow-wrap: anywhere; }
@@ -117,7 +117,7 @@ export default async function ImprimirPage({
       {!a4 ? (
         <div className="zl-list">
           {labels.map(c => (
-            <div key={c.key} className="zl">
+            <div key={c.key} className="zl text-black">
               <div className="zl-left">
                 <h2 className="zl-team" style={{ fontSize: fit(c.team, [[12, 19], [22, 14], [36, 11]], 9) }}>{c.team}</h2>
                 {/* Role on its own line, the person's name below it (Yuri, 16/12). */}

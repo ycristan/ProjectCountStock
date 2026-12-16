@@ -31,7 +31,7 @@ Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e import
 
 ## A verificar
 - Pedido de término da Equipe 1 da sessão de carga estourou o tempo em 04/12 com 3 pessoas; conferir se repete num ensaio normal.
-- Teste de nove usuários falhou uma vez (07/12) com a busca do contador vazia logo após o início da contagem; passou na execução seguinte. Se repetir, investigar a remontagem da busca na troca de fase.
+- Teste de nove usuários falhou em 07/12 e de novo em 16/12 (PR das etiquetas, que não toca a contagem): clique da contagem sem resposta logo após o início. Repetiu: investigar a remontagem da busca na troca de fase.
 - Idioma: 13 mensagens do banco ainda dizem "authorized" (exige migration).
 - O conector da Vercel não grava variáveis (403): produção é republicada por merge na `main`.
 
