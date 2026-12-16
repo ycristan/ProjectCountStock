@@ -1,4 +1,4 @@
-# Estado — 2026-12-08
+# Estado — 2026-12-16
 
 Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consultar os conectores.
 
@@ -11,8 +11,10 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 #134 (07/12): no celular, comparação e contagem ao vivo da equipe viram cartões; reconciliação do Independente sem busca, só diferenças; botão cinza liso removido do app; inventário sem estourar a página em 1280px; busca do Solo com "Add all".
 Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e importação da aba com 5 colunas); fechar ou apagar "Load test 03/12" e "Rehearsal 02/12" na warehouse TESTE.
 
+#139 (11/12): parcelas da contagem de equipes (escolher qual editar, Add por peso, excluir com hold + PIN); migration aplicada em 11/12.
+
 ## Em andamento
-- Parcelas da contagem (equipes): escolher qual contagem editar, Add to Count por peso, excluir com hold + aviso + PIN pessoal. PR aberta; migration `20261209100000_team_count_parcels` só com autorização e sem equipe contando. Merge antes de 02/01 se aprovado por Yuri.
+- Cartões de login em etiqueta Zebra ZD420 de 101 × 51 mm, um cartão por etiqueta, A4 como plano B (Yuri, 16/12, exceção ao congelamento pedida por ele). PR aberta; merge só com autorização. Depois: teste manual de Yuri imprimindo na Zebra.
 - #135 (visual novo + impeccable) na `main` desde 07/12. Próximo: estender o detector às telas de celular; bloquear quando zerar.
 - #136 (08/12) na `main`: texto da tela do contador fala em "Hold to finish".
 - Vídeo de briefing (contadores e Independente), em HyperFrames: roteiro v3 com Yuri; decisões em DECISOES.md (08/12). Telas reais capturadas do app em banco descartável.
