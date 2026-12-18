@@ -396,7 +396,7 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
         </div>
       )}
 
-      {erro && (
+      {erro && pin === null && (
         <p role="alert" className="m-0 rounded-md bg-alert px-3 py-2 text-sm font-medium text-white">{erro}</p>
       )}
 

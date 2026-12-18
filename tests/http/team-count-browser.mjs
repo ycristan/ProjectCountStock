@@ -347,7 +347,8 @@ export async function verifyTeamCountBrowser({base,db,status,sql,login,browser,p
         await block(second.p,present.name).getByRole('button',signButton).click()
         await block(second.p,present.name).locator('input[type="password"]').fill(lead.pin)
         await block(second.p,present.name).getByRole('button',{name:'Confirm signature',exact:true}).click()
-        await second.p.getByText('PIN does not match this person.',{exact:true}).waitFor()
+        // The error shows inside the signing pop-up (18/12), where the person is looking.
+        await second.p.locator('dialog[open]').getByText('PIN does not match this person.',{exact:true}).waitFor()
         assert.equal(checked(await db.from('team_confirmations').select('id').eq('team_id',stored.id)).length,0,'wrong PIN saves nothing')
         await block(second.p,present.name).locator('input[type="password"]').fill(present.pin)
         await block(second.p,present.name).getByRole('button',{name:'Confirm signature',exact:true}).click()
