@@ -341,13 +341,21 @@ export async function verifyTeamCountBrowser({base,db,status,sql,login,browser,p
         assert.equal(await independent.p.locator('input[type="password"]').count(),0,'Independent screen has no PIN field for others')
         assert.equal(await block(independent.p,present.name).getByRole('button',{name:'Absent',exact:true}).count(),1,'Independent can mark a counter absent')
         // A counter device: only their own signing button; nothing for the other counter.
+        // 18/12: on the counter's turn the signing pop-up opens by itself; Cancel closes it for good and the button reopens it.
+        const popup=second.p.locator('dialog[open]')
+        await popup.getByRole('heading',{name:'Sign: '+present.name,exact:true}).waitFor()
+        await popup.getByRole('button',{name:'Cancel',exact:true}).click()
+        await popup.waitFor({state:'detached'})
+        await new Promise(r=>setTimeout(r,1500))
+        assert.equal(await second.p.locator('dialog[open]').count(),0,'a cancelled signing pop-up does not reopen by itself')
         assert.equal(await block(second.p,present.name).getByRole('button',signButton).count(),1)
         assert.equal(await block(second.p,gone.name).getByRole('button').count(),0,'a counter cannot sign or mark absent for another')
         assert.equal(await block(second.p,lead.name).getByRole('button').count(),0,'a counter cannot touch the Independent')
         await block(second.p,present.name).getByRole('button',signButton).click()
         await block(second.p,present.name).locator('input[type="password"]').fill(lead.pin)
         await block(second.p,present.name).getByRole('button',{name:'Confirm signature',exact:true}).click()
-        await second.p.getByText('PIN does not match this person.',{exact:true}).waitFor()
+        // The error shows inside the signing pop-up (18/12), where the person is looking.
+        await second.p.locator('dialog[open]').getByText('PIN does not match this person.',{exact:true}).waitFor()
         assert.equal(checked(await db.from('team_confirmations').select('id').eq('team_id',stored.id)).length,0,'wrong PIN saves nothing')
         await block(second.p,present.name).locator('input[type="password"]').fill(present.pin)
         await block(second.p,present.name).getByRole('button',{name:'Confirm signature',exact:true}).click()
@@ -361,7 +369,7 @@ export async function verifyTeamCountBrowser({base,db,status,sql,login,browser,p
         await block(independent.p,gone.name).getByRole('button',{name:'Record absence',exact:true}).click()
         await independent.p.locator('[data-participant="'+gone.name+'"][data-status="Absent: Left before signing"]').waitFor()
         stage='Independent signs last, on their own device; the admin closes the team (decision of 2026-10-29)'
-        await block(independent.p,lead.name).getByRole('button',signButton).click()
+        await block(independent.p,lead.name).getByRole('heading',{name:'Sign: '+lead.name,exact:true}).waitFor() // opens by itself once the counters are done
         await block(independent.p,lead.name).locator('input[type="password"]').fill(lead.pin)
         await block(independent.p,lead.name).getByRole('button',{name:'Confirm signature',exact:true}).click()
         await independent.p.locator('[data-participant="'+lead.name+'"][data-status="Signed by PIN"]').waitFor()

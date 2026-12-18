@@ -89,7 +89,10 @@ export function TeamCountClient({ initial, inventory, back }: {
 
   useTeamLive([teamId], refresh, setUnavailable)
 
-  const canCount = !unavailable && state.role === 'counter' && state.phase === 'counting' && state.finishState === 'counting'
+  // A failed read (a Wi-Fi blip) must not wipe the open count form or block a save (18/12): the server
+  // still checks phase and revision, and a retry reuses the same command, so nothing is counted twice.
+  const counting = state.role === 'counter' && state.phase === 'counting' && state.finishState === 'counting'
+  const canCount = !unavailable && counting
   const own = new Map(state.records.filter(r => r.membershipId === state.membershipId).map(r => [r.brandCode, r]))
   const items = catalog.map(item => {
     const record = own.get(item.brand_code)
@@ -116,7 +119,7 @@ export function TeamCountClient({ initial, inventory, back }: {
   // Excluding a parcel: the PIN is checked on the server; a retry reuses the same command.
   async function exclude(brand: string, parcelId: string, pin: string) {
     const revision = knownRevision(brand)
-    if (!canCount || !state.membershipId || !revision) return { error: 'Counting is blocked. Refresh your team.' }
+    if (!counting || !state.membershipId || !revision) return { error: 'Counting is blocked. Refresh your team.' }
     const fingerprint = 'exclude:' + parcelId
     if (command.current?.payload !== fingerprint) command.current = { payload: fingerprint, id: crypto.randomUUID(), revision }
     try {
@@ -136,7 +139,7 @@ export function TeamCountClient({ initial, inventory, back }: {
 
   async function submit(payload: LancarContagemPayload) {
     const item = catalog.find(i => i.brand_code === payload.brand_code)
-    if (!item || !canCount) return { error: 'Counting is blocked. Refresh your team.' }
+    if (!item || !counting) return { error: 'Counting is blocked. Refresh your team.' }
     // A retry of the same count reuses its command and revision, even if a refresh
     // already brought the saved result: the database then returns the original receipt.
     const fingerprint = JSON.stringify(payload)
@@ -327,7 +330,7 @@ export function TeamCountClient({ initial, inventory, back }: {
       {state.role === 'counter' && state.phase === 'counting' && <p className="m-0 text-[13px] text-on-ink-2">Blind count: you only see your own quantities.</p>}
     </div>
 
-    {unavailable && <p role="alert" className="m-0 rounded-md bg-alert px-3 py-2 text-[15px] font-medium text-white">Connection or access unavailable. Counts are blocked until refreshed.</p>}
+    {unavailable && <p role="alert" className="m-0 rounded-md bg-alert px-3 py-2 text-[15px] font-medium text-white">Connection or access unavailable. Your open count stays on screen: if it does not save, press save again when the connection is back.</p>}
     {notice && <p role="status" className="m-0 rounded-md border border-line-2 bg-surface px-3 py-2 text-[15px] font-medium">{notice}</p>}
 
     {state.role === 'admin' && state.phase === 'setup' && <Button variant="primary" size="lg" full disabled={pending || unavailable}
@@ -397,8 +400,8 @@ export function TeamCountClient({ initial, inventory, back }: {
       </div>
     </div>}
 
-    {state.phase !== 'setup' && !canReconcile && <div className={monitor ? 'mx-auto w-full max-w-lg' : ''}><BuscaClient key={canCount ? 'count' : 'consult'}
-      items={items} readOnly={!canCount} onSubmit={submit} onExclude={exclude}
+    {state.phase !== 'setup' && !canReconcile && <div className={monitor ? 'mx-auto w-full max-w-lg' : ''}><BuscaClient key={counting ? 'count' : 'consult'}
+      items={items} readOnly={!counting} onSubmit={submit} onExclude={exclude}
       footerSlot={state.role === 'counter' && canCount && state.membershipId && <div className="sticky bottom-[var(--bottom-bar)] -mx-4 border-t border-line bg-ground px-4 py-3">
         <HoldButton label="Hold to finish" disabled={pending} onHeld={async () => {
           const ok = await confirm({ title: 'Finish my count?', confirm: 'Confirm finish',

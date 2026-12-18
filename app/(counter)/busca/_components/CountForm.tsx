@@ -6,7 +6,7 @@ import { lancarContagem } from '@/actions/contagem'
 import { weightUnits } from '@/lib/weight-count'
 import { Button, Label, Tag } from '@/components/ui'
 import { HoldButton } from '@/components/hold-button'
-import { useConfirm } from '@/components/confirm'
+import { Modal } from '@/components/confirm'
 
 type SucessoResult = {
   final_cases: number
@@ -70,7 +70,6 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
   )
   const [erro, setErro] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
-  const [confirm, confirmDialog] = useConfirm()
   const [pin, setPin] = useState<string | null>(null)
 
   function exclude() {
@@ -205,7 +204,6 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
 
   return (
     <div className="flex flex-col gap-4">
-      {confirmDialog}
       <button type="button" onClick={onVoltar}
         className="inline-flex min-h-11 w-fit items-center gap-1 text-[15px] font-medium text-ink">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 5l-7 7 7 7" /></svg>
@@ -378,24 +376,27 @@ export function CountForm({ item, onVoltar, onSucesso, isAdditive = false, onSub
         <div className="flex flex-col gap-2 rounded-md border border-line bg-surface p-3">
           <Label>Delete this count</Label>
           <p className="m-0 text-[13px] text-ink-2">Only for a count entered on the wrong product.</p>
-          {pin === null ? <HoldButton label="Hold to exclude" tone="alert" disabled={isPending} onHeld={async () => {
-            if (await confirm({ title: 'Exclude this count?', tone: 'alert', confirm: 'Continue',
-              text: 'This count will be deleted from your total. If it is your only count, the product goes back to Not counted.' })) setPin('')
-          }} /> : <>
-            <label className="flex flex-col gap-1.5"><Label>Your personal PIN</Label>
-              <input type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-                className="w-full rounded-lg border border-line-2 bg-surface py-2.5 text-center font-mono text-[28px] font-semibold tracking-[0.5em] outline-none focus:outline-3 focus:outline-info" />
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" size="md" onClick={() => setPin(null)} disabled={isPending}>Cancel</Button>
-              <Button variant="alert" size="md" onClick={exclude} disabled={isPending || pin.length !== 4}>Exclude count</Button>
+          <HoldButton label="Hold to exclude" tone="alert" disabled={isPending} onHeld={() => { setErro(null); setPin('') }} />
+          {/* Warning, PIN and Exclude in one pop-up: Save Edit behind it cannot be pressed (18/12). */}
+          {pin !== null && <Modal title="Exclude this count?" onClose={() => { if (!isPending) setPin(null) }}>
+            <div className="flex flex-col gap-3">
+              <p className="m-0 text-center text-[15px] text-ink-2">This count will be deleted from your total. If it is your only count, the product goes back to Not counted.</p>
+              <label className="flex flex-col gap-1.5"><Label>Your personal PIN</Label>
+                <input type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin}
+                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                  className="w-full rounded-lg border border-line-2 bg-surface py-2.5 text-center font-mono text-[28px] font-semibold tracking-[0.5em] outline-none focus:outline-3 focus:outline-info" />
+              </label>
+              {erro && <p role="alert" className="m-0 rounded-md bg-alert px-3 py-2 text-sm font-medium text-white">{erro}</p>}
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" size="md" onClick={() => setPin(null)} disabled={isPending}>Cancel</Button>
+                <Button variant="alert" size="md" onClick={exclude} disabled={isPending || pin.length !== 4}>Exclude count</Button>
+              </div>
             </div>
-          </>}
+          </Modal>}
         </div>
       )}
 
-      {erro && (
+      {erro && pin === null && (
         <p role="alert" className="m-0 rounded-md bg-alert px-3 py-2 text-sm font-medium text-white">{erro}</p>
       )}
 

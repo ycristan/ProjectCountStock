@@ -224,7 +224,8 @@ try {
   await phase('five counters sign on their own phone at the same time, then the Independents', () => all(teams, async t => {
     const sign = async x => {
       const block = x.p.locator('[data-participant="' + x.member.name + '"]')
-      await block.getByRole('button', { name: 'SIGN WITH PERSONAL PIN CODE', exact: true }).click()
+      // The signing pop-up opens by itself on each person's turn (18/12).
+      await block.getByRole('heading', { name: 'Sign: ' + x.member.name, exact: true }).waitFor()
       await block.locator('input[type="password"]').fill(x.member.pin)
       await pace()
       await block.getByRole('button', { name: 'Confirm signature', exact: true }).click()
@@ -311,6 +312,18 @@ try {
   console.table(timings)
 } catch (error) {
   // Stage only: Playwright messages may echo typed PINs.
+  // What each phone shows at the failure, PIN-like numbers masked: the CI artifacts are not always reachable.
+  console.error('Detail: ' + String(error?.message ?? '').split('\n').slice(0, 6).join(' | ').replace(/\d{4}/g, '####'))
+  for (const x of people.filter(Boolean)) {
+    const screen = await x.p.evaluate(() => ({
+      phase: document.querySelector('[data-phase]')?.getAttribute('data-phase'),
+      notices: [...document.querySelectorAll('[role=alert],[role=status]')].map(e => e.textContent.trim().slice(0, 90)),
+      search: document.querySelector('input[placeholder^="Code"]')?.value,
+      buttons: [...document.querySelectorAll('button')].filter(b => b.offsetParent)
+        .map(b => b.textContent.trim().slice(0, 40) + (b.disabled ? ' [disabled]' : '')).slice(0, 14),
+    })).catch(e => ({ unreadable: String(e?.message).slice(0, 80) }))
+    console.error('Screen ' + x.label + ': ' + JSON.stringify(screen).replace(/\d{4}/g, '####'))
+  }
   console.error('Last server log lines:\n' + lastLog())
   if (serverErrors.length) console.error('Server errors: ' + serverErrors.join('; '))
   await failureShots([admin1, admin2, ...people])

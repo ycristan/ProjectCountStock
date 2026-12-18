@@ -61,7 +61,7 @@ Parte D do visual (Sessões e Ajustes) fica parada até estes itens.
 Só no fluxo de equipes; `/busca` antigo e Solo ficam como estão. Yuri decidiu em 08/12 começar já e mergear antes de 02/01 se os testes passarem.
 Hoje o "Add to Count" soma no aparelho e grava só o total; o "Edit Count" edita esse total. O histórico de versões do total já existe (Audit Count).
 1. Item com uma contagem só: "Edit Count" altera o total direto, como hoje. Com duas ou mais parcelas: o contador escolhe qual parcela editar; o total é recalculado.
-2. Anular parcela (para contagem lançada em item errado ou inativo), com três confirmações: "Hold to exclude", mensagem avisando que a contagem será apagada e PIN pessoal conferido no servidor. A parcela sai da soma, mas continua no Audit Count com quem anulou e quando.
+2. Anular parcela (para contagem lançada em item errado ou inativo), com três confirmações: "Hold to exclude", depois um pop-up que bloqueia a tela com o aviso de que a contagem será apagada e o PIN pessoal conferido no servidor (18/12: nenhum outro botão, como "Save Edit", pode ser apertado com o pop-up aberto). A parcela sai da soma, mas continua no Audit Count com quem anulou e quando.
 3. Anular a única parcela do item faz o item voltar a "Not counted".
 4. "Add to Count" passa a oferecer os mesmos métodos de uma contagem nova: convencional ou por peso, quando o item permite. Cada parcela guarda o próprio método e a própria pesagem; editar uma parcela por peso reabre a pesagem dela.
 5. Contagem cega: as parcelas aparecem só para quem contou.

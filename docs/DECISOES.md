@@ -357,3 +357,13 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 - Yuri pediu cada cartão (Team PIN, PIN pessoal e QR) numa etiqueta de 101 × 51 mm da Zebra ZD420, agora, antes de 02/01. Etiqueta é o padrão da impressão; o A4 continua a um clique como plano B se a impressora falhar.
 - Cada etiqueta traz o nome da equipe, porque etiquetas soltas se misturam. Texto longo diminui de tamanho em vez de ser cortado: equipes que só diferem no fim precisam continuar distinguíveis.
 - Sem fundo preto atrás do QR (gasta ribbon e borra na térmica). Impressão pelo navegador com o driver da Zebra; ZPL direto descartado porque exige instalar programa da Zebra no computador.
+
+## Exclusão e assinatura em pop-up (2026-12-18)
+- Na contagem oficial do Service Warehouse em 18/12 nenhuma exclusão chegou ao servidor: com o PIN na tela, o "Save Edit" do rodapé continuava ativo, e os contadores o apertaram. O resultado foi uma edição com o mesmo valor ou com 0 (P814, P70003, P70005, 096922, 097676).
+- Correção: depois do hold, o aviso, o PIN e o "Exclude count" ficam num pop-up que bloqueia a tela. A assinatura também virou pop-up, e ele abre sozinho quando chega a vez da pessoa, sem rolar nem procurar botão (pedido de Yuri). Cancel fecha e ele não volta sozinho; o botão no painel reabre.
+- Comentário opcional na exclusão e na reconciliação (ex.: "brand code incorreto", "contador confundiu duas brands parecidas"): aprovado por Yuri para depois de 02/01, numa PR separada, porque exige migration.
+- Modo offline (fila no aparelho): não entra antes de 02/01 sem decisão de Yuri. Só a contagem e a edição podem ficar na fila; exclusão, término e assinatura precisam do servidor.
+
+## Queda de conexão não apaga a contagem aberta (2026-12-18)
+- Uma falha de leitura (Wi-Fi que pisca, ou o tempo real demorando a conectar) recriava a busca do contador e apagava o formulário aberto. Agora a tela se mantém, o salvamento não é bloqueado pela falha de leitura e, se não salvar, o contador aperta salvar de novo quando a rede volta. O servidor continua conferindo fase e revisão, e repetir o envio não duplica a contagem.
+- Não é modo offline: sem rede, nada é salvo. O "Hold to finish" continua exigindo conexão confirmada.
