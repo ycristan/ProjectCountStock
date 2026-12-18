@@ -56,7 +56,6 @@ const finish = async c => {
 }
 const row = code => ind.p.locator('tr[data-brand="' + code + '"]')
 const sign = async x => {
-  const block = x.p.locator('[data-participant="' + x.name + '"]')
   await assertButtonsLookLikeButtons(x.p, x.name + ' signing')
   // Signing opens by itself as a pop-up in front of the screen (Yuri, 18/12): no scrolling, no button to find.
   const popup = x.p.locator('dialog[open]')
