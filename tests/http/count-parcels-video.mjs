@@ -200,6 +200,25 @@ try {
     assert.equal((await records('EXC-01'))[0].quantity_units, 12, 'EXC-01 counted again after exclusion')
   })
 
+  // Official count of 18/12: the connection dropped several times. A failed read used to rebuild the
+  // counter's screen and wipe the open form; the numbers must stay and save once the network is back.
+  await phase('Connection drops with a count form open: numbers stay and save when it returns', async () => {
+    await open('EXC-08', c2); await fill([[1, 7]], c2)
+    await c2.context.setOffline(true)
+    await c2.p.getByRole('button', { name: 'Refresh team', exact: true }).click()
+    await c2.p.getByRole('alert').filter({ hasText: 'Connection or access unavailable' }).waitFor()
+    assert.equal(await c2.p.locator('input[type="number"]').nth(1).inputValue(), '7', 'Typed cases kept while offline')
+    await pace()
+    await c2.p.getByRole('button', { name: 'Confirm Count', exact: true }).click()
+    await c2.p.getByRole('alert').filter({ hasText: 'Response unavailable' }).waitFor()
+    assert.equal(await c2.p.locator('input[type="number"]').nth(1).inputValue(), '7', 'Typed cases kept after a failed save')
+    await c2.context.setOffline(false)
+    await save('Confirm Count', c2)
+    const [r] = await records('EXC-08')
+    assert.equal(r.quantity_units, 84, 'Saved once the connection is back: 7 cases of 12')
+    assert.equal(r.excluded_at, null)
+  })
+
   await phase('Audit Count keeps the exclusion and the edit', async () => {
     const res = await admin.p.request.get(base + '/api/sessao/' + session + '/audit-export')
     assert.equal(res.status(), 200)

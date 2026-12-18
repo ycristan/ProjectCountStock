@@ -363,3 +363,7 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 - Correção: depois do hold, o aviso, o PIN e o "Exclude count" ficam num pop-up que bloqueia a tela. A assinatura também virou pop-up, e ele abre sozinho quando chega a vez da pessoa, sem rolar nem procurar botão (pedido de Yuri). Cancel fecha e ele não volta sozinho; o botão no painel reabre.
 - Comentário opcional na exclusão e na reconciliação: pedido por Yuri e ainda não feito. Exige migration, por isso fica numa PR separada.
 - Modo offline (fila no aparelho): não entra antes de 02/01 sem decisão de Yuri. Só a contagem e a edição podem ficar na fila; exclusão, término e assinatura precisam do servidor.
+
+## Queda de conexão não apaga a contagem aberta (2026-12-18)
+- Uma falha de leitura (Wi-Fi que pisca, ou o tempo real demorando a conectar) recriava a busca do contador e apagava o formulário aberto. Agora a tela se mantém, o salvamento não é bloqueado pela falha de leitura e, se não salvar, o contador aperta salvar de novo quando a rede volta. O servidor continua conferindo fase e revisão, e repetir o envio não duplica a contagem.
+- Não é modo offline: sem rede, nada é salvo. O "Hold to finish" continua exigindo conexão confirmada.

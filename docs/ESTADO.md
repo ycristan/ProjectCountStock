@@ -13,6 +13,7 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 ## Contagem oficial do Service Warehouse (18/12)
 - Equipe fechada com 464 registros. Nenhuma exclusão chegou ao servidor: o "Save Edit" ficava ativo ao lado do PIN. Itens zerados por edição em vez de excluídos: P814, P70003, P70005, 096922, 097676. Yuri precisa revisar esses 5 no resultado.
 - Quedas de conexão: Sentry com `Load failed` em `team.save` e `team.read`, com o aparelho dizendo que estava online (Wi-Fi fraco no armazém).
+- Achado em 18/12: uma falha de leitura recriava a tela do contador e apagava o formulário aberto com os números digitados. Corrigido na PR urgente; era também a causa da falha intermitente do teste de nove usuários.
 
 ## Em andamento
 - PR urgente (exceção ao congelamento): exclusão e assinatura em pop-up, teste de 10 exclusões em dois celulares. Merge só com autorização de Yuri.
@@ -27,7 +28,6 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 - Pendente: teste manual da #128; fechar ou apagar "Load test 03/12" e "Rehearsal 02/12" na warehouse TESTE.
 
 ## A verificar
-- Teste de nove usuários falhou em 07/12 e 16/12: clique da contagem sem resposta logo após o início. Investigar a remontagem da busca na troca de fase.
 - Pedido de término com 3 pessoas estourou o tempo em 04/12 (sessão de carga); conferir se repete.
 - Idioma: 13 mensagens do banco ainda dizem "authorized" (exige migration).
 - O conector da Vercel não grava variáveis (403): produção é republicada por merge na `main`.
