@@ -17,7 +17,7 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 
 ## Em andamento
 - PR urgente (exceção ao congelamento): exclusão e assinatura em pop-up, teste de 10 exclusões em dois celulares. Merge só com autorização de Yuri.
-- Depois: comentário opcional na exclusão e na reconciliação (migration, PR separada, aguarda aprovação).
+- Depois de 02/01: comentário opcional na exclusão e na reconciliação (migration, PR separada; aprovado por Yuri).
 - Modo offline: aguarda decisão de Yuri (antes ou depois de 02/01). Cobertura de rede no armazém é a solução mais rápida.
 - Teste manual de Yuri imprimindo na Zebra.
 - Vídeo de briefing (contadores e Independente) em HyperFrames: roteiro v3 com Yuri.

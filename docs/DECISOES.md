@@ -361,7 +361,7 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 ## Exclusão e assinatura em pop-up (2026-12-18)
 - Na contagem oficial do Service Warehouse em 18/12 nenhuma exclusão chegou ao servidor: com o PIN na tela, o "Save Edit" do rodapé continuava ativo, e os contadores o apertaram. O resultado foi uma edição com o mesmo valor ou com 0 (P814, P70003, P70005, 096922, 097676).
 - Correção: depois do hold, o aviso, o PIN e o "Exclude count" ficam num pop-up que bloqueia a tela. A assinatura também virou pop-up, e ele abre sozinho quando chega a vez da pessoa, sem rolar nem procurar botão (pedido de Yuri). Cancel fecha e ele não volta sozinho; o botão no painel reabre.
-- Comentário opcional na exclusão e na reconciliação: pedido por Yuri e ainda não feito. Exige migration, por isso fica numa PR separada.
+- Comentário opcional na exclusão e na reconciliação (ex.: "brand code incorreto", "contador confundiu duas brands parecidas"): aprovado por Yuri para depois de 02/01, numa PR separada, porque exige migration.
 - Modo offline (fila no aparelho): não entra antes de 02/01 sem decisão de Yuri. Só a contagem e a edição podem ficar na fila; exclusão, término e assinatura precisam do servidor.
 
 ## Queda de conexão não apaga a contagem aberta (2026-12-18)
