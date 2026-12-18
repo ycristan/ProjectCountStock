@@ -312,6 +312,18 @@ try {
   console.table(timings)
 } catch (error) {
   // Stage only: Playwright messages may echo typed PINs.
+  // What each phone shows at the failure, PIN-like numbers masked: the CI artifacts are not always reachable.
+  console.error('Detail: ' + String(error?.message ?? '').split('\n').slice(0, 6).join(' | ').replace(/\d{4}/g, '####'))
+  for (const x of people.filter(Boolean)) {
+    const screen = await x.p.evaluate(() => ({
+      phase: document.querySelector('[data-phase]')?.getAttribute('data-phase'),
+      notices: [...document.querySelectorAll('[role=alert],[role=status]')].map(e => e.textContent.trim().slice(0, 90)),
+      search: document.querySelector('input[placeholder^="Code"]')?.value,
+      buttons: [...document.querySelectorAll('button')].filter(b => b.offsetParent)
+        .map(b => b.textContent.trim().slice(0, 40) + (b.disabled ? ' [disabled]' : '')).slice(0, 14),
+    })).catch(e => ({ unreadable: String(e?.message).slice(0, 80) }))
+    console.error('Screen ' + x.label + ': ' + JSON.stringify(screen).replace(/\d{4}/g, '####'))
+  }
   console.error('Last server log lines:\n' + lastLog())
   if (serverErrors.length) console.error('Server errors: ' + serverErrors.join('; '))
   await failureShots([admin1, admin2, ...people])
