@@ -172,7 +172,7 @@ try {
     }
     for (const code of BATCH.slice(6)) { step('c2 count ' + code); await open(code, c2); await fill([[1, 5]], c2); await save('Confirm Count', c2) }
     // Exclusions at the same time on both phones.
-    await all([
+    await Promise.all([
       (async () => {
         for (const code of BATCH.slice(0, 4)) { step('c1 exclude ' + code); await exclude(code, c1) }
         for (const code of BATCH.slice(4, 6)) { step('c1 exclude first count of ' + code); await exclude(code, c1, 'Count 1') }

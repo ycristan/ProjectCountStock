@@ -46,7 +46,8 @@ export function BuscaClient({ items: initialItems, onSubmit, onExclude, headerSl
   const [termo, setTermo] = useState('')
   const [itemSelecionado, setItemSelecionado] = useState<ItemBusca | null>(null)
   const [isAdditive, setIsAdditive] = useState(false)
-  const [modalItem, setModalItem] = useState<ItemBusca | null>(null)
+  // The open product follows the latest read: a parcel saved just before opening appears in Edit Count (18/12).
+  const [modalCode, setModalCode] = useState<string | null>(null)
   // Edit Count with several parcels: the counter first picks which one.
   const [choosing, setChoosing] = useState(false)
   const [parcel, setParcel] = useState<CountParcel | null>(null)
@@ -63,6 +64,7 @@ export function BuscaClient({ items: initialItems, onSubmit, onExclude, headerSl
       }),
     [initialItems, entryOverrides]
   )
+  const modalItem = modalCode ? items.find((i) => i.brand_code === modalCode) ?? null : null
 
   const resultados = useMemo(
     () => (restrictToList && !termo.trim() ? items : filterItems(items, termo)),
@@ -100,7 +102,7 @@ export function BuscaClient({ items: initialItems, onSubmit, onExclude, headerSl
   }, [])
 
   const abrirForm = useCallback((item: ItemBusca, additive: boolean, edited: CountParcel | null = null) => {
-    setModalItem(null)
+    setModalCode(null)
     setChoosing(false)
     setParcel(edited)
     setItemSelecionado(edited ? { ...item, entryExistente: { pallets: edited.pallets, cases: edited.cases, units: edited.units } } : item)
@@ -153,7 +155,7 @@ export function BuscaClient({ items: initialItems, onSubmit, onExclude, headerSl
       <ResultList
         items={resultados}
         onSelect={(item) => {
-          if (readOnly || item.jaContado) setModalItem(item)
+          if (readOnly || item.jaContado) setModalCode(item.brand_code)
           else abrirForm(item, false)
         }}
       />
@@ -183,7 +185,7 @@ export function BuscaClient({ items: initialItems, onSubmit, onExclude, headerSl
       {modalItem && (
         <div
           className="fixed inset-0 z-50 flex flex-col justify-end bg-ink/60 p-3"
-          onClick={() => { setModalItem(null); setChoosing(false) }}
+          onClick={() => { setModalCode(null); setChoosing(false) }}
         >
           <div
             role="dialog"
@@ -233,7 +235,7 @@ export function BuscaClient({ items: initialItems, onSubmit, onExclude, headerSl
                   else if (!parcels || parcels.length) abrirForm(modalItem, false, parcels?.[0] ?? null)
                 }}>Edit Count</Button>
               </>}
-              <Button variant="quiet" size="md" full onClick={() => { setModalItem(null); setChoosing(false) }}>Cancel</Button>
+              <Button variant="quiet" size="md" full onClick={() => { setModalCode(null); setChoosing(false) }}>Cancel</Button>
             </div>
           </div>
         </div>
