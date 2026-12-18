@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { cancelTeamSigning, confirmTeamClose, formalizeCounterAbsence, recordIndependentAbsence, signWithPin, witnessIndependentAbsence } from '@/actions/team-signing'
 import type { TeamSigning } from '@/lib/team-count-types'
 import { Button, Label } from '@/components/ui'
-import { useConfirm } from '@/components/confirm'
+import { Modal, useConfirm } from '@/components/confirm'
 
 type Run = (action: () => Promise<{ error?: string }>, done: string) => void
 type Form = { membershipId: string; mode: 'sign' | 'absent' | 'witness' }
@@ -22,6 +22,7 @@ export function SigningPanel({ teamId, signing, isAdmin, viewer, pending, run }:
   const [confirm, confirmDialog] = useConfirm()
   const [pin, setPin] = useState('')
   const [reason, setReason] = useState('')
+  const [error, setError] = useState('')
   // A retry of the same confirmation reuses its command; the database returns the original receipt.
   const commands = useRef(new Map<string, string>())
   const command = (key: string) => {
@@ -39,9 +40,9 @@ export function SigningPanel({ teamId, signing, isAdmin, viewer, pending, run }:
   const countersDone = signing.participants.every(p => p.role === 'independent' || p.confirmation)
   const complete = countersDone && !!independent.confirmation
     && (independent.confirmation.kind === 'pin' || independent.confirmation.witnessed)
-  const open = (next: Form | null) => { setForm(next); setPin(''); setReason('') }
+  const open = (next: Form | null) => { setForm(next); setPin(''); setReason(''); setError('') }
   const done = (action: () => Promise<{ error?: string }>, message: string) =>
-    run(async () => { const result = await action(); if (!result.error) open(null); return result }, message)
+    run(async () => { const result = await action(); if (result.error) setError(result.error); else open(null); return result }, message)
   const pinInput = (label: string) => <label className="flex flex-col gap-1.5"><Label>{label}</Label>
     <input type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin}
       onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
@@ -99,6 +100,8 @@ export function SigningPanel({ teamId, signing, isAdmin, viewer, pending, run }:
               done(() => witnessIndependentAbsence(teamId, signing.versionId, command('witness:admin'), null), 'Absence witnessed.')
           }}>Witness as admin</Button>}
         </div>}
+        {active && <Modal title={(active === 'sign' ? 'Sign: ' : active === 'absent' ? 'Absent: ' : 'Witness absence: ') + p.name}
+          onClose={() => { if (!pending) open(null) }}>
         {active === 'sign' && <div className="flex flex-col gap-2">
           {pinInput('Your personal PIN')}
           <Button variant="primary" size="md" disabled={pending || pin.length !== 4}
@@ -124,6 +127,8 @@ export function SigningPanel({ teamId, signing, isAdmin, viewer, pending, run }:
               { membershipId: witnessSelf!, pin }), 'Absence witnessed.')}>Confirm as witness</Button>
           <Button variant="outline" size="md" onClick={() => open(null)}>Cancel</Button>
         </div>}
+        {error && <p role="alert" className="m-0 mt-2 rounded-md bg-alert px-3 py-2 text-sm font-medium text-white">{error}</p>}
+        </Modal>}
       </div>
     })}
     {complete && !isAdmin && <p role="status" className="m-0 rounded-xl bg-ok p-4 text-[17px] font-medium text-white">All signatures received. Waiting for the admin to close the team.</p>}

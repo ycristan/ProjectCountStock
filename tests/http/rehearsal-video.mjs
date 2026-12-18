@@ -59,9 +59,13 @@ const sign = async x => {
   const block = x.p.locator('[data-participant="' + x.name + '"]')
   await assertButtonsLookLikeButtons(x.p, x.name + ' signing')
   await block.getByRole('button', { name: 'SIGN WITH PERSONAL PIN CODE', exact: true }).click()
-  await block.locator('input[type="password"]').fill(x.pin)
+  // Signing opens as a pop-up in front of the screen (Yuri, 18/12): no scrolling to reach the PIN.
+  const popup = x.p.locator('dialog[open]')
+  await popup.locator('input[type="password"]').fill(x.pin)
+  assert.ok(await popup.locator('input[type="password"]').evaluate(i => { const r = i.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }),
+    x.name + ': PIN visible without scrolling')
   await pace()
-  await block.getByRole('button', { name: 'Confirm signature', exact: true }).click()
+  await popup.getByRole('button', { name: 'Confirm signature', exact: true }).click()
   await x.p.locator('[data-participant="' + x.name + '"][data-status="Signed by PIN"]').waitFor()
 }
 try {

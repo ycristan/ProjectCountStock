@@ -14,7 +14,10 @@ const videoDir = process.env.VIDEO_DIR
 const wh = checked(await db.from('warehouses').insert({ name: 'Parcels' }).select('id').single())
 const P = (code, name, bpu, pallet, weight) =>
   ({ brand_code: code, brand_name: name, bpu, pallet_size: pallet, weight_avg: weight, brand_active: true, warehouse_id: wh.id, category: 'Test', category1: 'Test' })
-checked(await db.from('inventory_items').insert([P('PAR-001', 'Parcel Lata (normal)', 24, 80, 0), P('PAR-005', 'Parcel Presunto (peso 500g)', 8, 40, 500)]))
+// Ten more products for the exclusion batch (Yuri, 18/12: P814 and others were not excluded in the official count).
+const BATCH = Array.from({ length: 10 }, (_, i) => 'EXC-' + String(i + 1).padStart(2, '0'))
+checked(await db.from('inventory_items').insert([P('PAR-001', 'Parcel Lata (normal)', 24, 80, 0), P('PAR-005', 'Parcel Presunto (peso 500g)', 8, 40, 500),
+  ...BATCH.map(code => P(code, 'Exclusion ' + code, 12, 60, 0))]))
 checked(await db.from('app_settings').update({ default_box_tare_g: 640 }).eq('id', 1).select('id'))
 const email = 'parcels-admin-' + randomUUID() + '@example.invalid', password = randomUUID() + 'aA!9'
 const user = checked(await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: 'Admin' } })).user
@@ -25,21 +28,35 @@ const serverErrors = []
 let stage = 'start', admin, c1, c2, ind
 const phase = async (name, work) => { stage = name; await work(); console.log('PASS: ' + name) }
 const step = name => { stage = stage.split(' > ')[0] + ' > ' + name; if (process.env.DEBUG_STEPS) console.log('  ' + name) }
-const open = async (code) => {
-  await c1.p.getByRole('textbox', { name: 'Find product' }).fill(code)
-  await c1.p.getByRole('button').filter({ hasText: code }).click()
+const open = async (code, x = c1) => {
+  await x.p.getByRole('textbox', { name: 'Find product' }).fill(code)
+  await x.p.getByRole('button').filter({ hasText: code }).click()
 }
 // The screen re-reads the team after a save; open the product only once it shows as counted.
-const openCounted = async (code) => {
-  await c1.p.getByRole('textbox', { name: 'Find product' }).fill(code)
-  await c1.p.getByRole('button').filter({ hasText: code }).filter({ hasText: 'Counted' }).click()
+const openCounted = async (code, x = c1) => {
+  await x.p.getByRole('textbox', { name: 'Find product' }).fill(code)
+  await x.p.getByRole('button').filter({ hasText: code }).filter({ hasText: 'Counted' }).click()
 }
-const save = async (label) => {
+const save = async (label, x = c1) => {
   await pace()
-  await c1.p.getByRole('button', { name: label, exact: true }).click()
-  await c1.p.getByRole('button', { name: 'Count next product', exact: true }).click()
+  await x.p.getByRole('button', { name: label, exact: true }).click()
+  await x.p.getByRole('button', { name: 'Count next product', exact: true }).click()
 }
-const fill = async (values) => { const inputs = c1.p.locator('input[type="number"]'); for (const [i, v] of values) await inputs.nth(i).fill(String(v)) }
+const fill = async (values, x = c1) => { const inputs = x.p.locator('input[type="number"]'); for (const [i, v] of values) await inputs.nth(i).fill(String(v)) }
+// Exclusion through the screen: Edit Count, pick the count when there are several, hold, PIN in the pop-up.
+const exclude = async (code, x, pick) => {
+  await openCounted(code, x); await x.p.getByRole('button', { name: 'Edit Count', exact: true }).click()
+  if (pick) await x.p.getByRole('button').filter({ hasText: pick }).click()
+  await hold(x.p, 'Hold to exclude')
+  const popup = x.p.locator('dialog[open]')
+  await popup.getByText('This count will be deleted from your total.', { exact: false }).waitFor()
+  await popup.locator('input[type="password"]').fill(x.pin)
+  await pace()
+  await popup.getByRole('button', { name: 'Exclude count', exact: true }).click()
+  await x.p.getByRole('textbox', { name: 'Find product' }).waitFor()
+}
+const records = async code => checked(await db.from('team_count_records').select('id,slot_id,quantity_units,excluded_at').eq('brand_code', code))
+const parcels = async ids => checked(await db.from('team_count_parcels').select('record_id,cases,ended_reason').in('record_id', ids))
 // textContent waits for the row; a short timeout keeps until() polling instead of hanging.
 const cell = code => ({ textContent: () => ind.p.locator('tr[data-brand="' + code + '"] td').nth(1).textContent({ timeout: 1000 }) })
 const record = async code => checked(await db.from('team_count_records').select('id,quantity_units,excluded_at,method').eq('brand_code', code).single())
@@ -115,8 +132,15 @@ try {
     await openCounted('PAR-001'); await c1.p.getByRole('button', { name: 'Edit Count', exact: true }).click()
     step('hold'); await hold(c1.p, 'Hold to exclude')
     await c1.p.locator('dialog[open]').getByText('This count will be deleted from your total.', { exact: false }).waitFor()
+    await assertNoSidewaysScroll(c1.p, 'exclusion pop-up')
     await pace()
-    step('confirm'); await confirmInApp(c1.p)
+    // The official count of 18/12 failed here: Save Edit stayed pressable next to the PIN and saved instead of excluding.
+    step('save edit is blocked'); await c1.p.locator('dialog[open] input[type="password"]').fill(c1.pin)
+    const blocked = await c1.p.getByRole('button', { name: 'Save Edit', exact: true }).click({ timeout: 1500 }).then(() => false, () => true)
+    assert.ok(blocked, 'Save Edit cannot be pressed while the exclusion pop-up is open')
+    const untouched = await record('PAR-001')
+    assert.equal(untouched.quantity_units, 96, 'Nothing saved while the pop-up is open')
+    assert.equal(checked(await db.from('team_count_parcels').select('id').eq('record_id', untouched.id)).length, 1, 'No edit parcel created')
     step('wrong pin'); await c1.p.locator('input[type="password"]').fill('0000') // never issued: PINs are 1000-9999
     await c1.p.getByRole('button', { name: 'Exclude count', exact: true }).click()
     await c1.p.getByRole('alert').filter({ hasText: 'PIN does not match this person.' }).waitFor()
@@ -139,6 +163,43 @@ try {
     await c1.p.getByRole('button', { name: 'Back to search', exact: true }).click()
   })
 
+  await phase('Ten exclusions on two phones: each one really leaves the total', async () => {
+    // Counter 1: EXC-01..06, and EXC-05/06 get a second count. Counter 2: EXC-07..10.
+    for (const code of BATCH.slice(0, 6)) { step('c1 count ' + code); await open(code); await fill([[1, 3]]); await save('Confirm Count') }
+    for (const code of BATCH.slice(4, 6)) {
+      step('c1 add ' + code); await openCounted(code); await c1.p.getByRole('button', { name: 'Add to Count', exact: true }).click()
+      await fill([[1, 2]]); await save('Confirm Addition')
+    }
+    for (const code of BATCH.slice(6)) { step('c2 count ' + code); await open(code, c2); await fill([[1, 5]], c2); await save('Confirm Count', c2) }
+    // Exclusions at the same time on both phones.
+    await all([
+      (async () => {
+        for (const code of BATCH.slice(0, 4)) { step('c1 exclude ' + code); await exclude(code, c1) }
+        for (const code of BATCH.slice(4, 6)) { step('c1 exclude first count of ' + code); await exclude(code, c1, 'Count 1') }
+      })(),
+      (async () => { for (const code of BATCH.slice(6)) await exclude(code, c2) })(),
+    ])
+    step('db check')
+    for (const code of BATCH) {
+      const [r] = await records(code)
+      const ended = (await parcels([r.id])).filter(x => x.ended_reason === 'excluded')
+      assert.equal(ended.length, 1, code + ': exactly one parcel excluded')
+      if (code === 'EXC-05' || code === 'EXC-06') {
+        assert.equal(r.excluded_at, null, code + ': still counted with its second count')
+        assert.equal(r.quantity_units, 24, code + ': only the 2 cases added remain')
+        assert.equal(ended[0].cases, 3, code + ': the chosen first count was the one excluded')
+      } else assert.notEqual(r.excluded_at, null, code + ': only count excluded, product not counted')
+    }
+    const edited = checked(await db.from('team_count_parcels').select('id').eq('ended_reason', 'edited'))
+    assert.equal(edited.length, 1, 'No exclusion turned into an edit (only the PAR-005 edit exists)')
+    // The Independent's live table follows: gone for the 8 not counted, 2+0 for the two that keep a count.
+    for (const code of BATCH) await until(async () => code === 'EXC-05' || code === 'EXC-06'
+      ? (await cell(code).textContent()).trim() === '2+0' : (await ind.p.locator('tr[data-brand="' + code + '"]').count()) === 0, 'Independent sees ' + code)
+    // Counted again after the exclusion: a fresh count, no Add/Edit choice.
+    step('count again'); await open('EXC-01'); await fill([[1, 1]]); await save('Confirm Count')
+    assert.equal((await records('EXC-01'))[0].quantity_units, 12, 'EXC-01 counted again after exclusion')
+  })
+
   await phase('Audit Count keeps the exclusion and the edit', async () => {
     const res = await admin.p.request.get(base + '/api/sessao/' + session + '/audit-export')
     assert.equal(res.status(), 200)
@@ -147,6 +208,8 @@ try {
     const actions = events.map(e => e.Action + ' ' + e.Person + ' ' + e.Detail)
     assert.ok(actions.includes('Count parcel excluded Counter One PAR-001: 0p 4c 0u'), 'Exclusion, who and what: ' + actions.join(' | '))
     assert.ok(actions.includes('Count parcel edited Counter One PAR-005: 0p 1c 0u'), 'Edit, who and what')
+    assert.equal(events.filter(e => e.Action === 'Count parcel excluded').length, 11, 'PAR-001 and the ten batch exclusions')
+    for (const code of BATCH.slice(6)) assert.ok(actions.includes('Count parcel excluded Counter Two ' + code + ': 0p 5c 0u'), code + ' by Counter Two')
     const counts = XLSX.utils.sheet_to_json(book.Sheets.Counts, { defval: '' })
     assert.ok(counts.some(c => c['Brand Code'] === 'PAR-001' && c.Method === 'excluded'), 'Current version marked excluded')
   })

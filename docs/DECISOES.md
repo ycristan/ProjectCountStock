@@ -357,3 +357,9 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 - Yuri pediu cada cartão (Team PIN, PIN pessoal e QR) numa etiqueta de 101 × 51 mm da Zebra ZD420, agora, antes de 02/01. Etiqueta é o padrão da impressão; o A4 continua a um clique como plano B se a impressora falhar.
 - Cada etiqueta traz o nome da equipe, porque etiquetas soltas se misturam. Texto longo diminui de tamanho em vez de ser cortado: equipes que só diferem no fim precisam continuar distinguíveis.
 - Sem fundo preto atrás do QR (gasta ribbon e borra na térmica). Impressão pelo navegador com o driver da Zebra; ZPL direto descartado porque exige instalar programa da Zebra no computador.
+
+## Exclusão e assinatura em pop-up (2026-12-18)
+- Na contagem oficial do Service Warehouse em 18/12 nenhuma exclusão chegou ao servidor: com o PIN na tela, o "Save Edit" do rodapé continuava ativo, e os contadores o apertaram. O resultado foi uma edição com o mesmo valor ou com 0 (P814, P70003, P70005, 096922, 097676).
+- Correção: depois do hold, o aviso, o PIN e o "Exclude count" ficam num pop-up que bloqueia a tela. A assinatura também virou pop-up, para não precisar rolar (pedido de Yuri).
+- Comentário opcional na exclusão e na reconciliação: pedido por Yuri e ainda não feito. Exige migration, por isso fica numa PR separada.
+- Modo offline (fila no aparelho): não entra antes de 02/01 sem decisão de Yuri. Só a contagem e a edição podem ficar na fila; exclusão, término e assinatura precisam do servidor.

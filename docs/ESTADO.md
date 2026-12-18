@@ -1,4 +1,4 @@
-# Estado — 2026-12-16
+# Estado — 2026-12-18
 
 Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consultar os conectores.
 
@@ -7,33 +7,30 @@ Próxima contagem oficial de equipes: **02/01/2027**. Produção congelada de 12
 Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 
 ## Em produção
-`main` com fluxo novo desde 29/10: painel do admin, contagem ao vivo, Inventory por warehouse, Audit Inventory, Auditor, assinatura no aparelho, Excel em inglês, Sentry, "Start session count" (#131), Force Close e Delete de sessão de equipes (#133, migration aplicada em 04/12).
-#134 (07/12): no celular, comparação e contagem ao vivo da equipe viram cartões; reconciliação do Independente sem busca, só diferenças; botão cinza liso removido do app; inventário sem estourar a página em 1280px; busca do Solo com "Add all".
-Pendente de Yuri: teste manual da #128 (Excel do Solo, Excel de equipes e importação da aba com 5 colunas); fechar ou apagar "Load test 03/12" e "Rehearsal 02/12" na warehouse TESTE.
+`main` com fluxo novo desde 29/10: painel do admin, contagem ao vivo, Inventory por warehouse, Audit Inventory, Auditor, assinatura no aparelho, Excel em inglês, Sentry, "Start session count", Force Close e Delete de sessão de equipes.
+#134: cartões no celular; #135: visual novo + impeccable; #139: parcelas (escolher qual editar, Add por peso, excluir com PIN); #140: cartões de login em etiqueta Zebra 101 × 51 mm.
 
-#139 (11/12): parcelas da contagem de equipes (escolher qual editar, Add por peso, excluir com hold + PIN); migration aplicada em 11/12.
+## Contagem oficial do Service Warehouse (18/12)
+- Equipe fechada com 464 registros. Nenhuma exclusão chegou ao servidor: o "Save Edit" ficava ativo ao lado do PIN. Itens zerados por edição em vez de excluídos: P814, P70003, P70005, 096922, 097676. Yuri precisa revisar esses 5 no resultado.
+- Quedas de conexão: Sentry com `Load failed` em `team.save` e `team.read`, com o aparelho dizendo que estava online (Wi-Fi fraco no armazém).
 
 ## Em andamento
-- Cartões de login em etiqueta Zebra ZD420 de 101 × 51 mm, um cartão por etiqueta, A4 como plano B (Yuri, 16/12, exceção ao congelamento pedida por ele). PR aberta; merge só com autorização. Depois: teste manual de Yuri imprimindo na Zebra.
-- #135 (visual novo + impeccable) na `main` desde 07/12. Próximo: estender o detector às telas de celular; bloquear quando zerar.
-- #136 (08/12) na `main`: texto da tela do contador fala em "Hold to finish".
-- Vídeo de briefing (contadores e Independente), em HyperFrames: roteiro v3 com Yuri; decisões em DECISOES.md (08/12). Telas reais capturadas do app em banco descartável.
-
-## Teste de carga de 03/12 (produção, warehouse TESTE, autorizado por Yuri)
-- 15 equipes e 45 aparelhos: sem erro e sem perda. Encerramento simultâneo esgotou o pool de conexões do plano gratuito (15:55 a 16:02 UTC), principalmente pela repetição agressiva do script.
-- `tests/load/team-finish-load.mjs` não roda em produção sem nova autorização; `LOAD_SERIAL=1` roda uma equipe por vez.
-- Plano gratuito do Supabase: cotas mensais (2 milhões de mensagens de tempo real, 5 GB de saída), 200 conexões de tempo real; pausa após 7 dias sem uso.
+- PR urgente (exceção ao congelamento): exclusão e assinatura em pop-up, teste de 10 exclusões em dois celulares. Merge só com autorização de Yuri.
+- Depois: comentário opcional na exclusão e na reconciliação (migration, PR separada, aguarda aprovação).
+- Modo offline: aguarda decisão de Yuri (antes ou depois de 02/01). Cobertura de rede no armazém é a solução mais rápida.
+- Teste manual de Yuri imprimindo na Zebra.
+- Vídeo de briefing (contadores e Independente) em HyperFrames: roteiro v3 com Yuri.
 
 ## Decisões pendentes de Yuri
 - Tolerância em gramas e `solo_sessions.access_pin` sem uso: remover depois de 02/01.
-- Título da sessão fora do Auditor, das telas dos contadores e do nome do Excel: só se Yuri pedir.
-- Rede do ambiente `countstock`: o GitHub serve artefatos de vários hosts `productionresultssa*.blob.core.windows.net`; liberar um curinga só pelas configurações do ambiente.
+- Rede do ambiente `countstock`: liberar um curinga `productionresultssa*.blob.core.windows.net` só pelas configurações do ambiente.
+- Pendente: teste manual da #128; fechar ou apagar "Load test 03/12" e "Rehearsal 02/12" na warehouse TESTE.
 
 ## A verificar
-- Pedido de término da Equipe 1 da sessão de carga estourou o tempo em 04/12 com 3 pessoas; conferir se repete num ensaio normal.
-- Teste de nove usuários falhou em 07/12 e de novo em 16/12 (PR das etiquetas, que não toca a contagem): clique da contagem sem resposta logo após o início. Repetiu: investigar a remontagem da busca na troca de fase.
+- Teste de nove usuários falhou em 07/12 e 16/12: clique da contagem sem resposta logo após o início. Investigar a remontagem da busca na troca de fase.
+- Pedido de término com 3 pessoas estourou o tempo em 04/12 (sessão de carga); conferir se repete.
 - Idioma: 13 mensagens do banco ainda dizem "authorized" (exige migration).
 - O conector da Vercel não grava variáveis (403): produção é republicada por merge na `main`.
 
 ## Backlog aprovado, não iniciado
-- Bloqueio do login após PINs errados (não por IP); aprovação dupla de BPU; itens desconhecidos com foto; código de barras; ajuste pós-assinatura; substituição e Independente compartilhado; transferência de produto entre warehouses.
+- Bloqueio do login após PINs errados; aprovação dupla de BPU; itens desconhecidos com foto; código de barras; ajuste pós-assinatura; substituição e Independente compartilhado; transferência entre warehouses.
