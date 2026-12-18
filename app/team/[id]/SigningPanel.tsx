@@ -40,7 +40,17 @@ export function SigningPanel({ teamId, signing, isAdmin, viewer, pending, run }:
   const countersDone = signing.participants.every(p => p.role === 'independent' || p.confirmation)
   const complete = countersDone && !!independent.confirmation
     && (independent.confirmation.kind === 'pin' || independent.confirmation.witnessed)
-  const open = (next: Form | null) => { setForm(next); setPin(''); setReason(''); setError('') }
+  // Yuri, 18/12: when it is this person's turn, the signing pop-up opens by itself, wherever the
+  // screen is scrolled. Cancel (or a signature) closes it for good; the button below reopens it.
+  const me = signing.participants.find(p => p.membershipId === viewer.membershipId)
+  const myTurn = !!me && !me.confirmation && !me.departed && (me.role !== 'independent' || countersDone)
+  const turnKey = signing.versionId + ':' + me?.membershipId
+  const [declined, setDeclined] = useState<string | null>(null)
+  const shown: Form | null = form ?? (myTurn && declined !== turnKey ? { membershipId: me.membershipId, mode: 'sign' } : null)
+  const open = (next: Form | null) => {
+    if (!next && shown?.mode === 'sign') setDeclined(turnKey)
+    setForm(next); setPin(''); setReason(''); setError('')
+  }
   const done = (action: () => Promise<{ error?: string }>, message: string) =>
     run(async () => { const result = await action(); if (result.error) setError(result.error); else open(null); return result }, message)
   const pinInput = (label: string) => <label className="flex flex-col gap-1.5"><Label>{label}</Label>
@@ -67,7 +77,7 @@ export function SigningPanel({ teamId, signing, isAdmin, viewer, pending, run }:
       const canMarkAbsent = p.role === 'counter' ? viewer.role === 'independent' : isAdmin
       const status = !c ? (mine ? 'Pending' : 'Waiting signature...') : c.kind === 'pin' ? 'Signed by PIN'
         : p.role === 'independent' && !c.witnessed ? 'Absent: ' + c.reason + ' — waiting for a witness' : 'Absent: ' + c.reason
-      const active = form?.membershipId === p.membershipId ? form.mode : null
+      const active = shown?.membershipId === p.membershipId ? shown.mode : null
       const reasonKey = reason.trim()
       const waiting = p.role === 'independent' && !countersDone
       const signed = c && (c.kind === 'pin' || p.role === 'counter' || c.witnessed)

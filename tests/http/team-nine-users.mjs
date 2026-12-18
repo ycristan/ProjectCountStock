@@ -224,7 +224,8 @@ try {
   await phase('five counters sign on their own phone at the same time, then the Independents', () => all(teams, async t => {
     const sign = async x => {
       const block = x.p.locator('[data-participant="' + x.member.name + '"]')
-      await block.getByRole('button', { name: 'SIGN WITH PERSONAL PIN CODE', exact: true }).click()
+      // The signing pop-up opens by itself on each person's turn (18/12).
+      await block.getByRole('heading', { name: 'Sign: ' + x.member.name, exact: true }).waitFor()
       await block.locator('input[type="password"]').fill(x.member.pin)
       await pace()
       await block.getByRole('button', { name: 'Confirm signature', exact: true }).click()
