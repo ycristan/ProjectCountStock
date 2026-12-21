@@ -1,0 +1,16 @@
+[
+  {"id": "01-opening", "text": "Stock Take with Count Stock. In the next few minutes: why we count this way, what your role is, and how to use the app from start to finish."},
+  {"id": "02-why", "text": "A stock count is an accounting control. It makes sure the system shows what is really on the shelf. Everything is counted, including the fridge and spare parts. That is why every count has an Independent: someone with no responsibility for the warehouse or stock control, who verifies the process."},
+  {"id": "03-blind", "text": "Two counters count the same stock, separately, without seeing each other's numbers. Same number: confirmed. Different numbers: someone made a mistake, and the product is checked physically. The majority never wins."},
+  {"id": "04-team", "text": "Each team has counters and one Independent. Counters enter the counts. The Independent does not just sit back and watch. They follow every count live, call the team when numbers differ, and check every difference hands-on."},
+  {"id": "05-signin", "text": "You get a card with two PINs: the team PIN, and your personal PIN. Your personal PIN is your signature. Never share it. If the count has not started yet, the app tells you. Just wait."},
+  {"id": "06-count", "text": "Search by code, name or BIN. Enter pallets, cases and units, and save. You only see your own numbers. Found the same product somewhere else? Count it again. The app adds it up. For weighed products, enter the boxes and the weight, and the app converts. Count in order, left to right, and never jump between areas. Zero is a count. A blank is not."},
+  {"id": "07-hold", "text": "Finished? Hold the button 'Hold to finish' for four seconds, then confirm. Holding prevents an accidental tap. From now on, your count is locked until the Independent answers. If they reject it, you fix it and ask again."},
+  {"id": "08-independent-live", "text": "Independent: you see every column in real time. A difference now is only an alert. Talk to the team. When a counter asks to finish, accept or reject."},
+  {"id": "09-reconcile", "text": "When every counter has finished, the app compares. Orange means different. Go to the location with the team, count together, and enter the right number. Both counters may be wrong, so enter what you checked. For a small difference on a weighed product, you can use one of the counts, or check it again. Original counts are never erased. Nothing pending? Hold the button 'Hold to submit to admin'."},
+  {"id": "10-review-sign", "text": "The admin reviews the result, and may ask for a recount. Once accepted, everyone signs on their own phone, with their personal PIN. Counters first, the Independent last. The admin closes the team, and the result can never change again."},
+  {"id": "11-auditor", "text": "External auditors can sign in as viewers and follow the count live. They see everything, and they cannot change anything."},
+  {"id": "12-audit", "text": "Every step is recorded: who counted, what changed, when, and who approved it. The Audit Count makes the whole stock take fully traceable."},
+  {"id": "13-consolidated", "text": "When every team has closed, the results are consolidated into one final count for the warehouse."},
+  {"id": "14-close", "text": "Count separately. Check together. Sign with your PIN."}
+]
