@@ -269,6 +269,9 @@ class Phone:
         cx, cy = self.center(b)
         self.hand_to(t - lead, cx, cy, lead - 0.05)
         self.press(t, cx, cy, hold)
+        # step back after the tap, so the finger never hides what was typed
+        x, y = self._xy(830, cy)
+        T(f"tl.to('#{self.id}h',{{x:{x:.1f},y:{y:.1f},duration:0.35,ease:'power2.out'}},{r2(t + 0.3 + hold)});")
     def hand_out(self, t):
         T(f"tl.to('#{self.id}h',{{opacity:0,y:'+=220',x:'+=120',duration:0.6,ease:'power2.in'}},{r2(t)});")
         self.hand_on = False

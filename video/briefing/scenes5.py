@@ -15,7 +15,7 @@ def mini_pallet():
 def mini_case():
     return svg_wrap(case_box(0, 0, 0, 1.6, 1.1, 0.9, 34, 42, 56), 130, 100)
 def mini_can():
-    return f'<div style="width:130px;display:flex;justify-content:center">{hero_can(48, 74)}</div>'
+    return f'<div style="width:130px;height:100px;display:flex;align-items:center;justify-content:center">{hero_can(40, 58)}</div>'
 
 # ================= 09  BPU =================
 s, v0, e, A = scene('09-bpu')
@@ -37,7 +37,7 @@ for n, (cl, ph_) in enumerate(FIELDS):
     T(f"tl.to('#{lab} {cl} .hl',{{opacity:0,duration:0.3}},{r2(A(FIELDS[n + 1][1]) if n < 3 else A('Case units is the BPU'))});")
 T(f"tl.to('#{lab}',{{x:1000,y:80,scale:0.86,duration:0.9,ease:'power3.inOut'}},{r2(A('Case units is the BPU'))});")
 T(f"tl.to('#{lab} .cu .hl',{{opacity:1,duration:0.3}},{r2(A('Case units is the BPU') + 0.3)});")
-T(f"tl.to('#{lab}',{{opacity:0,x:'+=200',duration:0.5,ease:'power2.in'}},{r2(A("Let's use") - 1.1)});")
+T(f"tl.to('#{lab}',{{opacity:0,y:'-=40',scale:0.8,duration:0.5,ease:'power2.in'}},{r2(A("Let's use") - 1.1)});")
 
 # B P U -> Brand Purchase Unit
 tb = A('which stands for')
@@ -55,11 +55,11 @@ INFO = [60, 978, 250, 48]
 
 # one can, its code
 tcan = A('Coca-Cola Can Tall')
-can1 = hx(hero_can(150, 250), tcan - 0.6, A('which means there are 24 cans') + 0.1, 'left:190px;top:300px', 'pop')
+can1 = hx(hero_can(150, 250), tcan - 0.6, A('which means there are 24 cans') - 0.2, 'left:190px;top:300px', 'pop')
 T(f"tl.fromTo('#{can1}',{{rotation:-8}},{{rotation:0,duration:1.2,ease:'elastic.out(1,0.5)'}},{r2(tcan - 0.6)});")
-c1 = hx(chip('<span class="mono" style="color:#FFB547">6323</span>&nbsp; Coca-Cola Can Tall 330ml'), tcan, A('which means there are 24 cans') + 0.1, 'left:440px;top:330px', 'left')
-c2 = hx(chip('1 can <span class="op" style="opacity:.6">=</span> 1 unit', cls='hot'), A('Its case units'), A('which means there are 24 cans') + 0.1, 'left:440px;top:450px', 'left')
-for i in (can1, c1, c2): out(f'#{i}', A('which means there are 24 cans') - 0.25)
+c1 = hx(chip('<span class="mono" style="color:#FFB547">6323</span>&nbsp; Coca-Cola Can Tall 330ml'), tcan, A('which means there are 24 cans') - 0.2, 'left:440px;top:330px', 'left')
+c2 = hx(chip('1 can <span class="op" style="opacity:.6">=</span> 1 unit', cls='hot'), A('Its case units'), A('which means there are 24 cans') - 0.2, 'left:440px;top:450px', 'left')
+for i in (can1, c1, c2): out(f'#{i}', A('which means there are 24 cans') - 0.6)
 ph.zoom(A('Its case units') - 0.5, 1.5, 390, 1000, 1560, 420)
 ph.ring(INFO, A('Its case units'), 3.0)
 
@@ -73,14 +73,14 @@ walls = (f'<polygon points="{pts([f_(0,4,0),f_(6,4,0),f_(6,4,2.4),f_(0,4,2.4)])}
          f'<polygon points="{pts([f_(6,0,0),f_(6,4,0),f_(6,4,2.4),f_(6,0,2.4)])}" fill="{CARD[2]}" stroke="rgba(50,25,0,.35)"/>')
 lid = (f'<polygon points="{pts([f_(0,0,2.4),f_(6,0,2.4),f_(6,4,2.4),f_(0,4,2.4)])}" fill="{CARD[0]}" stroke="rgba(50,25,0,.35)"/>'
        f'<line x1="{f_(0,2,2.4)[0]:.1f}" y1="{f_(0,2,2.4)[1]:.1f}" x2="{f_(6,2,2.4)[0]:.1f}" y2="{f_(6,2,2.4)[1]:.1f}" stroke="#F3D7A8" stroke-width="7"/>')
-case_ = hx(svg_wrap(floor + cans + f'<g class="wl">{walls}</g><g class="lid">{lid}</g>', 470, 400), tc - 0.2, A('A full pallet') + 0.2, 'left:150px;top:300px', None)
+case_ = hx(svg_wrap(floor + cans + f'<g class="wl">{walls}</g><g class="lid">{lid}</g>', 470, 400), tc - 0.2, A('A full pallet') - 0.2, 'left:150px;top:300px', None)
 T(f"tl.fromTo('#{case_} .cn',{{opacity:0,y:-90}},{{opacity:1,y:0,duration:0.3,ease:'power2.in',stagger:0.055}},{r2(tc - 0.2)});")
 T(f"tl.fromTo('#{case_} .wl',{{opacity:0,y:70}},{{opacity:1,y:0,duration:0.45,ease:'power3.out'}},{r2(tc + 1.4)});")
 T(f"tl.fromTo('#{case_} .lid',{{opacity:0,y:-70}},{{opacity:1,y:0,duration:0.4,ease:'bounce.out'}},{r2(tc + 1.8)});")
-cc = hx(chip('<span class="n" id="n24">0</span> cans'), tc - 0.2, A('A full pallet') + 0.2, 'left:700px;top:360px', 'left')
+cc = hx(chip('<span class="n" id="n24">0</span> cans'), tc - 0.2, A('A full pallet') - 0.2, 'left:700px;top:360px', 'left')
 counter('#n24', tc - 0.1, 0, 24, 1.4)
-cc2 = hx(chip('= 1 case', cls='hot'), tc + 2.0, A('A full pallet') + 0.2, 'left:700px;top:480px', 'pop')
-for i in (case_, cc, cc2): out(f'#{i}', A('A full pallet') - 0.15)
+cc2 = hx(chip('= 1 case', cls='hot'), tc + 2.0, A('A full pallet') - 0.2, 'left:700px;top:480px', 'pop')
+for i in (case_, cc, cc2): out(f'#{i}', A('A full pallet') - 0.55)
 
 # 117 cases stack on a pallet
 tp = A('A full pallet')
@@ -132,21 +132,21 @@ rows = [('Pallets', mini_pallet(), 'pallets', 'pallets, cases'), ('Cases', mini_
 vals = [('1', 'one full pallet'), ('2', 'two additional cases'), ('3', 'three loose units')]
 tz = A('If a product is not found')
 for n, ((name, icon, key, ph_), (val, ph2)) in enumerate(zip(rows, vals)):
-    top = 270 + n * 150
+    top = 255 + n * 135
     t = A(ph_)
     ph.ring(F[key], t, 1.6)
-    r = hx(chip(f'{icon}<span style="width:200px;display:inline-block">{name}</span>'), t, tz, f'left:140px;top:{top}px', 'left')
+    r = hx(f'<div class="chip" style="width:400px;height:120px">{icon}<span>{name}</span></div>', t, tz, f'left:140px;top:{top}px', 'left')
     T(f"tl.to('#{r} .chip',{{scale:1.05,borderColor:'#FFB547',duration:0.2,yoyo:true,repeat:1}},{r2(A('more than one field') + n * 0.18)});")
     tv = A(ph2)
     T(f"tl.to('#{r} .chip',{{borderColor:'#FFB547',backgroundColor:'rgba(255,181,71,.12)',duration:0.3}},{r2(tv)});")
-    vid = hx(f'<div class="big mono" style="font-size:84px;color:#FFB547">{val}</div>', tv + 0.2, tz, f'left:560px;top:{top + 6}px', 'pop')
+    vid = hx(f'<div class="big mono" style="font-size:84px;color:#FFB547">{val}</div>', tv + 0.2, tz, f'left:580px;top:{top + 14}px', 'pop')
     out(f'#{vid}', tz - 0.3)
     ph.tap(tv + 0.2, F[key])
     ph.type_in(F[key], val, tv + 0.35, A('enter each quantity') + 0.6)
     for i in (r,): out(f'#{i}', tz - 0.3)
 ph.shot('11-enter-counter-1-1-filled', A('enter each quantity') + 0.4)
 tot = hx('<div class="formula"><span class="op">=</span> 119 cases <span class="op">+</span> 3 units</div><div class="sub">1 pallet = 117 cases, plus 2 cases</div>',
-         A('enter each quantity'), tz, 'left:140px;top:735px', 'left')
+         A('enter each quantity'), tz, 'left:140px;top:675px', 'left')
 out(f'#{tot}', tz - 0.3)
 
 # zero: product not in its location
@@ -165,7 +165,7 @@ rack += f'<polygon class="slot" points="{slot}" fill="rgba(255,181,71,.18)" stro
 rack += cube(5, 2.2, 0, 0.2, 0.2, 6.2, u, ox, oy, STEEL)
 rk = hx(svg_wrap(rack, 440, 560), tz, A('Check your entry'), 'left:150px;top:240px', 'fade')
 T(f"tl.fromTo('#{rk} .slot',{{opacity:0.2}},{{opacity:1,duration:0.5,repeat:5,yoyo:true}},{r2(tz + 0.3)});")
-beam = hx('<div style="width:26px;height:470px;background:linear-gradient(90deg,transparent,rgba(255,181,71,.7),transparent);filter:blur(2px)"></div>', tz + 0.5, tz + 2.9, 'left:150px;top:260px', None)
+beam = hx('<div style="width:26px;height:470px;background:linear-gradient(90deg,transparent,rgba(255,181,71,.7),transparent);filter:blur(2px)"></div>', tz + 0.5, tz + 2.9, 'left:150px;top:260px', None, cls='fx')
 T(f"tl.fromTo('#{beam}',{{x:0,opacity:0}},{{x:400,opacity:1,duration:1.2,ease:'sine.inOut',repeat:1,yoyo:true}},{r2(tz + 0.5)});")
 bt = hx(chip('<span class="mono">BIN 47A02</span>'), tz + 0.3, A('Check your entry'), 'left:640px;top:270px', 'left')
 ph.shot('09-bpu-counter-1-1-form', tz)
@@ -208,17 +208,17 @@ SPLITS[SID] = (p_, max(0.0, press_rel + 4.35 - cut_), cut_)
 s, v0, e, A = scene(SID)
 wipe(s)
 heading('15', 'Wrong product?', 'Exclude the count, then recount', s, e)
-ca = hx(f'<div class="pcard">{hero_can(110, 180)}<div class="code">6323</div><div class="nm">Coca-Cola<br>Can Tall 330ml</div></div>', v0 + 0.2, e, 'left:140px;top:250px', 'left')
-cb = hx(f'<div class="pcard">{bottle(96, 250)}<div class="code">6324</div><div class="nm">Coca-Cola<br>Bottle 500ml</div></div>', v0 + 0.45, e, 'left:540px;top:250px', 'left')
+ca = hx(f'<div class="pcard" style="height:366px">{hero_can(86, 140)}<div class="code">6323</div><div class="nm">Coca-Cola<br>Can Tall 330ml</div></div>', v0 + 0.2, e, 'left:140px;top:318px', 'left')
+cb = hx(f'<div class="pcard" style="height:366px">{bottle(70, 180)}<div class="code">6324</div><div class="nm">Coca-Cola<br>Bottle 500ml</div></div>', v0 + 0.45, e, 'left:540px;top:318px', 'left')
 tcn = A('you may have counted Coca-Cola cans')
 T(f"tl.to('#{ca} .pcard',{{borderColor:'#2BD17E',duration:0.3}},{r2(tcn)});")
-q = hx(chip('3 cases', cls='hot'), tcn + 0.2, A('The entry is excluded') + 0.3, 'left:225px;top:272px', 'pop')
+q = hx(chip('3 cases', cls='hot'), tcn + 0.2, A('The entry is excluded') + 0.3, 'left:235px;top:240px', 'pop')
 tw_ = A('accidentally recorded')
 T(f"tl.to('#{q}',{{x:400,duration:0.8,ease:'power3.inOut'}},{r2(tw_)});")
 T(f"tl.to('#{ca} .pcard',{{borderColor:'rgba(255,255,255,.16)',duration:0.3}},{r2(tw_)});")
 T(f"tl.to('#{cb} .pcard',{{borderColor:'#FF5A5F',duration:0.3}},{r2(tw_ + 0.7)});")
 T(f"tl.fromTo('#{cb}',{{x:0}},{{x:12,duration:0.07,repeat:5,yoyo:true}},{r2(tw_ + 0.8)});")
-wr = hx(chip('&#10007;&nbsp; Wrong product', cls='bad'), tw_ + 0.8, A('The entry is excluded') + 0.3, 'left:560px;top:745px', 'pop')
+wr = hx(chip('&#10007;&nbsp; Wrong product', cls='bad'), tw_ + 0.8, A('The entry is excluded') + 0.3, 'left:560px;top:700px', 'pop')
 for i in (q, wr): out(f'#{i}', A('The entry is excluded'))
 
 ph = Phone(PH_X, PH_Y, v0 + 0.3, e, '15-exclude-counter-1-5-done')
@@ -260,14 +260,14 @@ ph.tap(tex, W['exclude'])
 ph.shot('15-exclude-counter-1-5-done', tex + 0.4)
 ph.zoom_out(tex + 0.6)
 ph.hand_out(tex + 0.8)
-st = hx('<div class="stamp">EXCLUDED</div>', A('The entry is excluded'), e, 'left:575px;top:420px', None)
-T(f"tl.fromTo('#{st}',{{opacity:0,scale:2.4}},{{opacity:1,scale:1,duration:0.35,ease:'power4.in'}},{r2(A('The entry is excluded'))});")
+st = hx('<div class="stamp">EXCLUDED</div>', A('The entry is excluded') + 0.3, e, 'left:585px;top:712px', None)
+T(f"tl.fromTo('#{st}',{{opacity:0,scale:1.25}},{{opacity:1,scale:1,duration:0.35,ease:'power4.in'}},{r2(A('The entry is excluded') + 0.3)});")
 T(f"tl.to('#{cb} .pcard',{{opacity:0.55,duration:0.4}},{r2(A('The entry is excluded') + 0.3)});")
 ta = A('remains recorded for audit')
 au = hx('<div class="audit"><div class="hd">Audit log</div><div class="ln">21/12 10:42 &nbsp;Sam Carter &nbsp;<b>Count excluded</b> &nbsp;6324 Bottle 500ml &nbsp;3 cases</div></div>',
-        ta - 0.3, e, 'left:140px;top:760px', 'left')
+        ta - 0.3, e, 'left:140px;top:797px', 'left')
 T(f"tl.fromTo('#{au} .ln',{{clipPath:'inset(0% 100% 0% 0%)'}},{{clipPath:'inset(0% 0% 0% 0%)',duration:1.6,ease:'steps(40)'}},{r2(ta + 0.1)});")
 tr = A('Then make sure')
-q2 = hx(chip('3 cases &#10003;', cls='good'), A('correct product') - 0.3, e, 'left:205px;top:272px', 'pop')
+q2 = hx(chip('3 cases &#10003;', cls='good'), A('correct product') - 0.3, e, 'left:215px;top:240px', 'pop')
 T(f"tl.to('#{ca} .pcard',{{borderColor:'#2BD17E',duration:0.3}},{r2(A('correct product') - 0.3)});")
 ph.build()

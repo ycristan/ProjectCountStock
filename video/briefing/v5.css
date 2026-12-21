@@ -88,7 +88,7 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0B1B2
 .pcard .code { font-family: 'IBM Plex Mono', monospace; font-size: 26px; color: #FFB547; }
 .pcard .nm { font-size: 30px; font-weight: 600; text-align: center; line-height: 1.15; }
 .badge { padding: 8px 20px; border-radius: 999px; font-size: 26px; font-weight: 600; color: #0B1B29; }
-.stamp { font-size: 46px; font-weight: 600; letter-spacing: .12em; color: #FF5A5F; border: 5px solid #FF5A5F; border-radius: 14px; padding: 6px 22px; transform: rotate(-12deg); background: rgba(11,27,41,.75); }
+.stamp { font-size: 36px; font-weight: 600; letter-spacing: .12em; color: #FF5A5F; border: 5px solid #FF5A5F; border-radius: 14px; padding: 6px 22px; transform: rotate(-5deg); background: rgba(11,27,41,.75); }
 .audit { width: 1080px; border-radius: 20px; background: rgba(5,14,22,.75); border: 2px solid rgba(255,255,255,.14); padding: 22px 30px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
 .audit .hd { font-size: 22px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.6); font-weight: 600; margin-bottom: 12px; }
 .audit .ln { font-family: 'IBM Plex Mono', monospace; font-size: 24px; white-space: nowrap; overflow: hidden; color: #DDE7EE; }
