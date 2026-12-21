@@ -59,7 +59,7 @@ SEARCH = sec('Searching for a product',
 ENTER = sec('Entering a count',
   'Select the product and enter what you counted. Depending on the product you can use Pallets, Cases and Units, and you can use more than one field in the same count.',
   'Example: one full pallet, two extra cases and three loose units: Pallets 1, Cases 2, Units 3. Check and press <b>Confirm Count</b>. If you search for the product again, it shows <b>Already counted</b>.',
-  note('Zero is a count: enter 0 to confirm a location was checked and is empty.'),
+  note('<b>Zero is a valid count.</b> If a product is not found in its location, enter 0: it confirms you checked the location and the product was not there. A blank is not a count.'),
   img('11-enter-counter-1-1-filled', '11-enter-counter-1-2-saved', '11-enter-counter-1-3-already'))
 
 UNEXPECTED = sec('Stock in an unexpected location',
@@ -129,7 +129,7 @@ REVIEW = sec('Reviewing completion requests',
 
 RECON = sec('Reconciliation',
   'When both requests are accepted, the app lists the items whose counts differ (for example Counter 1: 5 cases, Counter 2: 6 cases). Bring the team together, recount, and enter the agreed quantity with <b>Enter reconciled count</b>. Both counters may be wrong: enter what you checked. This becomes the official count. Original counts are never erased.',
-  'For weighed items within 2% you can use one of the counts or reconcile.',
+  'For weighed items within 2% you can use one of the counts or reconcile. Zero is a valid reconciled count when the team confirms the product is not in the location.',
   img('20-reconcile-independent-1-comparison', '20-reconcile-independent-2-form', '20-reconcile-independent-3-reconciled', '17-tolerance-independent-1-tolerance'))
 
 SUBMIT = sec('Submitting to the Administrator',
