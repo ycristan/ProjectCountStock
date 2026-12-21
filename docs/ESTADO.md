@@ -1,4 +1,4 @@
-# Estado — 2026-12-18
+# Estado — 2026-12-21
 
 Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consultar os conectores.
 
@@ -15,12 +15,15 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 - Quedas de conexão: Sentry com `Load failed` em `team.save` e `team.read`, com o aparelho dizendo que estava online (Wi-Fi fraco no armazém).
 - Achado em 18/12: uma falha de leitura recriava a tela do contador e apagava o formulário aberto com os números digitados. Corrigido na PR urgente.
 
+## Bug achado em 21/12 (urgente, antes de 02/01)
+- Produto cuja única contagem foi excluída ("Hold to exclude") travava o "Hold to submit to admin" ("Not submitted. Refresh and try again."). Correção: migration `20261221100000_team_result_skips_excluded_counts.sql` na PR do vídeo v4. Aplicação no banco só com autorização de Yuri.
+
 ## Em andamento
 - PR urgente (exceção ao congelamento): exclusão e assinatura em pop-up, teste de 10 exclusões em dois celulares. Merge só com autorização de Yuri.
 - Depois de 02/01: comentário opcional na exclusão e na reconciliação (migration, PR separada; aprovado por Yuri).
 - Modo offline: aguarda decisão de Yuri (antes ou depois de 02/01). Cobertura de rede no armazém é a solução mais rápida.
 - Teste manual de Yuri imprimindo na Zebra.
-- Vídeo de briefing (contadores e Independente) em HyperFrames: roteiro v3 com Yuri.
+- Vídeo de briefing v4 (24 cenas, voz 1.3, música de Yuri em loop) e 3 PDFs por papel: entregues para revisão de Yuri.
 
 ## Decisões pendentes de Yuri
 - Tolerância em gramas e `solo_sessions.access_pin` sem uso: remover depois de 02/01.
