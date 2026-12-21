@@ -1,10 +1,12 @@
-# Count Stock briefing video
+# Count Stock briefing video and PDFs
 
-HyperFrames project (Apache 2.0). The screens are real app screenshots, captured in a disposable database.
+The screens are real app screenshots, captured in a disposable database with fictitious data.
 
-1. Screens: run `tests/http/briefing-capture.mjs` with `VIDEO_DIR` on a disposable Supabase. Then copy `shots/*` to `assets/shots/` and crop `card-counter.png` from `05-signin-admin-print-cards.png`.
-2. Voice: run `voice.py` (bm_lewis, Kokoro) into `assets/vo/`, then write `vo-durations.json`.
-3. Build: `python3 -I build.py` writes `index.html`.
-4. Render: `npx hyperframes render`, with `HYPERFRAMES_NO_TELEMETRY=1`.
+1. Screens: run `tests/http/briefing-capture.mjs` with `VIDEO_DIR` on a disposable Supabase, then copy `shots/*` to `assets/shots/`.
+2. Voice: `voice.py` (Kokoro, voice bm_lewis, speed 1.3) into `assets/vo/`, then write `vo-durations.json` (seconds per scene).
+3. Music: Yuri's track "Efficiency Briefing" goes in `assets/music/source.mp3` (not in git).
+4. Build: `python3 -I build.py` writes `index.html` from `narration.json` and `scenes.py` (24 scenes).
+5. Render: `node render.mjs video <from> <to> <part.mp4> 25` (Playwright + ffmpeg, no network; run parts in parallel), join the parts, then `python3 -I mix.py <silent.mp4> <final.mp4>` adds voice and the looped, ducked music.
+6. PDFs for email: `python3 -I pdf.py` then `node pdf-print.mjs` (one per role: Counters 1 and 2, Independent Counter, Administrator).
 
-The narration text is in `narration.json`. Change it there, then repeat steps 2 to 4.
+The narration text is in `narration.json`. Change it there, then repeat steps 2, 4 and 5.

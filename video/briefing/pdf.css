@@ -1,0 +1,27 @@
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 400; src: url('../assets/fonts/ibm-plex-sans-latin-400-normal.woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 600; src: url('../assets/fonts/ibm-plex-sans-latin-600-normal.woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; src: url('../assets/fonts/ibm-plex-mono-latin-500-normal.woff2'); }
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: 'IBM Plex Sans', sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d2b36; margin: 0; }
+header { background: #284B63; color: #fff; border-radius: 10px; padding: 18px 22px; margin-bottom: 14px; }
+header .k { font-size: 9.5pt; opacity: .85; } header h1 { font-size: 22pt; margin: 4px 0 6px; font-weight: 600; } header .lead { margin: 0; opacity: .9; }
+section { margin: 0 0 12px; break-inside: auto; }
+h2 { font-size: 13.5pt; font-weight: 600; color: #284B63; border-bottom: 2px solid #284B63; padding-bottom: 3px; margin: 14px 0 6px; break-after: avoid; }
+p { margin: 4px 0 6px; } ul, ol { margin: 4px 0 8px; padding-left: 20px; } li { margin: 2px 0; }
+.steps li::marker { font-weight: 600; color: #284B63; }
+.note { border-left: 4px solid #284B63; background: #eef3f6; padding: 6px 10px; border-radius: 4px; margin: 6px 0; break-inside: avoid; }
+.note.alert { border-color: #B42318; background: #fdecea; } .note.warn { border-color: #C2410C; background: #fff3e8; }
+figure { margin: 8px 0; break-inside: avoid; }
+figure.shots { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+figure.shots img { width: 37mm; border: 1px solid #c9d3da; border-radius: 6px; }
+figure.wide img { width: 100%; border: 1px solid #c9d3da; border-radius: 6px; }
+figcaption { width: 100%; font-size: 9pt; color: #5b6b77; }
+.zcard { background: #fff; width: 101mm; height: 51mm; border: 1.5px solid #000; border-radius: 4px; display: flex; padding: 3.5mm; gap: 3.5mm; font-family: Arial, sans-serif; margin: 8px 0; break-inside: avoid; }
+.zcard .l { flex: 1; display: flex; flex-direction: column; } .zcard .r { width: 36mm; border-left: 1.5px solid #000; padding-left: 3mm; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.zcard h3 { font-size: 13pt; line-height: 1.05; border-bottom: 1.5px solid #000; padding-bottom: 1.5mm; margin: 0; }
+.zcard .who { font-size: 9pt; margin-top: 2mm; } .zcard .who b { display: block; }
+.zcard .pins { display: flex; gap: 2mm; margin-top: auto; } .zcard .pin { border: 1.5px solid #000; border-radius: 3px; padding: 1mm 2mm; }
+.zcard .pin small { display: block; font-size: 6pt; font-weight: 700; } .zcard .pin span { font-family: 'IBM Plex Mono', monospace; font-size: 15pt; letter-spacing: 1.5px; }
+.zcard .r img { width: 30mm; } .zcard .r small { font-size: 6pt; font-weight: 700; margin-top: 1mm; }
+footer { margin-top: 14px; font-size: 9.5pt; color: #5b6b77; border-top: 1px solid #c9d3da; padding-top: 6px; }
