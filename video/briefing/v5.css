@@ -159,3 +159,11 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0B1B2
 .trow { width: 1000px; }
 .trow .st { position: relative; height: 40px; } .trow .st i { position: absolute; inset: 0; font-style: normal; font-size: 26px; font-family: 'IBM Plex Sans'; font-weight: 600; }
 .trow .st .d { color: #2BD17E; } .trow .st .dd { color: #FF8A3D; opacity: 0; } .trow .st .ff { color: #2BD17E; opacity: 0; font-size: 30px; }
+/* art area of a card: fixed share of the card, drawing centred and never under the text */
+.art { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.art > svg { max-width: 100%; max-height: 100%; }
+/* the calculator app on a phone: phone body, dark display, round keys */
+.calc.mob { width: 300px; height: 460px; border-radius: 44px; background: #0E141B; box-shadow: 0 30px 60px rgba(0,0,0,.5), inset 0 0 0 10px #2A3440; padding: 34px 28px; }
+.calc.mob .disp { background: transparent; color: #fff; box-shadow: none; font-size: 64px; }
+.calc.mob .keys i { height: 50px; border-radius: 25px; background: #333C46; box-shadow: none; }
+.calc.mob .keys i.o { background: #FFB547; box-shadow: none; }

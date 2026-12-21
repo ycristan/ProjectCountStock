@@ -114,7 +114,7 @@ COUNTER_ROLE = sec('Your role: Counter 1 or Counter 2',
    'Count every item that has a brand code in the system, active or inactive, whatever the quantity.',
    'Use the right units: pallets, cases and units, depending on the product.',
    'Unsure? Ask your Independent Counter or an Administrator. Do not discuss your count with the other counter.',
-   'A handheld calculator is available, for example for cases per layer or per pallet.'])
+   'No calculator is provided: use the calculator on your own mobile phone, for example for cases per layer or per pallet.'])
 
 IND_ROLE = sec('Your role: Independent Counter',
   'An active role: oversee and support the team throughout the count.',

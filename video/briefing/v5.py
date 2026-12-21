@@ -185,8 +185,29 @@ def bottle(w=110, h=290):
             f'<path d="M 4 {h*0.6} C {w*0.35} {h*0.52}, {w*0.6} {h*0.68}, {w-4} {h*0.56}" stroke="#fff" stroke-width="5" fill="none"/>'
             f'<rect x="{w*0.14}" y="{sh*1.3}" width="{w*0.1}" height="{h*0.55}" rx="5" fill="#fff" opacity=".16"/></svg>')
 
-def svg_wrap(body, w, h, extra=''):
-    return f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" style="overflow:visible" {extra}>{body}</svg>'
+def _bbox(body):
+    """Bounds of what an isometric drawing really paints, so the svg box fits it exactly."""
+    xs, ys = [], []
+    for p in re.findall(r'points="([^"]+)"', body):
+        for a, b in re.findall(r'(-?[\d.]+),(-?[\d.]+)', p): xs.append(float(a)); ys.append(float(b))
+    for x1, y1, x2, y2 in re.findall(r'x1="(-?[\d.]+)" y1="(-?[\d.]+)" x2="(-?[\d.]+)" y2="(-?[\d.]+)"', body):
+        xs += [float(x1), float(x2)]; ys += [float(y1), float(y2)]
+    for cx, cy, rx, ry in re.findall(r'<ellipse cx="(-?[\d.]+)" cy="(-?[\d.]+)" rx="(-?[\d.]+)" ry="(-?[\d.]+)"', body):
+        xs += [float(cx) - float(rx), float(cx) + float(rx)]; ys += [float(cy) - float(ry), float(cy) + float(ry)]
+    for d in re.findall(r' d="([^"]+)"', body):
+        tok = re.findall(r'[A-Za-z]|-?[\d.]+', d); i = 0; cmd = 'M'
+        while i < len(tok):
+            if tok[i].isalpha(): cmd = tok[i]; i += 1; continue
+            n = 7 if cmd in 'Aa' else 2
+            seg = tok[i:i + n]; i += n
+            if len(seg) == n: xs.append(float(seg[-2])); ys.append(float(seg[-1]))
+    return min(xs), min(ys), max(xs), max(ys)
+
+def svg_wrap(body, w=None, h=None, extra='', pad=3):
+    """Svg cropped to its drawing (w, h are ignored: kept so old calls still read the same)."""
+    x0, y0, x1, y1 = _bbox(body)
+    x0 -= pad; y0 -= pad; W = x1 - x0 + pad; H = y1 - y0 + pad
+    return f'<svg viewBox="{x0:.1f} {y0:.1f} {W:.1f} {H:.1f}" width="{W:.0f}" height="{H:.0f}" style="overflow:visible;display:block" {extra}>{body}</svg>'
 
 def pallet_svg(u, ox, oy, W=4.5, D=3.0):
     s = ''
@@ -205,10 +226,11 @@ HAND = ('<svg viewBox="0 0 24 24" width="64" height="64"><g fill="#fff" stroke="
         '<path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M22 14a8 8 0 0 1-8 8" fill="none"/></g></svg>')
 HOT = (8 / 24 * 64, 2 / 24 * 64)           # fingertip in the hand image (lucide "pointer", ISC licence)
 
+MARKS = []                                 # every ring, tap and typed field, to check them over the real shot (marks.json)
 class Phone:
     def __init__(self, x, y, t0, t1, first):
         self.id = nid('ph'); self.x, self.y, self.t0, self.t1 = x, y, t0, t1
-        self.shots = [(first, t0)]; self.scr = []; self.cam = []
+        self.shots = [(first, t0)]; self.scr = []; self.cam = []; self.marks = []
         self.hand_on = False
         self.K, self.BZ, self.aside = K, BZ, 830
         T(f"tl.set('#{self.id}c',{{transformOrigin:'0 0',transformPerspective:1800,rotationY:-9}},0);")
@@ -232,14 +254,14 @@ class Phone:
         T(f"tl.to('#{self.id}c',{{scale:1,x:0,y:0,rotationY:-7,duration:{d},ease:'power3.inOut'}},{r2(t)});")
 
     def ring(self, b, t, d, color=AMBER, pad=6, r=12):
-        x, y, w, h = b
+        x, y, w, h = b; self.marks.append(('ring', list(b), t + 0.2))
         rid = clip('', t, d, f'left:{x*self.K-pad:.1f}px;top:{y*self.K-pad:.1f}px;width:{w*self.K+2*pad:.1f}px;height:{h*self.K+2*pad:.1f}px;border-color:{color};border-radius:{r}px;--c:{color}', 'ring', to=self.scr)
         T(f"tl.fromTo('#{rid}',{{opacity:0,scale:1.25}},{{opacity:1,scale:1,duration:0.45,ease:'back.out(2)'}},{r2(t)});")
         T(f"tl.to('#{rid}',{{opacity:0,duration:0.3}},{r2(t + d - 0.3)});")
         return rid
 
     def type_in(self, b, text, t, end, per=0.16, cls='fld'):
-        x, y, w, h = b
+        x, y, w, h = b; self.marks.append(('type ' + text, list(b), t + 0.2))
         spans = ''.join(f'<i>{html.escape(c)}</i>' for c in text)
         fid = clip(f'<span>{spans}</span>', t, end - t, f'left:{x*self.K:.1f}px;top:{y*self.K:.1f}px;width:{w*self.K:.1f}px;height:{h*self.K:.1f}px', cls, to=self.scr)
         T(f"tl.fromTo('#{fid}',{{opacity:0}},{{opacity:1,duration:0.12}},{r2(t)});")
@@ -248,7 +270,7 @@ class Phone:
         return fid
 
     def progress(self, b, t, d):
-        x, y, w, h = b
+        x, y, w, h = b; self.marks.append(('progress', list(b), t + 0.2))
         pid = clip('<b></b>', t, d + 0.4, f'left:{x*self.K:.1f}px;top:{y*self.K:.1f}px;width:{w*self.K:.1f}px;height:{h*self.K:.1f}px', 'prog', to=self.scr)
         T(f"tl.fromTo('#{pid} b',{{width:'0%'}},{{width:'100%',duration:{d},ease:'none'}},{r2(t)});")
 
@@ -267,7 +289,7 @@ class Phone:
         rid = clip('', t, 0.8 + hold, f'left:{self.BZ+sx*self.K-30:.1f}px;top:{self.BZ+sy*self.K-30:.1f}px', 'ripple', to=self.cam)
         T(f"tl.fromTo('#{rid}',{{scale:0.2,opacity:0.95}},{{scale:{2.2 if not hold else 1.4},opacity:0,duration:{0.7 + hold},ease:'power2.out'}},{r2(t)});")
     def tap(self, t, b, hold=0.0, lead=0.6):
-        cx, cy = self.center(b)
+        cx, cy = self.center(b); self.marks.append(('tap', list(b), t))
         self.hand_to(t - lead, cx, cy, lead - 0.05)
         self.press(t, cx, cy, hold)
         # step back after the tap, so the finger never hides what was typed
@@ -279,6 +301,9 @@ class Phone:
 
     def build(self):
         sh = sorted(self.shots, key=lambda p: p[1]); imgs = ''
+        for kind, b, t in self.marks:          # the shot on screen when the mark shows
+            f = [n for n, ts in sh if ts <= t + 0.05][-1]
+            MARKS.append({'t': round(t, 2), 'kind': kind, 'box': b, 'shot': f, 'oy': getattr(self, 'oy', {}).get(f, 0), 'laptop': isinstance(self, Laptop)})
         for i, (f, t) in enumerate(sh):
             iid = f'{self.id}i{i}'
             imgs += f'<img id="{iid}" src="assets/shots/{f}.png" alt="" style="opacity:{1 if i == 0 else 0}">'
@@ -294,7 +319,7 @@ class Laptop(Phone):
     """Admin screens (1920 px wide shots) on a laptop; same camera, rings and hand as the phone."""
     def __init__(self, x, y, t0, t1, first, w=960):
         self.id = nid('lp'); self.x, self.y, self.t0, self.t1 = x, y, t0, t1
-        self.shots = [(first, t0)]; self.scr = []; self.cam = []; self.hand_on = False
+        self.shots = [(first, t0)]; self.scr = []; self.cam = []; self.hand_on = False; self.marks = []
         self.K, self.BZ, self.aside = w / 1920, 16, 1840
         self.w, self.h = w, round(w * 1200 / 1920); self.oy = {}
         T(f"tl.set('#{self.id}c',{{transformOrigin:'0 0',transformPerspective:2200}},0);")
@@ -307,6 +332,9 @@ class Laptop(Phone):
         self.shots.append((name, t)); self.oy[name] = oy
     def build(self):
         sh = sorted(self.shots, key=lambda p: p[1]); imgs = ''
+        for kind, b, t in self.marks:          # the shot on screen when the mark shows
+            f = [n for n, ts in sh if ts <= t + 0.05][-1]
+            MARKS.append({'t': round(t, 2), 'kind': kind, 'box': b, 'shot': f, 'oy': getattr(self, 'oy', {}).get(f, 0), 'laptop': isinstance(self, Laptop)})
         W, H, B = self.w, self.h, self.BZ
         for i, (f, t) in enumerate(sh):
             iid = f'{self.id}i{i}'
@@ -322,6 +350,8 @@ class Laptop(Phone):
 
 # ---------- small UI pieces ----------
 def chip(text, icon='', cls=''):
+    m = re.match(r'(<svg.*?</svg>)(.*)$', text, re.S)   # icon passed in front of the text: keep it apart, so the gap shows
+    if m and not icon: icon, text = m.groups()
     return f'<div class="chip {cls}">{icon}<span>{text}</span></div>'
 def tick(text, color=GREEN):
     return f'<div class="tick"><i style="background:{color}"></i><span>{text}</span></div>'
@@ -385,4 +415,5 @@ tl.seek(0);
 </body>
 </html>'''
 open(OUT, 'w').write(doc)
+json.dump(sorted(MARKS, key=lambda m: m['t']), open('marks.json', 'w'), indent=0)
 print(OUT, 'duration', round(total, 1), 's', len(els), 'elements', len(tw), 'tweens')

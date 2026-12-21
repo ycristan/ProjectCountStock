@@ -377,3 +377,8 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 - Yuri achou o v4 amador e com tela vazia; aprovou o visual v5 pelas telas-modelo (cenas 9, 11 e 15) e pediu as 24 cenas nele.
 - Regra de Yuri: nenhum texto ou imagem cobre outro. O `overlap.mjs` confere o vídeo inteiro a cada 0,1 s antes de renderizar.
 - Telas de admin aparecem num laptop; a coluna de PINs da tela de fechamento vai borrada, mesmo com dados fictícios.
+
+## Calculadora na contagem (2026-12-21)
+- Não haverá calculadora de mão para os contadores. Quem precisar calcular (caixas por camada, caixas por pallet) usa a calculadora do próprio celular.
+- Motivo: decisão de Yuri; o vídeo de briefing e o PDF dos contadores dizem isso.
+- Vídeo: o verificador de sobreposição (overlap.mjs) também confere texto e desenho dentro de cada card, e marks.json + folha de conferência mostram cada anel/toque sobre a tela real.

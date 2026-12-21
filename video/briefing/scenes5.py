@@ -88,9 +88,12 @@ def warehouse_svg(u=50):
     return svg_wrap(s, int(ox + 11.0 * C30 * u + 20), int(oy + 6.7 * 0.5 * u * 2 + 20))
 
 def vcard(title, art, value, vcol='#fff', w=520, h=380, cls=''):
-    return (f'<div class="pcard {cls}" style="width:{w}px;height:{h}px;justify-content:space-between">'
-            f'<div style="font-size:30px;font-weight:600;color:rgba(255,255,255,.8)">{title}</div>{art}'
-            f'<div class="big mono" style="font-size:72px;color:{vcol}">{value}</div></div>')
+    """Value card: title on top, drawing centred in its own area, number below (starts at 0, rolled by roll())."""
+    return (f'<div class="pcard {cls}" style="width:{w}px;height:{h}px;justify-content:flex-start">'
+            f'<div style="font-size:30px;font-weight:600;color:rgba(255,255,255,.8)">{title}</div><div class="art">{art}</div>'
+            f'<div class="big mono vn" style="font-size:72px;color:{vcol}">0</div></div>')
+def roll(cid, t, n, d=1.4):
+    counter(f'#{cid} .vn', t + 0.2, 0, n, d)
 
 # ================= 01  WELCOME =================
 s, v0, e, A = scene('01-welcome', pre=1.2)
@@ -121,27 +124,33 @@ wipe(s)
 heading('02', 'Why we count', 'System stock = physical stock', s, e)
 ta = A('All stock must be counted')
 sysc = hx(vcard('In the system', ico('chart', 120, '#7FD3FF', 1.6), '120'), A('recorded in our systems'), ta, 'left:200px;top:300px', 'left')
-u = 22
-stk = pallet_svg(u, 90, 150)
-for L in range(4):
-    for i_, j_ in ((0, 0), (1.5, 0), (3, 0), (0, 1), (1.5, 1), (3, 1), (0, 2), (1.5, 2), (3, 2)):
-        stk += case_box(i_, j_, 0.34 + L * 0.6, 1.5, 1, 0.6, u, 90, 150, tape=False)
+roll(sysc, A('recorded in our systems'), 120)
+def stack(u):
+    g = pallet_svg(u, 0, 0)
+    for L in range(4):
+        for i_, j_ in ((0, 0), (1.5, 0), (3, 0), (0, 1), (1.5, 1), (3, 1), (0, 2), (1.5, 2), (3, 2)):
+            g += case_box(i_, j_, 0.34 + L * 0.6, 1.5, 1, 0.6, u, 0, 0, tape=False)
+    return g
+stk = stack(26)
 phy = hx(vcard('On the shelf', svg_wrap(stk, 200, 170), '120'), A('physically held'), ta, 'left:1000px;top:300px', 'left')
+roll(phy, A('physically held'), 120)
 eq = hx('<div class="big" style="color:#2BD17E">=</div>', A('physically held') + 0.6, ta, 'left:810px;top:400px', 'pop')
 outs([sysc, phy, eq], ta - 0.4)
 st = hx('<div class="kin" style="font-size:96px"><span class="l">ALL</span> stock is counted</div>', ta, A('An accurate count'), f'left:{L0}px;top:270px', 'left')
 cats = []
-fr = svg_wrap(cube(0, 0, 0, 1.6, 1.4, 2.6, 40, 70, 175, ('#EEF3F7', '#C9D4DD', '#A9B8C5')) +
-              f'<line x1="{P(1.6,0.3,0.2,40,70,175)[0]:.0f}" y1="{P(1.6,0.3,0.2,40,70,175)[1]:.0f}" x2="{P(1.6,0.3,2.4,40,70,175)[0]:.0f}" y2="{P(1.6,0.3,2.4,40,70,175)[1]:.0f}" stroke="#7C93A7" stroke-width="4"/>', 170, 190)
-for n, (txt, art, ph_) in enumerate([('Shelves and pallets', svg_wrap(stk, 200, 170), 'warehouse shelves and pallets'),
-                                     ('Fresh stock in fridges', f'<div style="display:flex;align-items:center;gap:10px">{fr}{ico("snow", 64, "#7FD3FF")}</div>', 'fresh stock in fridges'),
-                                     ('Spare parts', ico('wrench', 150, '#FFB547', 1.5), 'spare parts')]):
-    i = hx(f'<div class="pcard" style="width:500px;height:400px;justify-content:space-between">{art}<div class="nm">{txt}</div></div>', A(ph_), A('An accurate count'), f'left:{L0 + n * 560}px;top:420px', 'pop')
+fr = svg_wrap(cube(0, 0, 0, 1.6, 1.4, 2.6, 56, 70, 175, ('#EEF3F7', '#C9D4DD', '#A9B8C5')) +
+              f'<line x1="{P(1.6,0.3,0.2,56,70,175)[0]:.0f}" y1="{P(1.6,0.3,0.2,56,70,175)[1]:.0f}" x2="{P(1.6,0.3,2.4,56,70,175)[0]:.0f}" y2="{P(1.6,0.3,2.4,56,70,175)[1]:.0f}" stroke="#7C93A7" stroke-width="5"/>', 170, 190)
+for n, (txt, art, ph_) in enumerate([('Shelves and pallets', svg_wrap(stack(34)), 'warehouse shelves and pallets'),
+                                     ('Fresh stock in fridges', f'{fr}{ico("snow", 80, "#7FD3FF")}', 'fresh stock in fridges'),
+                                     ('Spare parts', ico('wrench', 200, '#FFB547', 1.3), 'spare parts')]):
+    i = hx(f'<div class="pcard" style="width:500px;height:400px"><div class="art">{art}</div><div class="nm">{txt}</div></div>', A(ph_), A('An accurate count'), f'left:{L0 + n * 560}px;top:420px', 'pop')
     cats.append(i)
 outs(cats + [st], A('An accurate count') - 0.4)
 td = A('identify discrepancies')
 s2 = hx(vcard('In the system', ico('chart', 120, '#7FD3FF', 1.6), '120'), A('An accurate count'), e, 'left:200px;top:300px', 'left')
 p2 = hx(vcard('On the shelf', svg_wrap(stk, 200, 170), '118', '#FF8A3D'), A('An accurate count') + 0.3, e, 'left:1000px;top:300px', 'left')
+roll(s2, A('An accurate count'), 120)
+roll(p2, A('An accurate count') + 0.3, 118)
 ne = hx('<div class="big" style="color:#FF5A5F">&ne;</div>', td, e, 'left:810px;top:400px', 'pop')
 d1 = hx(chip(ico('search', 40, '#FFB547') + 'Discrepancy found', cls='hot'), td + 0.3, A('as reliable as possible') - 0.2, 'left:700px;top:720px', 'pop')
 out(f'#{d1}', A('as reliable as possible') - 0.4)
@@ -179,7 +188,7 @@ t1_ = A('Counter 1 starts at point A')
 T(f"tl.fromTo('#{ai} .p1',{{strokeDashoffset:920}},{{strokeDashoffset:0,duration:3.6,ease:'none'}},{r2(t1_)});")
 T(f"tl.fromTo('#{ai} .t1',{{x:0}},{{x:920,duration:3.6,ease:'none'}},{r2(t1_)});")
 t2_ = A('while Counter 2 starts at point B')
-T(f"tl.fromTo('#{ai} .p2',{{strokeDashoffset:-920}},{{strokeDashoffset:0,duration:3.6,ease:'none'}},{r2(t2_)});")
+T(f"tl.fromTo('#{ai} .p2',{{strokeDashoffset:920}},{{strokeDashoffset:0,duration:3.6,ease:'none'}},{r2(t2_)});")
 T(f"tl.fromTo('#{ai} .t2',{{x:0}},{{x:-920,duration:3.6,ease:'none'}},{r2(t2_)});")
 oc = hx(chip(ico('arrow', 40, '#7FD3FF') + 'Opposite directions'), A('they work in opposite directions'), ti, f'left:{L0}px;top:300px', 'left')
 out(f'#{oc}', ti - 0.4)
@@ -207,7 +216,7 @@ T(f"tl.to('#{tid[1]} .dd',{{opacity:0,duration:0.2}},{r2(ta_)});")
 T(f"tl.fromTo('#{tid[1]} .ff',{{opacity:0,scale:1.4}},{{opacity:1,scale:1,duration:0.4,ease:'back.out(2)'}},{r2(ta_)});")
 ph.shot('05-independent-independent-1-live', to_)
 ph.zoom(to_, 1.5, 390, 420, 1560, 330)
-ph.ring([32, 440, 716, 165], tdf, 2.6, AMBER)
+ph.ring([32, 493, 716, 132], tdf, 2.6, AMBER)
 ph.zoom_out(ta_)
 ph.build()
 
@@ -252,7 +261,7 @@ pcu = []
 for n, (nm, art) in enumerate([('Pallets', mini_pallet()), ('Cases', mini_case()), ('Units', mini_can())]):
     pcu.append(hx(f'<div class="chip" style="width:360px;height:120px">{art}<span>{nm}</span></div>', A('pallets, cases') + n * 0.5, tu, f'left:{L0}px;top:{300 + n * 140}px', 'left'))
 outs(pcu, tu - 0.4)
-tk = A('A small handheld')
+tk = A('No calculator will be provided')
 ask = [hx(chip(ico('help', 44, '#FFB547') + 'Unsure? Ask', cls='hot'), tu, A('Please avoid'), f'left:{L0}px;top:300px', 'pop'),
        hx(role('I', 'Independent<br>Counter', 120, '#FFB547'), A('ask your Independent Counter'), A('Please avoid'), f'left:{L0 + 20}px;top:420px', 'pop'),
        hx(role('A', 'Administrator', 120, '#7FD3FF'), A('or an Administrator'), A('Please avoid'), f'left:{L0 + 300}px;top:420px', 'pop')]
@@ -263,8 +272,9 @@ talk = [hx(f'<div class="chip">{ico("chat", 48, "#7FD3FF")}<span>C1</span></div>
         hx(ico('ban', 120, '#FF5A5F', 2.4), ta_ + 0.6, tk, f'left:{L0 + 250}px;top:310px', 'pop'),
         hx(chip("Don't discuss your count", cls='bad'), ta_ + 0.8, tk, f'left:{L0}px;top:500px', 'pop')]
 outs(talk, tk - 0.4)
-calc = hx('<div class="calc"><div class="disp"><span id="calcn">0</span></div><div class="keys">' + ''.join(f'<i class="{"o" if k % 4 == 3 else ""}"></i>' for k in range(16)) + '</div></div>',
+calc = hx('<div class="calc mob"><div class="disp"><span id="calcn">0</span></div><div class="keys">' + ''.join(f'<i class="{"o" if k % 4 == 3 else ""}"></i>' for k in range(16)) + '</div></div>',
           tk, e, f'left:{L0 + 20}px;top:290px', 'pop')
+nc = hx(chip(ico('phone', 40, '#FFB547') + 'Use your own phone calculator', cls='hot'), tk + 0.4, e, f'left:{L0}px;top:770px', 'pop')
 T(f"tl.fromTo('#{calc} .calc',{{rotation:-6}},{{rotation:0,duration:1,ease:'elastic.out(1,0.5)'}},{r2(tk)});")
 tcl = A('cases per layer')
 fl = [hx('<div class="formula">9 <span class="sub">cases per layer</span></div>', tcl, e, f'left:{L0 + 400}px;top:320px', 'left'),
@@ -288,7 +298,7 @@ b = [hx(role('I', 'Independent', 150, '#FFB547'), v0 + 0.2, tw_, f'left:{L0}px;t
 for n, (txt, ph_) in enumerate([('Observe the count', 'observe how the count'), ('Answer questions', 'answer questions'), ('Do your own checks', 'perform your own checks')]):
     b.append(hx(tick(txt), A(ph_), tw_, f'left:{L0 + 300}px;top:{300 + n * 95}px', 'left'))
 ph.zoom(A('observe how the count'), 1.35, 390, 600, 1560, 400)
-ph.ring([32, 840, 716, 300], A('perform your own checks'), 2.6)
+ph.ring([32, 730, 716, 310], A('perform your own checks'), 2.6)
 outs(b, tw_ - 0.4)
 sts = []
 for n, (txt, ph_) in enumerate([('Review completion requests', 'you review their completion'), ('Lead the reconciliation', 'You also lead'),
@@ -328,7 +338,7 @@ for k, (i, t) in enumerate(s1):
     if k + 1 < len(s1): unlit(f'#{i}', s1[k + 1][1])
 outs([i for i, _ in s1], taf - 0.4)
 lp.zoom(A('support teams'), 1.25, 720, 330, 1330, 480)
-lp.ring([380, 290, 700, 110], A('support teams') + 0.3, 2.2)
+lp.ring([376, 298, 690, 92], A('support teams') + 0.3, 2.2)
 lp.shot('21-submit-admin-admin-review', A("review each team's") - 0.2)
 lp.zoom(A("review each team's") - 0.2, 1.2, 400, 470, 1330, 560)
 lp.ring([96, 400, 1728, 134], A("review each team's") + 0.2, 2.2)
@@ -341,7 +351,7 @@ for k, (i, t) in enumerate(s2):
     lit(f'#{i}', t)
     if k + 1 < len(s2): unlit(f'#{i}', s2[k + 1][1])
 lp.shot('24-close-admin-2-audit', A('prepare the final stock figures') - 0.3)
-lp.ring([1466, 304, 162, 66], A('prepare the final stock figures'), 2.4)
+lp.ring([1547, 303, 162, 66], A('prepare the final stock figures'), 2.4)
 lp.ring([1722, 304, 152, 66], A('prepare the final stock figures') + 0.4, 2.2, GREEN)
 lp.build()
 
@@ -351,7 +361,19 @@ wipe(s)
 heading('07', 'Before the count', 'What you need', s, e)
 tb = A('Before the count')
 ph = Phone(PH_X, PH_Y, v0 + 0.2, tb - 0.1, '08-login-counter-1-1-login-empty')
-w1 = hx(f'<div style="position:relative;width:220px;height:240px">{ico("phone", 200, "#fff", 1.4)}<div class="wf" style="position:absolute;left:120px;top:-30px">{ico("wifi", 110, "#2BD17E", 2.2)}</div></div>',
+def iso_phone(u=120):
+    # standing phone: body slab, screen inset on its big face (the y = d face), a few app lines on it
+    d = 0.1
+    f = lambda a, b, c: P(a, b, c, u, 0, 0)
+    face = lambda x0, z0, x1, z1: pts([f(x0, d, z0), f(x1, d, z0), f(x1, d, z1), f(x0, d, z1)])
+    g = cube(0, 0, 0, 1.0, d, 2.0, u, 0, 0, ('#3A4B5C', '#22313F', '#16222D'), 'rgba(0,0,0,.5)')
+    g += f'<polygon points="{face(0.07, 0.14, 0.93, 1.9)}" fill="#0E2233"/>'
+    g += f'<polygon points="{face(0.07, 1.62, 0.93, 1.9)}" fill="#2D5A7B"/>'
+    for k, (z, w_) in enumerate(((1.42, 0.8), (1.26, 0.6), (1.06, 0.8), (0.9, 0.5))):
+        g += f'<polygon points="{face(0.14, z, 0.14 + w_ * 0.72, z + 0.09)}" fill="{"#FFB547" if k == 2 else "rgba(255,255,255,.55)"}"/>'
+    g += f'<polygon points="{face(0.14, 0.32, 0.86, 0.5)}" fill="#2BD17E"/>'
+    return svg_wrap(g)
+w1 = hx(f'<div style="display:flex;align-items:flex-start;gap:0">{iso_phone(150)}<div class="wf" style="margin-top:-30px;margin-left:-10px">{ico("wifi", 110, "#2BD17E", 2.2)}</div></div>',
         v0 + 0.1, tb, f'left:{L0}px;top:300px', 'pop')
 T(f"tl.fromTo('#{w1} .wf',{{opacity:0.25}},{{opacity:1,duration:0.6,repeat:5,yoyo:true}},{r2(v0 + 0.6)});")
 w2 = hx(chip('Mobile phone + internet', cls='good'), A('a mobile phone with internet'), tb, f'left:{L0 + 300}px;top:340px', 'left')
@@ -744,7 +766,7 @@ W = BOX['14-edit-counter-1-1-which']
 tw_ = A('If there is more than one')
 ph.shot('14-edit-counter-1-1-which', A('select Edit Count'))
 ph.zoom(A('select Edit Count'), 1.35, 390, 1300, 1560, 470)
-ph.ring([32, 1050, 716, 140], A('select Edit Count') + 0.3, 1.8)
+ph.ring([64, 1090, 652, 95], A('select Edit Count') + 0.3, 1.8)
 ph.ring(W['list'], A('asks which count'), 1.8)
 tq = A('Check the quantity and time')
 ph.ring([56, 1312, 668, 96], tq, 1.6)
@@ -826,7 +848,7 @@ W = BOX['15-exclude-counter-1-3-warning']
 tw2 = press + 4.0
 ph.shot('15-exclude-counter-1-3-warning', tw2)
 ph.zoom(tw2 + 0.1, 1.45, 390, 860, 1560, 440)
-ph.ring([60, 600, 660, 200], A('Read the warning'), 1.8, RED)
+ph.ring([70, 590, 640, 225], A('Read the warning'), 1.8, RED)
 tpin = A('enter your Personal PIN') + 0.3
 ph.tap(tpin, W['pin'])
 ph.type_in(W['pin'], '\u2022\u2022\u2022\u2022', tpin + 0.2, tpin + 1.55, per=0.22, cls='pinf')
@@ -876,7 +898,7 @@ ph.type_in(GR, '6,870', tgw + 0.45, A('The app deducts') + 0.2, per=0.12)
 u, ox, oy = 40, 70, 300
 sc = cube(0, 0, 0, 5, 4, 0.5, u, ox, oy, STEEL) + cube(0.3, 0.3, 0.5, 4.4, 3.4, 0.15, u, ox, oy, ('#D9E2EA', '#B8C6D2', '#98A9B8'))
 boxes = ''.join(f'<g class="gb">{cube(0.45 + k * 1.45, 0.8, 0.65, 1.3, 2.2, 1.1, u, ox, oy, ("#8A949E", "#6E7883", "#59626C"))}</g>' for k in range(3))
-scale_ = hx(svg_wrap(sc + boxes, 420, 440) + '<div class="calc" style="position:absolute;left:400px;top:150px;width:290px;height:auto;padding:18px"><div class="disp" style="font-size:48px"><span id="wkg">0</span>&nbsp;g</div></div>',
+scale_ = hx('<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:420px">' + svg_wrap(sc + boxes) + '<div class="calc" style="width:290px;height:auto;padding:18px"><div class="disp" style="font-size:48px"><span id="wkg">0</span>&nbsp;g</div></div></div>',
             tg, A('If you also have'), f'left:{L0}px;top:300px', 'fade')
 T(f"tl.fromTo('#{scale_} .gb',{{opacity:0,y:-80}},{{opacity:1,y:0,duration:0.4,ease:'bounce.out',stagger:0.45}},{r2(tg)});")
 counter('#wkg', tgw, 0, 6870, 1.4)
@@ -914,8 +936,11 @@ outs([fc, fc2, w2], A('The quantities are converted') - 0.4)
 tc = A('The quantities are converted')
 ph.zoom_out(tc)
 ph.hand_out(tc)
-hx('<div class="formula">30 + 10 + 24 <span class="op">=</span> 64 units</div>', tc, e, f'left:{L0}px;top:300px', 'left')
-hx('<div class="big mono" style="color:#FFB547">5 + 4</div><div class="sub">5 cases and 4 units</div>', tc + 0.8, e, f'left:{L0}px;top:420px', 'pop')
+hx('<div class="formula">30 + 10 + 24 <span class="op">=</span> <span id="u64">0</span> units</div>', tc, e, f'left:{L0}px;top:300px', 'left')
+counter('#u64', tc + 0.3, 0, 64, 1.0)
+hx('<div class="big mono" style="color:#FFB547"><span id="c5">0</span> + <span id="u4">0</span></div><div class="sub">5 cases and 4 units</div>', tc + 0.8, e, f'left:{L0}px;top:420px', 'pop')
+counter('#c5', tc + 1.0, 0, 5, 0.8)
+counter('#u4', tc + 1.0, 0, 4, 0.8)
 ph.build()
 
 # ================= 17  TOLERANCE =================
@@ -934,7 +959,7 @@ T(f"tl.fromTo('#{gg} .ok',{{width:0}},{{width:450,duration:0.8,ease:'power3.out'
 T(f"tl.fromTo('#{gg} .nd',{{x:0}},{{x:{900 * 1.6 / 4:.0f},duration:1.2,ease:'power3.out'}},{r2(A('When the difference falls'))});")
 dv = hx('<div class="sub" style="color:#FFB547">difference 1 unit = 1.6%</div>', A('When the difference falls') + 0.8, tw_, f'left:{L0 + 500}px;top:662px', 'fade')
 ph.zoom(v0 + 0.8, 1.35, 390, 900, 1560, 470)
-ph.ring([32, 719, 716, 180], A('accepted tolerance'), 2.4)
+ph.ring([32, 722, 716, 290], A('accepted tolerance'), 2.4)
 wt_ = hx(chip('Within weight tolerance'), A('it as within weight tolerance'), tw_, f'left:{L0}px;top:650px', 'pop')
 T(f"tl.to('#{wt_} .chip',{{borderColor:'#5B8FEF',backgroundColor:'rgba(47,111,228,.2)',duration:0.3}},{r2(A('it as within weight tolerance'))});")
 ph.ring([32, 960, 716, 50], A('it as within weight tolerance'), 2.0, CYAN)
@@ -1137,7 +1162,7 @@ ph.shot('22-sign-independent-2-independent-signed', tl_ + 1.5)
 ta = A('Once all signatures')
 ph.shot('22-sign-independent-3-all-signed', ta)
 ph.zoom(ta, 1.3, 390, 1050, 1560, 450)
-ph.ring([32, 1060, 716, 420], ta + 0.3, 2.4, GREEN)
+ph.ring([32, 1078, 716, 456], ta + 0.3, 2.4, GREEN)
 ph.hand_out(ta)
 sg = []
 for n, (no, txt) in enumerate([('1', 'Counter 1 &mdash; Sam Carter'), ('2', 'Counter 2 &mdash; Jordan Lee'), ('3', 'Independent &mdash; Taylor Reed')]):
@@ -1207,7 +1232,7 @@ lp.ring([410, 1424 - OY, 254, 66], A('available for download'), 2.6)
 lp.ring([410, 1508 - OY, 272, 66], A('available for download') + 0.5, 2.4)
 lp.shot('24-close-admin-2-audit', A('by the Administrators') + 0.2)
 lp.zoom(A('by the Administrators') + 0.2, 1.3, 1600, 330, 1560, 520)
-lp.ring([1466, 304, 162, 66], A('by the Administrators') + 0.4, 2.0)
+lp.ring([1547, 303, 162, 66], A('by the Administrators') + 0.4, 2.0)
 lp.ring([1722, 304, 152, 66], A('by the Administrators') + 0.8, 1.8, GREEN)
 dl = [hx(chip(ico('download', 44, '#2BD17E') + 'Final Excel', cls='good'), A('available for download'), tt, f'left:{L0}px;top:330px', 'pop'),
       hx(chip(ico('download', 44, '#2BD17E') + 'Audit Count', cls='good'), A('available for download') + 0.5, tt, f'left:{L0}px;top:460px', 'pop')]
