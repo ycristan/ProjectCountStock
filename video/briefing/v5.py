@@ -1,9 +1,9 @@
 # v5 visual system for the Count Stock briefing (Yuri, 21/12: "too much empty screen, amateur design").
-# Style frames first: scenes 09-bpu, 11-enter, 15-exclude. Once approved, the other scenes move here.
+# All 24 scenes are in scenes5.py; admin screens run on a laptop, counter screens on a phone.
 # - Captions live in their own band at the bottom; every other element stays inside #stage (y < 930).
 # - Something moves at all times: drifting background, phone float, camera moves, hand, illustrations.
 # - Real app screens inside a phone with a camera (zoom/pan), a hand that taps and types, isometric drawings.
-# Run: python3 -I v5.py  -> v5.html ; then HTML=v5.html node render.mjs ... ; python3 -I mix.py silent out v5.html
+# Run: python3 -I v5.py -> v5.html ; node overlap.mjs 0.1 (must say "no overlaps") ; node render.mjs ... ; python3 -I mix.py silent out
 import json, re, html, math, os, subprocess, random
 
 VO = json.load(open('vo-durations.json'))
@@ -210,6 +210,7 @@ class Phone:
         self.id = nid('ph'); self.x, self.y, self.t0, self.t1 = x, y, t0, t1
         self.shots = [(first, t0)]; self.scr = []; self.cam = []
         self.hand_on = False
+        self.K, self.BZ, self.aside = K, BZ, 830
         T(f"tl.set('#{self.id}c',{{transformOrigin:'0 0',transformPerspective:1800,rotationY:-9}},0);")
         T(f"tl.fromTo('#{self.id}',{{opacity:0,x:320}},{{opacity:1,x:0,duration:1.0,ease:'power3.out'}},{r2(t0)});")
         T(f"tl.fromTo('#{self.id}c',{{rotationY:-24}},{{rotationY:-7,duration:1.2,ease:'power3.out'}},{r2(t0)});")
@@ -225,14 +226,14 @@ class Phone:
 
     def zoom(self, t, s, sx, sy, ax, ay, d=0.9):
         """Camera: put shot point (sx, sy) at frame point (ax, ay), at scale s."""
-        x = ax - self.x - s * (BZ + sx * K); y = ay - self.y - s * (BZ + sy * K)
+        x = ax - self.x - s * (self.BZ + sx * self.K); y = ay - self.y - s * (self.BZ + sy * self.K)
         T(f"tl.to('#{self.id}c',{{scale:{s},x:{x:.1f},y:{y:.1f},rotationY:0,duration:{d},ease:'power3.inOut'}},{r2(t)});")
     def zoom_out(self, t, d=0.9):
         T(f"tl.to('#{self.id}c',{{scale:1,x:0,y:0,rotationY:-7,duration:{d},ease:'power3.inOut'}},{r2(t)});")
 
     def ring(self, b, t, d, color=AMBER, pad=6, r=12):
         x, y, w, h = b
-        rid = clip('', t, d, f'left:{x*K-pad:.1f}px;top:{y*K-pad:.1f}px;width:{w*K+2*pad:.1f}px;height:{h*K+2*pad:.1f}px;border-color:{color};border-radius:{r}px;--c:{color}', 'ring', to=self.scr)
+        rid = clip('', t, d, f'left:{x*self.K-pad:.1f}px;top:{y*self.K-pad:.1f}px;width:{w*self.K+2*pad:.1f}px;height:{h*self.K+2*pad:.1f}px;border-color:{color};border-radius:{r}px;--c:{color}', 'ring', to=self.scr)
         T(f"tl.fromTo('#{rid}',{{opacity:0,scale:1.25}},{{opacity:1,scale:1,duration:0.45,ease:'back.out(2)'}},{r2(t)});")
         T(f"tl.to('#{rid}',{{opacity:0,duration:0.3}},{r2(t + d - 0.3)});")
         return rid
@@ -240,7 +241,7 @@ class Phone:
     def type_in(self, b, text, t, end, per=0.16, cls='fld'):
         x, y, w, h = b
         spans = ''.join(f'<i>{html.escape(c)}</i>' for c in text)
-        fid = clip(f'<span>{spans}</span>', t, end - t, f'left:{x*K:.1f}px;top:{y*K:.1f}px;width:{w*K:.1f}px;height:{h*K:.1f}px', cls, to=self.scr)
+        fid = clip(f'<span>{spans}</span>', t, end - t, f'left:{x*self.K:.1f}px;top:{y*self.K:.1f}px;width:{w*self.K:.1f}px;height:{h*self.K:.1f}px', cls, to=self.scr)
         T(f"tl.fromTo('#{fid}',{{opacity:0}},{{opacity:1,duration:0.12}},{r2(t)});")
         for i in range(len(text)):
             T(f"tl.fromTo('#{fid} i:nth-child({i+1})',{{opacity:0,scale:1.8}},{{opacity:1,scale:1,duration:0.18,ease:'back.out(3)'}},{r2(t + 0.12 + i * per)});")
@@ -248,11 +249,11 @@ class Phone:
 
     def progress(self, b, t, d):
         x, y, w, h = b
-        pid = clip('<b></b>', t, d + 0.4, f'left:{x*K:.1f}px;top:{y*K:.1f}px;width:{w*K:.1f}px;height:{h*K:.1f}px', 'prog', to=self.scr)
+        pid = clip('<b></b>', t, d + 0.4, f'left:{x*self.K:.1f}px;top:{y*self.K:.1f}px;width:{w*self.K:.1f}px;height:{h*self.K:.1f}px', 'prog', to=self.scr)
         T(f"tl.fromTo('#{pid} b',{{width:'0%'}},{{width:'100%',duration:{d},ease:'none'}},{r2(t)});")
 
     # hand: lives in the camera, so it zooms with the screen
-    def _xy(self, sx, sy): return BZ + sx * K - HOT[0], BZ + sy * K - HOT[1]
+    def _xy(self, sx, sy): return self.BZ + sx * self.K - HOT[0], self.BZ + sy * self.K - HOT[1]
     def hand_to(self, t, sx, sy, d=0.6):
         x, y = self._xy(sx, sy)
         if not self.hand_on:
@@ -263,14 +264,14 @@ class Phone:
     def press(self, t, sx, sy, hold=0.0):
         T(f"tl.to('#{self.id}h',{{scale:0.84,duration:0.12,ease:'power2.out'}},{r2(t)});")
         T(f"tl.to('#{self.id}h',{{scale:1,duration:0.18,ease:'power2.out'}},{r2(t + 0.12 + hold)});")
-        rid = clip('', t, 0.8 + hold, f'left:{BZ+sx*K-30:.1f}px;top:{BZ+sy*K-30:.1f}px', 'ripple', to=self.cam)
+        rid = clip('', t, 0.8 + hold, f'left:{self.BZ+sx*self.K-30:.1f}px;top:{self.BZ+sy*self.K-30:.1f}px', 'ripple', to=self.cam)
         T(f"tl.fromTo('#{rid}',{{scale:0.2,opacity:0.95}},{{scale:{2.2 if not hold else 1.4},opacity:0,duration:{0.7 + hold},ease:'power2.out'}},{r2(t)});")
     def tap(self, t, b, hold=0.0, lead=0.6):
         cx, cy = self.center(b)
         self.hand_to(t - lead, cx, cy, lead - 0.05)
         self.press(t, cx, cy, hold)
         # step back after the tap, so the finger never hides what was typed
-        x, y = self._xy(830, cy)
+        x, y = self._xy(self.aside, cy)
         T(f"tl.to('#{self.id}h',{{x:{x:.1f},y:{y:.1f},duration:0.35,ease:'power2.out'}},{r2(t + 0.3 + hold)});")
     def hand_out(self, t):
         T(f"tl.to('#{self.id}h',{{opacity:0,y:'+=220',x:'+=120',duration:0.6,ease:'power2.in'}},{r2(t)});")
@@ -288,6 +289,37 @@ class Phone:
                    f'<div class="scr">{imgs}{"".join(self.scr)}<div class="glare"></div></div>'
                    f'{"".join(self.cam)}<div class="hand" id="{self.id}h">{HAND}</div></div></div>')
 
+
+class Laptop(Phone):
+    """Admin screens (1920 px wide shots) on a laptop; same camera, rings and hand as the phone."""
+    def __init__(self, x, y, t0, t1, first, w=960):
+        self.id = nid('lp'); self.x, self.y, self.t0, self.t1 = x, y, t0, t1
+        self.shots = [(first, t0)]; self.scr = []; self.cam = []; self.hand_on = False
+        self.K, self.BZ, self.aside = w / 1920, 16, 1840
+        self.w, self.h = w, round(w * 1200 / 1920); self.oy = {}
+        T(f"tl.set('#{self.id}c',{{transformOrigin:'0 0',transformPerspective:2200}},0);")
+        T(f"tl.fromTo('#{self.id}',{{opacity:0,y:90}},{{opacity:1,y:0,duration:1.0,ease:'power3.out'}},{r2(t0)});")
+        T(f"tl.fromTo('#{self.id}c',{{rotationX:18}},{{rotationX:0,duration:1.2,ease:'power3.out'}},{r2(t0)});")
+        n = int((t1 - t0) / 3.2) + 1
+        T(f"tl.fromTo('#{self.id}',{{y:-5}},{{y:5,duration:3.2,ease:'sine.inOut',repeat:{n},yoyo:true}},{r2(t0 + 1.0)});")
+        T(f"tl.to('#{self.id}',{{opacity:0,y:60,duration:0.45,ease:'power2.in'}},{r2(t1 - 0.5)});")
+    def shot(self, name, t, oy=0):
+        self.shots.append((name, t)); self.oy[name] = oy
+    def build(self):
+        sh = sorted(self.shots, key=lambda p: p[1]); imgs = ''
+        W, H, B = self.w, self.h, self.BZ
+        for i, (f, t) in enumerate(sh):
+            iid = f'{self.id}i{i}'
+            imgs += f'<img id="{iid}" src="assets/shots/{f}.png" alt="" style="top:{-self.oy.get(f, 0) * self.K:.1f}px;opacity:{1 if i == 0 else 0}">'
+            if i: T(f"tl.fromTo('#{iid}',{{opacity:0}},{{opacity:1,duration:0.3}},{r2(t)});")
+            if i + 1 < len(sh): T(f"tl.set('#{iid}',{{opacity:0}},{r2(sh[i+1][1] + 0.32)});")
+        LW, LH = W + 2 * B, H + 2 * B
+        els.append(f'<div id="{self.id}" class="clip phone laptop" data-start="{r2(self.t0)}" data-duration="{r2(self.t1 - self.t0)}" style="left:{self.x}px;top:{self.y}px;width:{LW}px;height:{LH + 26}px">'
+                   f'<div class="cam" id="{self.id}c" style="width:{LW}px;height:{LH + 26}px"><div class="bez" style="width:{LW}px;height:{LH}px"></div>'
+                   f'<div class="base" style="left:-50px;top:{LH}px;width:{LW + 100}px"></div>'
+                   f'<div class="scr" style="left:{B}px;top:{B}px;width:{W}px;height:{H}px">{imgs}{"".join(self.scr)}<div class="glare"></div></div>'
+                   f'{"".join(self.cam)}<div class="hand" id="{self.id}h">{HAND}</div></div></div>')
+
 # ---------- small UI pieces ----------
 def chip(text, icon='', cls=''):
     return f'<div class="chip {cls}">{icon}<span>{text}</span></div>'
@@ -301,6 +333,11 @@ def wipe(t):
     T(f"tl.fromTo('#{wid}',{{xPercent:-110}},{{xPercent:0,duration:0.45,ease:'power3.in'}},{r2(t - 0.45)});")
     T(f"tl.to('#{wid}',{{xPercent:110,duration:0.45,ease:'power3.out'}},{r2(t)});")
 
+# close screen without the login table: crop, and blur the PIN column that stays in view
+_c = 'assets/shots/24-close-admin-1-closed'
+if not os.path.exists(_c + '-crop.png') or os.path.getmtime(_c + '-crop.png') < os.path.getmtime(_c + '.png'):
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', _c + '.png', '-filter_complex',
+                    '[0]crop=1920:1200:0:435,split[a][b];[b]crop=200:200:1540:0,boxblur=18:3[bl];[a][bl]overlay=1540:0', _c + '-crop.png'], check=True)
 exec(open('scenes5.py').read())
 
 # ---------- write ----------

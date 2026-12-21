@@ -111,3 +111,51 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0B1B2
 .wl .bin b { position: relative; font-size: 128px; line-height: 1.02; font-weight: 700; letter-spacing: .02em; }
 .wl .nm { text-align: center; padding-top: 8px; }
 .wl .nm b { position: relative; font-size: 40px; font-weight: 700; line-height: 1.1; }
+/* laptop (admin screens) */
+.laptop .bez { border-radius: 18px; inset: auto; left: 0; top: 0; }
+.laptop .scr { border-radius: 6px; background: #fff; }
+.laptop .scr img { width: 100%; height: auto; }
+.laptop .base { position: absolute; height: 22px; border-radius: 0 0 26px 26px; background: linear-gradient(180deg, #4A5563, #1D242C 70%); box-shadow: 0 30px 50px rgba(0,0,0,.5); }
+.laptop .base::before { content: ''; position: absolute; left: 50%; top: 0; width: 160px; height: 8px; margin-left: -80px; border-radius: 0 0 10px 10px; background: #12171D; }
+/* more left-side pieces */
+.role { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.role .av { width: 150px; height: 150px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 600;
+  background: rgba(255,255,255,.08); border: 4px solid rgba(255,255,255,.25); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+.role .nm { font-size: 30px; font-weight: 600; text-align: center; line-height: 1.15; }
+.step { display: flex; align-items: center; gap: 22px; padding: 18px 28px 18px 18px; border-radius: 20px; background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.14);
+  font-size: 36px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.step .no { flex: none; width: 58px; height: 58px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255,181,71,.16); color: #FFB547;
+  border: 2px solid rgba(255,181,71,.5); font-size: 30px; font-family: 'IBM Plex Mono', monospace; }
+.step.on { border-color: #FFB547; background: rgba(255,181,71,.1); }
+.zone { border-radius: 24px; border: 3px dashed rgba(255,255,255,.3); background: rgba(255,255,255,.04); position: relative; }
+.zone .zl { position: absolute; left: 24px; top: 16px; font-size: 28px; font-weight: 600; color: rgba(255,255,255,.85); }
+.shelf { position: absolute; height: 46px; border-radius: 8px; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.2); }
+.box { position: absolute; width: 56px; height: 56px; border-radius: 8px; }
+.card7 { width: 640px; height: 400px; border-radius: 24px; background: #FBFBF7; color: #15202B; box-shadow: 0 30px 70px rgba(0,0,0,.5); padding: 30px 34px; display: flex; gap: 32px; position: relative; }
+.card7 .hd { position: absolute; left: 0; right: 0; top: 0; height: 64px; border-radius: 24px 24px 0 0; background: #1B3547; color: #fff; font-size: 24px; font-weight: 600; letter-spacing: .14em; display: flex; align-items: center; padding-left: 34px; }
+.card7 .qr { margin-top: 70px; width: 220px; height: 220px; position: relative; }
+.card7 .qr img { width: 220px; height: 220px; }
+.card7 .fs { margin-top: 70px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.card7 .f { position: relative; padding: 6px 12px; }
+.card7 .f small { display: block; font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: #5B6670; font-weight: 600; }
+.card7 .f b { display: block; font-size: 38px; font-family: 'IBM Plex Mono', monospace; font-weight: 500; }
+.card7 .hl { position: absolute; inset: -2px -6px; border-radius: 10px; background: rgba(255,181,71,.35); border: 3px solid #FFB547; opacity: 0; }
+.calc { width: 300px; height: 440px; border-radius: 34px; background: linear-gradient(160deg, #3A4654, #1C232B); box-shadow: 0 30px 60px rgba(0,0,0,.5), inset 0 0 0 3px #4B5866; padding: 26px; }
+.calc .disp { height: 92px; border-radius: 14px; background: #B9D3B0; color: #1E2A1A; font-family: 'IBM Plex Mono', monospace; font-size: 54px; display: flex; align-items: center; justify-content: flex-end; padding: 0 18px; box-shadow: inset 0 3px 8px rgba(0,0,0,.3); }
+.calc .keys { margin-top: 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.calc .keys i { height: 52px; border-radius: 12px; background: #5A6878; box-shadow: 0 4px 0 #2A333D; }
+.calc .keys i.o { background: #FFB547; box-shadow: 0 4px 0 #A86E1C; }
+.gauge { width: 900px; height: 120px; position: relative; }
+.gauge .tr { position: absolute; left: 0; right: 0; top: 40px; height: 34px; border-radius: 17px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.2); }
+.gauge .ok { position: absolute; left: 0; width: 50%; top: 40px; height: 34px; border-radius: 17px 0 0 17px; background: rgba(47,111,228,.45); border: 2px solid #5B8FEF; }
+.gauge .nd { position: absolute; left: 0; top: 18px; width: 8px; height: 78px; border-radius: 4px; background: #FFB547; box-shadow: 0 0 16px #FFB547; }
+.gauge .lb { position: absolute; top: 100px; font-size: 24px; color: rgba(255,255,255,.7); transform: translateX(-50%); white-space: nowrap; }
+.val { background: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; color: #111; }
+.val i { font-style: normal; display: inline-block; }
+.trow { display: flex; align-items: center; width: 1100px; padding: 16px 24px; border-radius: 16px; background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.14); font-size: 32px; font-weight: 600; }
+.trow.hd { background: none; border-color: transparent; font-size: 22px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.6); padding-top: 0; padding-bottom: 0; }
+.trow .p { flex: 1; } .trow .p b { font-family: 'IBM Plex Mono', monospace; color: #FFB547; font-weight: 500; margin-right: 12px; }
+.trow .c { width: 170px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-weight: 500; }
+.trow { width: 1000px; }
+.trow .st { position: relative; height: 40px; } .trow .st i { position: absolute; inset: 0; font-style: normal; font-size: 26px; font-family: 'IBM Plex Sans'; font-weight: 600; }
+.trow .st .d { color: #2BD17E; } .trow .st .dd { color: #FF8A3D; opacity: 0; } .trow .st .ff { color: #2BD17E; opacity: 0; font-size: 30px; }
