@@ -9,7 +9,7 @@ const { chromium } = await import(process.env.PW ?? 'playwright')
 const [mode, a, b, c, fpsArg] = process.argv.slice(2)
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
-await page.goto(pathToFileURL(new URL('index.html', import.meta.url).pathname).href)
+await page.goto(pathToFileURL(new URL(process.env.HTML ?? 'index.html', import.meta.url).pathname).href)
 await page.evaluate(() => document.fonts.ready)
 // HyperFrames shows a clip only between data-start and data-start + data-duration; do the same here.
 await page.evaluate(() => {

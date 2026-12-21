@@ -47,8 +47,8 @@ LOGIN = sec('Logging in',
   img('08-login-counter-1-1-login-empty', '08-login-counter-1-2-login-filled', '08-login-counter-1-3-waiting', cap='Log in, then wait for the start.'))
 
 BPU = sec('Product labels and BPU',
-  'Most products have a label with the product name, brand code and BPU (Brand Purchase Unit): how many individual units are in one case.',
-  'Example: brand code <b>6323</b>, Coca-Cola Can Tall 330ml. BPU 24 = 24 cans per case. A full pallet = 117 cases. Instead of entering 117 cases you can enter <b>1 pallet</b>: the app knows the pallet size.',
+  'Most products have a label with the brand code, the <b>case units</b>, the location (BIN) and the product name. Case units is the BPU (Brand Purchase Unit): how many individual units are in one case.',
+  'Example: brand code <b>6323</b>, Coca-Cola Can Tall 330ml. Case units (BPU) 24 = 24 cans per case. A full pallet = 117 cases. Instead of entering 117 cases you can enter <b>1 pallet</b>: the app knows the pallet size.',
   img('09-bpu-counter-1-1-form', '09-bpu-counter-1-2-one-pallet', cap='The product screen shows BPU and pallet size.'))
 
 SEARCH = sec('Searching for a product',
@@ -163,10 +163,26 @@ ADMIN_CLOSE = sec('Consolidation and files',
 INTRO = lambda who: (f'<header><div class="k">Annual Stock Count 2026 · CCH Main Warehouse | BDS</div><h1>Briefing for {who}</h1>'
                      '<p class="lead">How the count works and how to use the Count Stock app. Screens are examples from a test session with fictitious data.</p></header>')
 
+def logo(name, label):
+    # Use assets/cover/<name>.(svg|png|jpg) when downloaded; otherwise a plain text name (no logo artwork invented).
+    for ext in ('svg', 'png', 'jpg'):
+        if os.path.exists(f'assets/cover/{name}.{ext}'):
+            return f'<img src="../assets/cover/{name}.{ext}" alt="{h.escape(label)} logo">'
+    return f'<span class="wordmark">{h.escape(label)}</span>'
+
+def cover(role):
+    photo = next((f'../assets/cover/photo.{e}' for e in ('jpg', 'png', 'webp') if os.path.exists(f'assets/cover/photo.{e}')), '')
+    band_style = f' style="background-image: linear-gradient(rgba(27,53,71,.55), rgba(27,53,71,.85)), url(\'{photo}\')"' if photo else ''
+    return (f'<section class="cover"><div class="band"{band_style}>'
+            '<div class="k">CCH Main Warehouse</div>'
+            '<h1>Annual Stock Count 2026</h1>'
+            f'<div class="sub"><b>Briefing</b><span>{h.escape(role)}</span></div></div>'
+            f'<div class="logos">{logo("bds", "BDS Vending Solutions")}{logo("cch", "Coca-Cola HBC Ireland")}</div></section>')
+
 DOCS = {
-  'Briefing - Counters 1 and 2': INTRO('Counters 1 and 2') + WHY + METHOD + COUNTER_ROLE + NEED + LOGIN + BPU + SEARCH + ENTER + UNEXPECTED + ADD + EDIT + EXCLUDE + WEIGHT + TOL + FINISH + sign(' Wait for the signing window after the Administrator accepts.') + ABSENT + CLOSE,
-  'Briefing - Independent Counter': INTRO('the Independent Counter') + WHY + METHOD + IND_ROLE + NEED + LOGIN + BPU + SEARCH + REVIEW + RECON + TOL + SUBMIT + sign(' You sign after both counters.') + ABSENT + CLOSE,
-  'Briefing - Administrator': INTRO('Administrators') + WHY + METHOD + ADMIN_ROLE + ADMIN_FLOW + TOL + ADMIN_ABSENT + ADMIN_CLOSE,
+  'Briefing - Counters 1 and 2': cover('for Counters 1 and 2') + INTRO('Counters 1 and 2') + WHY + METHOD + COUNTER_ROLE + NEED + LOGIN + BPU + SEARCH + ENTER + UNEXPECTED + ADD + EDIT + EXCLUDE + WEIGHT + TOL + FINISH + sign(' Wait for the signing window after the Administrator accepts.') + ABSENT + CLOSE,
+  'Briefing - Independent Counter': cover('for the Independent Counter') + INTRO('the Independent Counter') + WHY + METHOD + IND_ROLE + NEED + LOGIN + BPU + SEARCH + REVIEW + RECON + TOL + SUBMIT + sign(' You sign after both counters.') + ABSENT + CLOSE,
+  'Briefing - Administrator': cover('for Administrators') + INTRO('Administrators') + WHY + METHOD + ADMIN_ROLE + ADMIN_FLOW + TOL + ADMIN_ABSENT + ADMIN_CLOSE,
 }
 
 CSS = open('pdf.css').read()

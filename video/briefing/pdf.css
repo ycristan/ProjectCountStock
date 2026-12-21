@@ -24,4 +24,12 @@ figcaption { width: 100%; font-size: 9pt; color: #5b6b77; }
 .zcard .pins { display: flex; gap: 2mm; margin-top: auto; } .zcard .pin { border: 1.5px solid #000; border-radius: 3px; padding: 1mm 2mm; }
 .zcard .pin small { display: block; font-size: 6pt; font-weight: 700; } .zcard .pin span { font-family: 'IBM Plex Mono', monospace; font-size: 15pt; letter-spacing: 1.5px; }
 .zcard .r img { width: 30mm; } .zcard .r small { font-size: 6pt; font-weight: 700; margin-top: 1mm; }
+.cover { height: 258mm; display: flex; flex-direction: column; break-after: page; overflow: hidden; }
+.cover .band { flex: 1; background: linear-gradient(135deg, #1B3547, #284B63); background-size: cover; background-position: center; color: #fff; border-radius: 10px; padding: 16mm 16mm; display: flex; flex-direction: column; justify-content: flex-end; }
+.cover .k { font-size: 12pt; opacity: .85; margin-bottom: 4mm; }
+.cover h1 { font-size: 34pt; font-weight: 600; line-height: 1.1; margin: 0 0 8mm; }
+.cover .sub { font-size: 16pt; } .cover .sub b { font-weight: 600; margin-right: 3mm; }
+.cover .logos { margin-top: 10mm; display: flex; justify-content: space-between; align-items: center; gap: 10mm; }
+.cover .logos img { max-height: 22mm; max-width: 70mm; object-fit: contain; }
+.cover .wordmark { font-size: 18pt; font-weight: 600; color: #1B3547; }
 footer { margin-top: 14px; font-size: 9.5pt; color: #5b6b77; border-top: 1px solid #c9d3da; padding-top: 6px; }

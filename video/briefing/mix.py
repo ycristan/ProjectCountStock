@@ -1,10 +1,10 @@
 # Audio for the briefing: narration placed at its scene times (from index.html) over Yuri's music
 # (assets/music/source.mp3, "Efficiency Briefing"), looped with a crossfade for the whole video,
 # lowered under the voice (ducking) and faded out at the end. Then muxed with the silent render.
-# Run: python3 -I mix.py renders/silent.mp4 renders/briefing.mp4
+# Run: python3 -I mix.py renders/silent.mp4 renders/briefing.mp4 [index.html]
 import re, subprocess, sys, json
 silent, out = sys.argv[1], sys.argv[2]
-doc = open('index.html').read()
+doc = open(sys.argv[3] if len(sys.argv) > 3 else 'index.html').read()
 total = float(re.search(r'id="root"[^>]*data-duration="([\d.]+)"', doc).group(1))
 vos = re.findall(r'<audio id="[^"]+" src="([^"]+)" data-start="([\d.]+)"', doc)
 

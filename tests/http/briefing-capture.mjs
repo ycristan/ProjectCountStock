@@ -25,7 +25,7 @@ checked(await db.from('inventory_items').insert([
   P('6500', 'Schweppes Tonic 200ml', 24, 90, 0), P('7001', 'Fruit Gums Bag 160g', 12, 60, 165),
   P('8001', 'Water Filter (spare part)', 1, 0, 0),
 ]))
-for (const [code, bin] of [['6323', 'A-01-02'], ['6324', 'A-01-03'], ['6410', 'A-02-01']])
+for (const [code, bin] of [['6323', '46A02'], ['6324', '46A03'], ['6410', '47A01']])
   await db.from('item_bin_locations').insert({ brand_code: code, bin_location: bin, warehouse_id: wh.id }).then(r => r.error && db.from('item_bin_locations').insert({ brand_code: code, bin_location: bin }))
 checked(await db.from('app_settings').update({ default_box_tare_g: 640 }).eq('id', 1).select('id'))
 const email = 'briefing-admin-' + randomUUID() + '@example.invalid', password = randomUUID() + 'aA!9'
@@ -137,7 +137,7 @@ try {
     await find(c1).fill('coca')
     await toSearch(c1)
     await shot(c1, '10-search', '2-name', false, { search: find(c1), inactive: p.getByText('Inactive', { exact: true }) })
-    await find(c1).fill('A-01')
+    await find(c1).fill('46A')
     await toSearch(c1)
     await shot(c1, '10-search', '3-bin', false, { search: find(c1) })
     await find(c1).fill('6323')
