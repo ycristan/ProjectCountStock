@@ -6,11 +6,10 @@ Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consu
 Próxima contagem oficial de equipes: **02/01/2027**. Produção congelada de 12/12 a 02/01, só correção urgente.
 Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 
-## Urgente, antes de 02/01: "Hold to finish" trava
-- Teste em produção de 26/12 (warehouse TESTE, 9 telas): quando dois contadores da mesma equipe terminam quase juntos, um celular fica preso por 2 minutos ou mais. O "Reject" do Independente também trava. Terminando um por vez, o fluxo inteiro passou, até o Excel.
-- Correção: migration `20261226210000_stale_screen_conflict_code.sql` e o app, na mesma PR. Aplicar a migration primeiro e depois publicar o app; as duas só com autorização de Yuri.
-- Sem a correção em 02/01: um contador termina por vez, o Independente só aceita ou rejeita depois que todos terminarem, e celular preso se resolve recarregando a página.
-- Depois de publicar: repetir na TESTE o término simultâneo.
+## "Hold to finish" travava: corrigido e provado em produção (26/12)
+- Dois contadores da mesma equipe terminando juntos travavam o celular. Migration e app publicados com autorização de Yuri. O teste com 9 telas e 5 contadores terminando juntos passou na warehouse TESTE, até o Excel.
+- Se algum celular ficar preso em 02/01: recarregar a página e segurar o botão de novo.
+- Ficaram três sessões "Full test" de 26/12 na TESTE. Duas têm resultado oficial e não podem ser apagadas.
 
 ## Contagem oficial do Service Warehouse (18/12)
 - Equipe fechada com 464 registros. Nenhuma exclusão chegou ao servidor. Itens zerados por edição em vez de excluídos: P814, P70003, P70005, 096922, 097676. Yuri precisa revisar esses 5 no resultado.
@@ -19,6 +18,7 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 ## Depois de 02/01
 - Backup diário do banco falha desde 17/11, na conferência de restauração (coluna nova do Auth). Yuri decidiu corrigir só depois da contagem oficial.
 - Demais achados da análise de 26/12 (PINs visíveis entre colegas no fluxo antigo, dependências com alerta de segurança): também depois.
+- Atualizar o projeto Supabase (API nova) só depois do backup consertado, com horário marcado e testes na versão nova.
 - Comentário opcional na exclusão e na reconciliação (migration, PR separada; aprovado por Yuri).
 
 ## Decisões pendentes de Yuri
