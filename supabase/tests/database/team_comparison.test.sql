@@ -76,7 +76,7 @@ select throws_ok($q$select public.decide_team_item('40000000-0000-0000-0000-0000
 select throws_ok($q$select public.decide_team_item('40000000-0000-0000-0000-000000000200','cmp-t97',null,2,'40000000-0000-0000-0000-000000000801')$q$,
   'P0001','Only items within weight tolerance take this decision','Item outside tolerance must be reconciled');
 select throws_ok($q$select public.decide_team_item('40000000-0000-0000-0000-000000000200','cmp-t98',null,1,'40000000-0000-0000-0000-000000000801')$q$,
-  '40001',null,'Stale screen cannot decide');
+  'PT409',null,'Stale screen cannot decide');
 select throws_ok(format($q$select public.decide_team_item('40000000-0000-0000-0000-000000000200','cmp-t98',%L,2,'40000000-0000-0000-0000-000000000801')$q$,
   (select id from public.team_count_records where brand_code='cmp-t29' limit 1)),'22023',null,'Cannot pick a value from another product');
 

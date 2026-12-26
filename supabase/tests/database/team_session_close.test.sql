@@ -93,7 +93,7 @@ select is((select string_agg(x->>'brandCode',',' order by o) from jsonb_array_el
   public.read_team_session_closing('80000000-0000-0000-0000-000000000100')->'uncounted') with ordinality y(x,o)),
   'cl-miss-1,cl-miss-2','Uncounted actives only, ordered by BIN; inactive missing product not listed');
 select throws_ok($q$select public.close_team_session('80000000-0000-0000-0000-000000000100',array['cl-miss-1'])$q$,
-  '40001',null,'Acknowledgement must match the list shown');
+  'PT409',null,'Acknowledgement must match the list shown');
 select pg_temp.as_user(3);
 select throws_ok($q$select public.close_team_session('80000000-0000-0000-0000-000000000100',array['cl-miss-1','cl-miss-2'])$q$,
   '42501',null,'Only an admin acknowledges');

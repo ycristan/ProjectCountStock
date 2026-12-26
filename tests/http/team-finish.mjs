@@ -44,7 +44,7 @@ console.log('PASS: HTTP denies anonymous, service, forged metadata, wrong actor/
 const requests=[args(0,1),args(1,1)]
 const raced=await Promise.all(people.slice(0,2).map((p,i)=>p.client.rpc('request_team_finish',requests[i])))
 assert.equal(raced.filter(r=>!r.error).length,1)
-assert.equal(raced.filter(r=>r.error?.code==='40001').length,1)
+assert.equal(raced.filter(r=>r.error?.code==='PT409').length,1)
 const winner=raced.findIndex(r=>!r.error),loser=1-winner
 assert.deepEqual(checked(await people[winner].client.rpc('request_team_finish',requests[winner])),raced[winner].data)
 checked(await people[loser].client.rpc('request_team_finish',args(loser,2)))

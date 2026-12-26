@@ -5,7 +5,7 @@
 //   counters ask to finish -> Independent accepts -> reconciles every difference -> submits ->
 //   [admin accepts on the real screen] -> counters sign, Independent last -> [admin closes].
 // The admin steps stay with a real admin (the script waits for them). A "team changed" conflict
-// (40001) is retried with the current revision, as the screens do. Never logs PINs or tokens.
+// (PT409) is retried with the current revision, as the screens do. Never logs PINs or tokens.
 // Production only with LOAD_TARGET=production, LOAD_CONFIRM=TESTE and the plan file of team-load.mjs.
 // LOAD_SERIAL=1 (04/12): just finish the session, gently: one login at a time, one team at a time.
 import assert from 'node:assert/strict'
@@ -26,7 +26,7 @@ const timed = async (op, call) => {
   const t = performance.now(); const r = await call()
   ;(latency[op] ??= []).push(performance.now() - t)
   if (r.error && poolTimeout(r.error)) retries.poolTimeout++
-  else if (r.error && r.error.code !== '40001') { const k = op + ' ' + r.error.code + ' ' + (r.error.message ?? '').slice(0, 60); errors[k] = (errors[k] ?? 0) + 1 }
+  else if (r.error && r.error.code !== 'PT409') { const k = op + ' ' + r.error.code + ' ' + (r.error.message ?? '').slice(0, 60); errors[k] = (errors[k] ?? 0) + 1 }
   return r
 }
 const pct = (l, p) => { const s = [...l].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : 0 }
@@ -60,7 +60,7 @@ async function withRevision(op, db, id, call) {
     const r = await timed(op, () => call(state))
     if (!r.error) return r
     if (poolTimeout(r.error)) { await delay(1000); continue }
-    if (r.error.code !== '40001') throw new Error(op + ': ' + r.error.message)
+    if (r.error.code !== 'PT409') throw new Error(op + ': ' + r.error.message)
     retries.conflict++; await delay(100 + Math.random() * 300)
   }
   throw new Error(op + ': still conflicting after 20 tries')

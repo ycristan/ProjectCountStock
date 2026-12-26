@@ -382,3 +382,7 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 - Não haverá calculadora de mão para os contadores. Quem precisar calcular (caixas por camada, caixas por pallet) usa a calculadora do próprio celular.
 - Motivo: decisão de Yuri; o vídeo de briefing e o PDF dos contadores dizem isso.
 - Vídeo: o verificador de sobreposição (overlap.mjs) também confere texto e desenho dentro de cada card, e marks.json + folha de conferência mostram cada anel/toque sobre a tela real.
+
+## Tela desatualizada é recusada com PT409, nunca 40001 (2026-12-26)
+- A API do Supabase em produção (PostgREST 14.5) repete sem parar uma transação recusada com 40001: o celular trava e o banco fica em laço. As funções passam a usar PT409, que volta na hora, e a repetição automática aprovada em 25/11 volta a funcionar.
+- Função nova de banco não usa 40001; um teste da CI reprova. A CI roda com a mesma versão da API de produção: o defeito passou despercebido porque ela usava uma versão mais nova. Se o Supabase atualizar a produção, atualizar a versão nos dois workflows.

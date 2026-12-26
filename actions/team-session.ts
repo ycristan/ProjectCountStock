@@ -30,8 +30,8 @@ export async function closeTeamSession(sessionId: string, uncounted: string[]) {
   const db = await createClient()
   const { error } = await db.rpc('close_team_session', { p_session: sessionId, p_uncounted: uncounted })
   if (!error) return {}
-  if (!['40001', '42501', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
-  return { error: error.code === '40001' ? 'The list changed. Refresh and review it again.'
+  if (!['PT409', '42501', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
+  return { error: error.code === 'PT409' ? 'The list changed. Refresh and review it again.'
     : error.message === 'Every team must be closed before the session' ? 'Every team must be closed first.'
     : 'Not closed. Refresh and try again.' }
 }

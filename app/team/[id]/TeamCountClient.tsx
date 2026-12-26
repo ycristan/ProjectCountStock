@@ -178,7 +178,7 @@ export function TeamCountClient({ initial, inventory, back }: {
   }
 
   // Finish requests and the Independent's decisions often happen at the same second. A collision on
-  // the team revision saves nothing (40001), so retry with the current revision instead of making
+  // the team revision saves nothing (PT409), so retry with the current revision instead of making
   // the person hold or tap again. The database still checks role, phase and the counter's state.
   async function onCurrentRevision(run: (revision: string) => Promise<{ error?: string; conflict?: boolean }>) {
     let result = await run(state.revision)

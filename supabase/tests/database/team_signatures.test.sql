@@ -105,7 +105,7 @@ select isnt((pg_temp.flow()).result_version_id,(select id from old_version),'New
 
 -- R11: PIN signature by the person; same version for everyone.
 select pg_temp.as_user(1);
-select throws_ok($q$select pg_temp.sign(gen_random_uuid(),(select id from old_version))$q$,'40001',null,'Old version cannot be signed');
+select throws_ok($q$select pg_temp.sign(gen_random_uuid(),(select id from old_version))$q$,'PT409',null,'Old version cannot be signed');
 select is(pg_temp.sign('70000000-0000-0000-0000-000000000702')->>'phase','signing','T36: Anna signs by PIN');
 select is(pg_temp.sign('70000000-0000-0000-0000-000000000702')->>'phase','signing','T50: signature retry returns the receipt');
 select throws_ok($q$select pg_temp.sign()$q$,'P0001','Already confirmed','No second signature');

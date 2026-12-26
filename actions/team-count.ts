@@ -45,9 +45,9 @@ async function finishCommand(rpc: 'request_team_finish' | 'decide_team_finish', 
   const db = await createClient()
   const { error } = await db.rpc(rpc, args)
   if (!error) return {}
-  if (!['40001', '42501', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
+  if (!['PT409', '42501', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
   // conflict: another team action won the same revision; nothing was saved, so a retry is safe.
-  return error.code === '40001' ? { error: 'The team changed. Refresh and try again.', conflict: true }
+  return error.code === 'PT409' ? { error: 'The team changed. Refresh and try again.', conflict: true }
     : { error: 'Not confirmed. Refresh and try again.' }
 }
 
@@ -81,8 +81,8 @@ export async function decideTeamItem(teamId: string, brand: string, recordId: st
     p_team: teamId, p_brand: brand, p_record: recordId, p_expected_revision: revision, p_command: command,
   })
   if (!error) return {}
-  if (!['40001', '42501', '22023', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
-  return { error: error.code === '40001' ? 'The team changed. Refresh and try again.' : 'Not confirmed. Refresh and try again.' }
+  if (!['PT409', '42501', '22023', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
+  return { error: error.code === 'PT409' ? 'The team changed. Refresh and try again.' : 'Not confirmed. Refresh and try again.' }
 }
 
 export async function startTeamCount(teamId: string, revision: string) {
@@ -104,8 +104,8 @@ export async function saveTeamCount(teamId: string, command: string, revision: s
     p_weight_avg: item.weight_avg, p_tare: item.box_tare_g, p_weighing: payload.weighing ?? null,
   })
   if (error) {
-    if (!['40001', '42501', '22023'].includes(error.code)) await reportTeamContextError('team.count')
-    return { error: error.code === '40001'
+    if (!['PT409', '42501', '22023'].includes(error.code)) await reportTeamContextError('team.count')
+    return { error: error.code === 'PT409'
       ? 'Count or product changed. Close this form, refresh and retry.'
       : 'Count was not confirmed. Check access and retry.' }
   }
@@ -121,8 +121,8 @@ export async function excludeTeamCountParcel(teamId: string, membershipId: strin
     p_team: teamId, p_command: command, p_brand: brand, p_revision: revision, p_parcel: parcelId }))
   if (r.denied) return { error: r.denied }
   if (r.error) {
-    if (!['40001', '42501', '22023'].includes(r.error.code ?? '')) await reportTeamContextError('team.count')
-    return { error: r.error.code === '40001' ? 'Count changed. Close this form, refresh and retry.'
+    if (!['PT409', '42501', '22023'].includes(r.error.code ?? '')) await reportTeamContextError('team.count')
+    return { error: r.error.code === 'PT409' ? 'Count changed. Close this form, refresh and retry.'
       : 'Count was not excluded. Check access and retry.' }
   }
   return { revision: r.data?.revision, excluded: r.data?.excluded }
@@ -140,8 +140,8 @@ export async function saveTeamReconciliation(teamId: string, command: string, re
     p_weight_avg: item.weight_avg, p_tare: item.box_tare_g, p_weighing: payload.weighing ?? null,
   })
   if (error) {
-    if (!['40001', '42501', '22023', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
-    return { error: error.code === '40001'
+    if (!['PT409', '42501', '22023', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
+    return { error: error.code === 'PT409'
       ? 'The team or product changed. Close this form, refresh and retry.'
       : 'Reconciliation was not confirmed. Refresh and retry.' }
   }
@@ -155,8 +155,8 @@ export async function submitTeamReconciliation(teamId: string, revision: string,
   const { error } = await db.rpc('submit_team_reconciliation',
     { p_team: teamId, p_expected_revision: revision, p_command: command })
   if (!error) return {}
-  if (!['40001', '42501', '22023', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
-  return { error: error.code === '40001' ? 'The team changed. Refresh and try again.'
+  if (!['PT409', '42501', '22023', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
+  return { error: error.code === 'PT409' ? 'The team changed. Refresh and try again.'
     : error.message === 'Every item must be resolved before submitting'
       ? 'Every item must be resolved before submitting.' : 'Not submitted. Refresh and try again.' }
 }
@@ -169,8 +169,8 @@ export async function reviewTeamResult(teamId: string, revision: string, command
     p_team: teamId, p_expected_revision: revision, p_command: command, p_accept: accept, p_brands: accept ? null : brands,
   })
   if (!error) return {}
-  if (!['40001', '42501', '22023', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
-  return { error: error.code === '40001' || error.code === 'P0001'
+  if (!['PT409', '42501', '22023', 'P0001'].includes(error.code)) await reportTeamContextError('team.count')
+  return { error: error.code === 'PT409' || error.code === 'P0001'
     ? 'The team changed, possibly by another admin. Refresh and review again.' : 'Not confirmed. Refresh and try again.' }
 }
 

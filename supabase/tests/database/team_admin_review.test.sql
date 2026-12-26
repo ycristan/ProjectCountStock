@@ -81,7 +81,7 @@ select throws_ok($q$select pg_temp.review(false,array['rev-never'])$q$,'22023','
   'T20: product never counted by the team cannot be returned');
 select throws_ok($q$select pg_temp.review(false,array[]::text[])$q$,'22023','Select at least one product to recount','Return needs a selection');
 select throws_ok($q$select pg_temp.review(true,array['rev-eq'])$q$,'22023','Accepting takes no product selection','Accept takes no selection');
-select throws_ok($q$select pg_temp.review(true,null,2)$q$,'40001',null,'Stale screen cannot review');
+select throws_ok($q$select pg_temp.review(true,null,2)$q$,'PT409',null,'Stale screen cannot review');
 
 -- T20: equal, reconciled and tolerance products are all selectable.
 select is(pg_temp.review(false,array['rev-eq','rev-diff','rev-tol','rev-eq'],3,'60000000-0000-0000-0000-000000000701')->>'phase',

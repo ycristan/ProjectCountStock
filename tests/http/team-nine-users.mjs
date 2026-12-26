@@ -172,7 +172,7 @@ try {
     await admin2.p.locator('[data-phase="counting"]').waitFor()
   })
 
-  // Same-instant finishes collide on the team revision (40001, nothing saved). The screen retries
+  // Same-instant finishes collide on the team revision (PT409, nothing saved). The screen retries
   // with the current revision on its own, so nobody has to hold Finish or tap Accept twice.
   await phase('every counter holds Finish at the same time; Independents accept each one', () => all(teams, async t => {
     const accepting = (async () => { // the Independent taps Accept on whoever is waiting, while counters keep finishing

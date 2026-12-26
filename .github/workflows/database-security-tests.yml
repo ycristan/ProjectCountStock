@@ -46,7 +46,9 @@ jobs:
           fi
 
       - name: Start disposable Supabase
-        run: supabase start
+        run: |
+          mkdir -p supabase/.temp && echo v14.5 > supabase/.temp/rest-version # same API version as production (26/12)
+          supabase start
 
       - name: Verify migration preserves existing closed counts (disposable database only)
         env:

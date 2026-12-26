@@ -11,8 +11,8 @@ type Result = { error?: string; phase?: string }
 function enabled() { return process.env.TEAM_SETUP_ENABLED === 'true' }
 
 async function failure(error: { code?: string; message?: string }, fallback: string): Promise<Result> {
-  if (!['40001', '42501', '22023', 'P0001'].includes(error.code ?? '')) await reportTeamContextError('team.count')
-  if (error.code === '40001') return { error: 'The team changed. Refresh and try again.' }
+  if (!['PT409', '42501', '22023', 'P0001'].includes(error.code ?? '')) await reportTeamContextError('team.count')
+  if (error.code === 'PT409') return { error: 'The team changed. Refresh and try again.' }
   if (error.message === 'Already confirmed') return { error: 'Already confirmed.' }
   if (error.message === 'Absence needs a reason') return { error: 'Write the reason.' }
   if (error.message === 'Counters sign first') return { error: 'The Independent signs after every counter.' }
