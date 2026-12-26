@@ -218,6 +218,6 @@ console.log('Live events received by all screens: ' + events.received + '; reads
 console.log('Errors: ' + (Object.keys(errors).length ? JSON.stringify(errors) : 'none'))
 console.log('Monitor screens checked against the database: missing ' + missing + ', wrong value ' + wrongValues + ', stale revision ' + stale)
 assert.equal(missing + wrongValues + stale, 0, 'Every Independent and admin screen ends with every confirmed count')
-assert.equal(Object.keys(errors).filter(k => !k.startsWith('save count 40001')).length, 0, 'No error other than a visible "count changed" conflict')
+assert.equal(Object.keys(errors).filter(k => !k.startsWith('save count PT409')).length, 0, 'No error other than a visible "count changed" conflict')
 console.log('PASS: load test, ' + teams.length + ' teams, ' + devices.length + ' devices, ' + SECONDS + ' s of nonstop counting')
 process.exit(0)

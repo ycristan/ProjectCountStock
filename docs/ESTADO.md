@@ -1,4 +1,4 @@
-# Estado — 2026-12-21
+# Estado — 2026-12-26
 
 Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consultar os conectores.
 
@@ -6,33 +6,29 @@ Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consu
 Próxima contagem oficial de equipes: **02/01/2027**. Produção congelada de 12/12 a 02/01, só correção urgente.
 Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 
-## Em produção
-`main` com fluxo novo desde 29/10: painel do admin, contagem ao vivo, Inventory por warehouse, Audit Inventory, Auditor, assinatura no aparelho, Excel em inglês, Sentry, "Start session count", Force Close e Delete de sessão de equipes.
-#134: cartões no celular; #135: visual novo + impeccable; #139: parcelas (escolher qual editar, Add por peso, excluir com PIN); #140: cartões de login em etiqueta Zebra 101 × 51 mm.
+## Urgente, antes de 02/01: "Hold to finish" trava
+- Teste em produção de 26/12 (warehouse TESTE, 9 telas): quando dois contadores da mesma equipe terminam quase juntos, um celular fica preso por 2 minutos ou mais. O "Reject" do Independente também trava. Terminando um por vez, o fluxo inteiro passou, até o Excel.
+- Correção: migration `20261226210000_stale_screen_conflict_code.sql` e o app, na mesma PR. Aplicar a migration primeiro e depois publicar o app; as duas só com autorização de Yuri.
+- Sem a correção em 02/01: um contador termina por vez, o Independente só aceita ou rejeita depois que todos terminarem, e celular preso se resolve recarregando a página.
+- Depois de publicar: repetir na TESTE o término simultâneo.
 
 ## Contagem oficial do Service Warehouse (18/12)
-- Equipe fechada com 464 registros. Nenhuma exclusão chegou ao servidor: o "Save Edit" ficava ativo ao lado do PIN. Itens zerados por edição em vez de excluídos: P814, P70003, P70005, 096922, 097676. Yuri precisa revisar esses 5 no resultado.
-- Quedas de conexão: Sentry com `Load failed` em `team.save` e `team.read`, com o aparelho dizendo que estava online (Wi-Fi fraco no armazém).
-- Achado em 18/12: uma falha de leitura recriava a tela do contador e apagava o formulário aberto com os números digitados. Corrigido na PR urgente.
+- Equipe fechada com 464 registros. Nenhuma exclusão chegou ao servidor. Itens zerados por edição em vez de excluídos: P814, P70003, P70005, 096922, 097676. Yuri precisa revisar esses 5 no resultado.
+- Quedas de conexão por Wi-Fi fraco no armazém. Cobertura de rede é a solução mais rápida.
 
-## Bug achado em 21/12 (urgente, antes de 02/01)
-- Produto cuja única contagem foi excluída ("Hold to exclude") travava o "Hold to submit to admin" ("Not submitted. Refresh and try again."). Correção: migration `20261221100000_team_result_skips_excluded_counts.sql` na PR do vídeo (#142). Aplicação no banco só com autorização de Yuri.
-
-## Em andamento
-- PR urgente (exceção ao congelamento): exclusão e assinatura em pop-up, teste de 10 exclusões em dois celulares. Merge só com autorização de Yuri.
-- Depois de 02/01: comentário opcional na exclusão e na reconciliação (migration, PR separada; aprovado por Yuri).
-- Modo offline: aguarda decisão de Yuri (antes ou depois de 02/01). Cobertura de rede no armazém é a solução mais rápida.
-- Teste manual de Yuri imprimindo na Zebra.
-- Vídeo de briefing v5 (24 cenas no visual novo aprovado por Yuri: celular e laptop com telas reais, mão que toca e digita, desenhos animados, legenda em faixa própria, nenhum texto coberto) e 3 PDFs por papel: entregues para revisão de Yuri.
+## Depois de 02/01
+- Backup diário do banco falha desde 17/11, na conferência de restauração (coluna nova do Auth). Yuri decidiu corrigir só depois da contagem oficial.
+- Demais achados da análise de 26/12 (PINs visíveis entre colegas no fluxo antigo, dependências com alerta de segurança): também depois.
+- Comentário opcional na exclusão e na reconciliação (migration, PR separada; aprovado por Yuri).
 
 ## Decisões pendentes de Yuri
+- Modo offline: antes ou depois de 02/01.
 - Tolerância em gramas e `solo_sessions.access_pin` sem uso: remover depois de 02/01.
-- Rede do ambiente `countstock`: liberar um curinga `productionresultssa*.blob.core.windows.net` só pelas configurações do ambiente.
-- Pendente: teste manual da #128; fechar ou apagar "Load test 03/12" e "Rehearsal 02/12" na warehouse TESTE.
+- Testes manuais: impressão na Zebra e a #128. Revisão do vídeo de briefing v5 e dos 3 PDFs.
 
 ## A verificar
-- Teste de nove usuários: falha só no CI, logo após a largada (clique da contagem sem resposta), também antes desta PR; não reproduz no container. O teste agora registra no log o que cada celular mostra na falha.
-- Pedido de término com 3 pessoas estourou o tempo em 04/12 (sessão de carga); conferir se repete.
+- Reabrir um produto menos de 1 segundo depois de um "Add" pode abrir a edição sem perguntar qual contagem (visto pelo robô em 26/12, não investigado).
+- Teste de nove usuários: falha rara só no CI, logo após a largada; não reproduz no container.
 - Idioma: 13 mensagens do banco ainda dizem "authorized" (exige migration).
 - O conector da Vercel não grava variáveis (403): produção é republicada por merge na `main`.
 

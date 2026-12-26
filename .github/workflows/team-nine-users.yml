@@ -48,6 +48,7 @@ jobs:
       - name: Start disposable Supabase
         run: |
           if [ ! -f supabase/config.toml ]; then supabase init; fi
+          mkdir -p supabase/.temp && echo v14.5 > supabase/.temp/rest-version # same API version as production (26/12)
           supabase start
 
       - uses: actions/setup-node@v4

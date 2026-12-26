@@ -95,7 +95,7 @@ select set_config('request.jwt.claim.sub','50000000-0000-0000-0000-000000000003'
 select throws_ok($q$select pg_temp.r('rec-eq',2,1,0,null)$q$,'P0001','Item does not need reconciliation','Equal item is not reconciled');
 select throws_ok($q$select pg_temp.r('rec-tol',2,0,99,null,gen_random_uuid(),1)$q$,'P0001','Item does not need reconciliation',
   'Tolerance item needs the Independent choice first');
-select throws_ok($q$select pg_temp.r('rec-diff',1,0,9,null)$q$,'40001',null,'Stale screen cannot reconcile');
+select throws_ok($q$select pg_temp.r('rec-diff',1,0,9,null)$q$,'PT409',null,'Stale screen cannot reconcile');
 select throws_ok($q$select public.submit_team_reconciliation('50000000-0000-0000-0000-000000000200',2,gen_random_uuid())$q$,
   'P0001','Every item must be resolved before submitting','T18: submission blocked while items are pending');
 select public.decide_team_item('50000000-0000-0000-0000-000000000200','rec-tol',

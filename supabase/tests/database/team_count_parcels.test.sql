@@ -69,14 +69,14 @@ select is((select ended_reason from pg_temp.parcels('par-1') where cases=3),'edi
 select is((select replaces_id from pg_temp.parcels('par-1') where cases=1),
   (select id from pg_temp.parcels('par-1') where cases=3),'New parcel points to the one it replaced');
 select throws_ok($q$select pg_temp.save('par-1',(select id from pg_temp.parcels('par-1') where cases=3),9,0)$q$,
-  '40001',null,'An edited parcel cannot be edited again');
+  'PT409',null,'An edited parcel cannot be edited again');
 select throws_ok($q$select public.save_team_count('a1000000-0000-0000-0000-000000000200',gen_random_uuid(),'par-1',0,null,0,1,0,false,10,5,100,300,null)$q$,
-  '40001',null,'Stale screen cannot add');
+  'PT409',null,'Stale screen cannot add');
 
 -- 3. Blind count: parcels only for the counter who made them.
 select pg_temp.as_user(2);
 select is(pg_temp.mine('par-1'),null,'Other counter does not see the count');
-select throws_ok($q$select pg_temp.save('par-1',pg_temp.active('par-1',2),1,0)$q$,'40001',null,
+select throws_ok($q$select pg_temp.save('par-1',pg_temp.active('par-1',2),1,0)$q$,'PT409',null,
   'Other counter cannot edit a parcel of another record');
 select pg_temp.as_user(3);
 select is(pg_temp.mine('par-1')->>'quantity','40','Independent monitors the total');
@@ -93,7 +93,7 @@ select is((select public.exclude_team_count_parcel('a1000000-0000-0000-0000-0000
   '2','Excluding the 2 cases leaves 20 units');
 select is((select ended_reason from pg_temp.parcels('par-1') where cases=2),'excluded','Excluded parcel stays recorded');
 select is((select ended_by from pg_temp.parcels('par-1') where cases=2),'a1000000-0000-0000-0000-000000000001'::uuid,'Who excluded is recorded');
-select throws_ok($q$select pg_temp.exclude('par-1',(select id from pg_temp.parcels('par-1') where cases=2))$q$,'40001',null,
+select throws_ok($q$select pg_temp.exclude('par-1',(select id from pg_temp.parcels('par-1') where cases=2))$q$,'PT409',null,
   'An excluded parcel cannot be excluded again');
 select pg_temp.exclude('par-1',pg_temp.active('par-1',1));
 select is((pg_temp.rec('par-1')).quantity_units,10::bigint,'Second exclusion leaves the weighed parcel');

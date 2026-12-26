@@ -45,7 +45,7 @@ select throws_ok($q$select public.request_team_finish('20000000-0000-0000-0000-0
 
 select throws_ok($q$select public.decide_team_finish('20000000-0000-0000-0000-000000000200','20000000-0000-0000-0000-000000000301',true,1,'20000000-0000-0000-0000-000000000801')$q$,'42501','Finish operation not authorized','Counter cannot self approve');
 
-select throws_ok($q$select public.request_team_finish('20000000-0000-0000-0000-000000000200','20000000-0000-0000-0000-000000000301',0,'20000000-0000-0000-0000-000000000801')$q$,'40001','Team changed; refresh before deciding','Stale state does not change membership');
+select throws_ok($q$select public.request_team_finish('20000000-0000-0000-0000-000000000200','20000000-0000-0000-0000-000000000301',0,'20000000-0000-0000-0000-000000000801')$q$,'PT409','Team changed; refresh before deciding','Stale state does not change membership');
 
 select lives_ok($q$select public.request_team_finish('20000000-0000-0000-0000-000000000200','20000000-0000-0000-0000-000000000301',1,'20000000-0000-0000-0000-000000000801')$q$,'T06: own request succeeds through authorized command');
 
