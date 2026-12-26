@@ -1,4 +1,4 @@
-# Estado — 2026-12-21
+# Estado — 2026-12-26
 
 Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consultar os conectores.
 
@@ -15,15 +15,15 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 - Quedas de conexão: Sentry com `Load failed` em `team.save` e `team.read`, com o aparelho dizendo que estava online (Wi-Fi fraco no armazém).
 - Achado em 18/12: uma falha de leitura recriava a tela do contador e apagava o formulário aberto com os números digitados. Corrigido na PR urgente.
 
-## Bug achado em 21/12 (urgente, antes de 02/01)
-- Produto cuja única contagem foi excluída ("Hold to exclude") travava o "Hold to submit to admin" ("Not submitted. Refresh and try again."). Correção: migration `20261221100000_team_result_skips_excluded_counts.sql` na PR do vídeo (#142). Aplicação no banco só com autorização de Yuri.
+## Bug achado em 21/12: corrigido
+- Produto cuja única contagem foi excluída travava o "Hold to submit to admin". Migration `20261221100000_team_result_skips_excluded_counts.sql` aplicada na produção em 26/12 com autorização de Yuri; código na `main` pela #142.
 
 ## Em andamento
 - PR urgente (exceção ao congelamento): exclusão e assinatura em pop-up, teste de 10 exclusões em dois celulares. Merge só com autorização de Yuri.
 - Depois de 02/01: comentário opcional na exclusão e na reconciliação (migration, PR separada; aprovado por Yuri).
 - Modo offline: aguarda decisão de Yuri (antes ou depois de 02/01). Cobertura de rede no armazém é a solução mais rápida.
 - Teste manual de Yuri imprimindo na Zebra.
-- Vídeo de briefing v5 (24 cenas no visual novo aprovado por Yuri: celular e laptop com telas reais, mão que toca e digita, desenhos animados, legenda em faixa própria, nenhum texto coberto) e 3 PDFs por papel: entregues para revisão de Yuri.
+- Vídeo de briefing v5 (24 cenas, revisado: desenhos centrados, números animados, marcações conferidas sobre as telas reais, calculadora do celular) e 3 PDFs por papel: na `main` (#142), entregues a Yuri.
 
 ## Decisões pendentes de Yuri
 - Tolerância em gramas e `solo_sessions.access_pin` sem uso: remover depois de 02/01.
