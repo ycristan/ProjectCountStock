@@ -24,7 +24,7 @@ Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 ## Decisões pendentes de Yuri
 - Modo offline: antes ou depois de 02/01.
 - Tolerância em gramas e `solo_sessions.access_pin` sem uso: remover depois de 02/01.
-- Testes manuais: impressão na Zebra e a #128. Revisão do vídeo de briefing v5 e dos 3 PDFs.
+- Testes manuais: impressão na Zebra e a #128. Vídeo de briefing v5 e 3 PDFs por papel: na `main`, entregues a Yuri.
 
 ## A verificar
 - Reabrir um produto menos de 1 segundo depois de um "Add" pode abrir a edição sem perguntar qual contagem (visto pelo robô em 26/12, não investigado).
