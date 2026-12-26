@@ -367,3 +367,18 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 ## Queda de conexão não apaga a contagem aberta (2026-12-18)
 - Uma falha de leitura (Wi-Fi que pisca, ou o tempo real demorando a conectar) recriava a busca do contador e apagava o formulário aberto. Agora a tela se mantém, o salvamento não é bloqueado pela falha de leitura e, se não salvar, o contador aperta salvar de novo quando a rede volta. O servidor continua conferindo fase e revisão, e repetir o envio não duplica a contagem.
 - Não é modo offline: sem rede, nada é salvo. O "Hold to finish" continua exigindo conexão confirmada.
+
+## Vídeo de briefing v4 e PDFs por papel (2026-12-21)
+- Yuri trocou o roteiro pelo v4 (24 cenas) e aceitou passar dos 5 minutos: voz a 1.3 (cerca de 11 minutos) e a música "Efficiency Briefing" em loop. Um vídeo só, porque todos assistem juntos na sala.
+- Nomes de botão seguem o app, exceto "Team PIN" e "Personal PIN", que seguem o cartão impresso. Cena de ausência corrigida para o fluxo real: o Independente marca o contador ausente; a ausência do Independente é marcada pelo admin e testemunhada por um contador.
+- PDF por e-mail: um para Contadores 1 e 2, um para o Independente, um para o admin.
+
+## Vídeo de briefing v5 (2026-12-21)
+- Yuri achou o v4 amador e com tela vazia; aprovou o visual v5 pelas telas-modelo (cenas 9, 11 e 15) e pediu as 24 cenas nele.
+- Regra de Yuri: nenhum texto ou imagem cobre outro. O `overlap.mjs` confere o vídeo inteiro a cada 0,1 s antes de renderizar.
+- Telas de admin aparecem num laptop; a coluna de PINs da tela de fechamento vai borrada, mesmo com dados fictícios.
+
+## Calculadora na contagem (2026-12-21)
+- Não haverá calculadora de mão para os contadores. Quem precisar calcular (caixas por camada, caixas por pallet) usa a calculadora do próprio celular.
+- Motivo: decisão de Yuri; o vídeo de briefing e o PDF dos contadores dizem isso.
+- Vídeo: o verificador de sobreposição (overlap.mjs) também confere texto e desenho dentro de cada card, e marks.json + folha de conferência mostram cada anel/toque sobre a tela real.

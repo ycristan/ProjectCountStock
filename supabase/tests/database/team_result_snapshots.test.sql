@@ -8,7 +8,8 @@ insert into public.app_user_access(user_id,access_kind) values('30000000-0000-00
 insert into public.warehouses(id,name) values('30000000-0000-0000-0000-000000000090','Snapshot Warehouse');
 insert into public.inventory_items(brand_code,brand_name,bpu,pallet_size,weight_avg,brand_active,warehouse_id)
 values('snapshot-a','Original label',20,5,10,true,'30000000-0000-0000-0000-000000000090'),
-('snapshot-uncounted','Not counted',1,0,0,false,'30000000-0000-0000-0000-000000000090');
+('snapshot-uncounted','Not counted',1,0,0,false,'30000000-0000-0000-0000-000000000090'),
+('snapshot-excluded','Counted then excluded',1,0,0,true,'30000000-0000-0000-0000-000000000090');
 insert into public.item_bin_locations(brand_code,bin_location) values('snapshot-a','40B');
 insert into public.count_sessions(id,warehouse_id) values('30000000-0000-0000-0000-000000000100','30000000-0000-0000-0000-000000000090');
 insert into public.teams(id,session_id,team_name) values('30000000-0000-0000-0000-000000000200','30000000-0000-0000-0000-000000000100','Original team');
@@ -24,6 +25,9 @@ update public.team_flows set phase='counting',revision=1 where team_id='30000000
 insert into public.team_count_records(team_id,assignment_id,slot_id,brand_code,cases,method,bpu_at_entry,weighing) values
 ('30000000-0000-0000-0000-000000000200','30000000-0000-0000-0000-000000000501','30000000-0000-0000-0000-000000000401','snapshot-a',10,'manual',20,null),
 ('30000000-0000-0000-0000-000000000200','30000000-0000-0000-0000-000000000502','30000000-0000-0000-0000-000000000402','snapshot-a',10,'weight',20,'{"rounds":[{"boxes":0,"grams":1}],"visualCases":0}');
+-- A count excluded by its counter (parcels, 2026-12-08) stays recorded but is no longer counted (bug found 21/12).
+insert into public.team_count_records(team_id,assignment_id,slot_id,brand_code,cases,method,bpu_at_entry,weighing,excluded_at) values
+('30000000-0000-0000-0000-000000000200','30000000-0000-0000-0000-000000000501','30000000-0000-0000-0000-000000000401','snapshot-excluded',3,'manual',1,null,now());
 select throws_ok($q$select private.build_team_result_snapshot('30000000-0000-0000-0000-000000000200',1,'30000000-0000-0000-0000-000000000303','[{"brand_code":"snapshot-a","quantity_units":200,"resolution":"reconciled","resolved_by":"30000000-0000-0000-0000-000000000303"}]'::jsonb)$q$,'P0001','Result snapshot requires current admin review','Cannot snapshot during counting');
 
 update public.team_memberships set finish_state='requested' where team_id='30000000-0000-0000-0000-000000000200' and role='counter';
@@ -41,10 +45,13 @@ select throws_ok($q$select private.build_team_result_snapshot('30000000-0000-000
 
 select throws_ok($q$select private.build_team_result_snapshot('30000000-0000-0000-0000-000000000200',3,'30000000-0000-0000-0000-000000000303','[{"brand_code":"snapshot-a","quantity_units":200,"resolution":"reconciled","resolved_by":"30000000-0000-0000-0000-000000000301"}]'::jsonb)$q$,'P0001','Only independent can be attributed a reconciliation','Regular counter cannot be labelled reconciler');
 
+select throws_ok($q$select private.build_team_result_snapshot('30000000-0000-0000-0000-000000000200',3,'30000000-0000-0000-0000-000000000303','[{"brand_code":"snapshot-a","quantity_units":200,"resolution":"reconciled","resolved_by":"30000000-0000-0000-0000-000000000303"},{"brand_code":"snapshot-excluded","quantity_units":3,"resolution":"equal","resolved_by":null}]'::jsonb)$q$,'P0001','Result product was not counted by this team','Excluded count cannot enter the team result');
+
 select lives_ok($q$select private.build_team_result_snapshot('30000000-0000-0000-0000-000000000200',3,'30000000-0000-0000-0000-000000000303','[{"brand_code":"snapshot-a","quantity_units":200,"resolution":"reconciled","resolved_by":"30000000-0000-0000-0000-000000000303"}]'::jsonb)$q$,'Complete result version can be built internally');
 select is((select bpu from public.team_result_items),20,'BPU copied by database');
 select is((select final_cases from public.team_result_items),10::bigint,'Official cases use copied BPU');
 select is((select jsonb_array_length(source_counts) from public.team_result_items),2,'Both original sources are retained, not summed');
+select is((select count(*) from public.team_result_items where brand_code='snapshot-excluded'),0::bigint,'Product whose only count was excluded seals without it');
 select is((select jsonb_array_length(participants) from public.team_result_versions),3,'All variable participants retained');
 select is((select participants->0->>'role' from public.team_result_versions),'independent','Preserved participant order starts with independent');
 select throws_ok($q$update public.team_result_items set quantity_units=1$q$,'P0001','Result items are immutable','Cannot rewrite official quantity');
