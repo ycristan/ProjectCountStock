@@ -397,3 +397,9 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 - Yuri enviou a lista "non stockable" (72 Brand Codes): esses itens nunca deveriam ter entrado no inventário. 29 estavam no BDS Main (16 ativos, 13 inativos); os outros 43 não existiam em nenhuma warehouse.
 - Exceção autorizada por Yuri só para esta lista: os 29 foram apagados de vez em produção, com seus BINs, 82 linhas de resultado com zero de 4 sessões fechadas de julho (warehouse "Main") e 1 contagem Independente fechada com zero (9643). Nenhum tinha contagem de equipe. A regra "desativar, nunca excluir" continua valendo para todo o resto.
 - Antes de apagar, o agente exportou uma cópia dos dados afetados, porque o backup diário falha desde 17/11. O upload não tem coluna "Non Stockable": se a planilha de origem trouxer esses códigos de novo, eles voltam.
+
+## Planilha nova do BDS Main: pesos, BINs e códigos (2026-12-31)
+- Yuri: peso sempre em gramas (KG ×1000). Peso duvidoso de item inativo é apagado. Ficam sem peso: libras, "Case Grams", valor dentro da unidade, peso zero, sanduíches ativos (Food - Sandwiches) e as meals Carroll/Nutriquick. Bulk: o peso é o do pacote × BPU.
+- BINs vêm das etiquetas dos racks. Item inativo fica sem BIN, salvo 121 e 3114 (sem conflito). Ativo sem BIN fica em branco: "N/A" viraria um BIN real compartilhado. BPU divergente entre rack e inventário: vale o inventário.
+- Parts/Parts - New ficam fora da planilha da Main. Saem também os 72 não estocáveis e mais 25 códigos de dinheiro, serviço, teste e Micro Market (Float, Sundry, Gas, test etc.).
+- O código 52 vira 0052: o 52 fica inativo com seu histórico e o 0052 entra como item novo. Renomear exigiria desligar as travas dos resultados oficiais, e Yuri escolheu não fazer isso.
