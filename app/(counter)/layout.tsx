@@ -61,8 +61,8 @@ export default async function CounterLayout({ children }: { children: React.Reac
       : [{ href: '/busca', label: 'Search', icon: 'search' }, { href: '/finalizar', label: 'Finalise', icon: 'check' }]
 
   return (
-    <div className="min-h-screen bg-ground">
-      <AppHeader name={name} detail={role === 'independente' ? 'Independent' : role ? 'Counter' : undefined} items={items} />
+    <div className="min-h-[calc(100svh-var(--bottom-bar))] bg-ground">
+      <AppHeader barInPage name={name} detail={role === 'independente' ? 'Independent' : role ? 'Counter' : undefined} items={items} />
       {sessionClosed ? (
         <main className="px-4 py-6 max-w-lg mx-auto">
           <div className={cardClass + ' p-6 text-center'}>

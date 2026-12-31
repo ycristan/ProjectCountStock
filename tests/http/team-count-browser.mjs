@@ -11,7 +11,7 @@ const confirmInApp=async p=>{await p.locator('dialog[open] [data-confirm]').clic
 // Hold to finish (components/hold-button.tsx): Space held through the 4 s countdown.
 // Hold to submit to admin (same component): Space held through the 4 s countdown.
 const holdToSubmit=async p=>{await p.getByRole('button',{name:'Hold to submit to admin',exact:true}).focus();await p.keyboard.down('Space');await delay(4300);await p.keyboard.up('Space')}
-const holdToFinish=async p=>{await p.getByRole('button',{name:'Hold to finish',exact:true}).focus();await p.keyboard.down('Space');await delay(4300);await p.keyboard.up('Space')}
+const holdToFinish=async p=>{await p.getByRole('textbox',{name:'Find product'}).fill('');await p.getByRole('button',{name:'Hold to finish',exact:true}).focus();await p.keyboard.down('Space');await delay(4300);await p.keyboard.up('Space')}
 
 export async function verifyTeamCountBrowser({base,db,status,sql,login,browser,page,plan,session,wh,envelopes}) {
   assert.equal(process.env.GITHUB_ACTIONS,'true')
@@ -220,7 +220,8 @@ export async function verifyTeamCountBrowser({base,db,status,sql,login,browser,p
         assert.equal(await first.p.getByRole('button',{name:'Hold to finish',exact:true}).count(),0)
         stage='independent rejects, counter counts again'
         await counterRow.getByRole('button',{name:'Reject',exact:true}).click()
-        await first.p.getByText('Your count status: Counting',{exact:true}).waitFor()
+        await first.p.getByRole('textbox',{name:'Find product'}).fill('')
+        await first.p.getByRole('button',{name:'Hold to finish',exact:true}).waitFor()
         await first.p.getByRole('alert').filter({hasText:'Your finish was rejected by the Independent.'}).waitFor()
         await first.p.reload()
         await first.p.getByRole('alert').filter({hasText:'Your finish was rejected by the Independent.'}).waitFor()

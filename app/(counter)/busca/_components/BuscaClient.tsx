@@ -32,7 +32,8 @@ type Props = {
   // ponytail: solo count injeta submit próprio + header; padrão = fluxo de equipe
   onSubmit?: (payload: LancarContagemPayload) => Promise<LancarContagemResult>
   headerSlot?: React.ReactNode
-  // Shown only with the product list, never over a count form (Finish must not sit next to Confirm Count).
+  // End of the page, only with an empty search: never beside Confirm Count nor over the results. It never
+  // sticks to the screen: iOS 26 leaves sticky and fixed bars mid-screen after the keyboard closes (30/12).
   footerSlot?: React.ReactNode
   // ponytail: quando true, items já é a lista pré-selecionada (pequena) do admin —
   // mostra ela direto em vez de exigir que o contador já saiba o que procurar
@@ -240,7 +241,7 @@ export function BuscaClient({ items: initialItems, onSubmit, onExclude, headerSl
           </div>
         </div>
       )}
-      {footerSlot}
+      {!termo.trim() && footerSlot && <div className="mt-4">{footerSlot}</div>}
     </div>
   )
 }

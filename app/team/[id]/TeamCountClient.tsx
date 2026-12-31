@@ -255,8 +255,7 @@ export function TeamCountClient({ initial, inventory, back }: {
   // One sentence: what is happening and what this person does now.
   const guidance = state.phase === 'setup' ? (state.role === 'admin' ? 'Everyone has their card? Start the count.' : 'Wait: the admin has not started the count yet.')
     : state.phase === 'counting' ? (state.role === 'counter'
-        ? state.finishState === 'counting' ? 'Find each product, count it and save. When you are done, press and hold Hold to finish.'
-        : state.finishState === 'requested' ? 'You asked to finish. Wait for the Independent to accept.'
+        ? state.finishState === 'requested' ? 'You asked to finish. Wait for the Independent to accept.'
         : 'Your count is accepted. Wait for the others.'
       : state.role === 'independent' ? 'Watch the counts. Accept or reject each counter who asks to finish.'
       : 'The team is counting. Counts appear here live.')
@@ -317,7 +316,8 @@ export function TeamCountClient({ initial, inventory, back }: {
       </span>
     </div>}
 
-    <div className="flex flex-col gap-2 rounded-lg bg-brand p-4 text-white">
+    {/* Not while a counter is counting: the search and the list need the space (Yuri, 31/12). */}
+    {!(state.role === 'counter' && state.phase === 'counting' && state.finishState === 'counting') && <div className="flex flex-col gap-2 rounded-lg bg-brand p-4 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong className="text-lg font-semibold">{PHASE_LABEL[state.phase] ?? state.phase}</strong>
         {/* No count status before the start: "Counting" next to "Not started" confused people (video of 30/11). */}
@@ -328,7 +328,7 @@ export function TeamCountClient({ initial, inventory, back }: {
       {state.role === 'counter' && state.phase !== 'setup' && <p className="m-0 text-[13px] text-on-ink-2">
         Your count status: {statusLabel[state.finishState ?? ''] ?? state.finishState}</p>}
       {state.role === 'counter' && state.phase === 'counting' && <p className="m-0 text-[13px] text-on-ink-2">Blind count: you only see your own quantities.</p>}
-    </div>
+    </div>}
 
     {unavailable && <p role="alert" className="m-0 rounded-md bg-alert px-3 py-2 text-[15px] font-medium text-white">Connection or access unavailable. Your open count stays on screen: if it does not save, press save again when the connection is back.</p>}
     {notice && <p role="status" className="m-0 rounded-md border border-line-2 bg-surface px-3 py-2 text-[15px] font-medium">{notice}</p>}
@@ -402,8 +402,7 @@ export function TeamCountClient({ initial, inventory, back }: {
 
     {state.phase !== 'setup' && !canReconcile && <div className={monitor ? 'mx-auto w-full max-w-lg' : ''}><BuscaClient key={counting ? 'count' : 'consult'}
       items={items} readOnly={!counting} onSubmit={submit} onExclude={exclude}
-      footerSlot={state.role === 'counter' && canCount && state.membershipId && <div className="sticky bottom-[var(--bottom-bar)] -mx-4 border-t border-line bg-ground px-4 py-3">
-        <HoldButton label="Hold to finish" disabled={pending} onHeld={async () => {
+      footerSlot={state.role === 'counter' && canCount && state.membershipId && <HoldButton label="Hold to finish" disabled={pending} onHeld={async () => {
           const ok = await confirm({ title: 'Finish my count?', confirm: 'Confirm finish',
             text: 'You will not be able to add or edit counts unless the Independent rejects it.' })
           if (!ok) return
@@ -411,8 +410,7 @@ export function TeamCountClient({ initial, inventory, back }: {
           const command = crypto.randomUUID()
           finish(() => onCurrentRevision(revision => requestTeamFinish(teamId, membershipId, revision, command)),
             'Finish requested. Waiting for the Independent.')
-        }} />
-      </div>} /></div>}
+        }} />} /></div>}
 
     {monitor && !unavailable && !['setup', 'counting'].includes(state.phase) && <div className="flex flex-col gap-3">
       <h2 className="m-0 font-display text-lg font-semibold">Comparison</h2>
@@ -472,7 +470,7 @@ export function TeamCountClient({ initial, inventory, back }: {
       </div>
       {equalCount > 0 && <Button variant="outline" size="md" full onClick={() => setShowEqual(v => !v)}>
         {hiddenEqual > 0 ? 'Show ' + hiddenEqual + ' equal ' + (hiddenEqual === 1 ? 'product' : 'products') : 'Hide equal products'}</Button>}
-      {canReconcile && comparison.length > 0 && <div className="sticky bottom-[var(--bottom-bar)] -mx-4 flex flex-col gap-2 border-t border-line bg-ground px-4 py-3">
+      {canReconcile && comparison.length > 0 && <div className="flex flex-col gap-2">
         <p className="m-0 text-[15px] font-medium">{pendingItems === 0 ? 'Every item is resolved.' : pendingItems + ' item(s) still need a decision or reconciled count.'}</p>
         {/* Same safeguard as a counter's "Hold to finish" (Yuri, 24/11): hold 4 s, then confirm. */}
         <HoldButton label="Hold to submit to admin" disabled={pending || pendingItems > 0}

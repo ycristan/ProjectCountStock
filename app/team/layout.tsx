@@ -17,8 +17,8 @@ export default async function TeamLayout({ children }: { children: React.ReactNo
     : undefined
 
   return (
-    <div className="min-h-screen bg-ground">
-      <AppHeader name={name} detail={detail} area={admin ? 'Admin' : undefined}
+    <div className="min-h-[calc(100svh-var(--bottom-bar))] bg-ground">
+      <AppHeader barInPage name={name} detail={detail} area={admin ? 'Admin' : undefined}
         items={admin ? [{ href: '/admin', label: 'Admin home', icon: 'home' }] : [{ href: '/team', label: 'Count', icon: 'search' }]} />
       {children}
     </div>

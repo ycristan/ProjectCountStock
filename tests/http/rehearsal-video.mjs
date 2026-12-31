@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import * as XLSX from 'xlsx'
-import { LAPTOP, PHONE, all, assertButtonsLookLikeButtons, base, checked, composeGrid, confirmInApp, disposableSupabase, failureShots, hold,
+import { LAPTOP, PHONE, all, assertButtonsLookLikeButtons, assertNothingFloats, base, checked, composeGrid, confirmInApp, disposableSupabase, failureShots, hold,
   openDevices, options, pace, startApp, until } from './multi-device.mjs'
 
 const { status, db } = disposableSupabase()
@@ -119,6 +119,30 @@ try {
     await admin.p.goto(base + '/admin/sessao/' + session + '/ao-vivo')
   })
 
+  await phase('Counter screen: search, list and buttons share the phone without covering each other', async () => {
+    const p = c1.p, finishButton = p.getByRole('button', { name: 'Hold to finish', exact: true })
+    const search = p.getByRole('textbox', { name: 'Find product' })
+    await assertNothingFloats(p, 'empty search')
+    assert.equal(await p.getByText(/Your count status|Blind count/).count(), 0, 'no status card while counting')
+    assert.equal(await finishButton.count(), 1)
+    await search.fill('teste')
+    await p.getByRole('button').filter({ hasText: 'TESTE-010' }).waitFor()
+    await assertNothingFloats(p, 'results')
+    assert.equal(await finishButton.count(), 0, 'Finish never over the results')
+    await p.evaluate(() => scrollTo(0, 0))
+    const first = await p.getByRole('region', { name: 'Active products', exact: true }).getByRole('button').first().boundingBox()
+    assert.ok(first.y + first.height <= 844 - 336, 'first result above an open keyboard, bottom at ' + Math.round(first.y + first.height))
+    await pace()
+    await p.getByRole('button').filter({ hasText: 'TESTE-005' }).click()
+    await assertNothingFloats(p, 'count form')
+    await p.getByRole('button', { name: 'Count by Weight', exact: true }).click()
+    await assertNothingFloats(p, 'weight form')
+    await pace()
+    await p.getByRole('button', { name: 'Back to search', exact: true }).click()
+    await search.fill('')
+    await finishButton.waitFor()
+  })
+
   await phase('Counters 3-4: the briefing quantities, at the same time', () => all([
     (async () => {
       for (const [code, f] of [['TESTE-001', [[1, 5], [2, 3]]], ['TESTE-002', [[1, 10], [2, 0]]], ['TESTE-003', [[1, 7], [2, 2]]],
@@ -148,6 +172,7 @@ try {
     await finish(c2)
     await ind.p.locator('[data-member="2"]').getByRole('button', { name: 'Accept', exact: true }).click()
     await ind.p.locator('[data-phase="reconciling"]').waitFor()
+    await assertNothingFloats(ind.p, 'reconciling')
   })
 
   await phase('Independent 4: weight tolerance, two reconciliations, submit', async () => {

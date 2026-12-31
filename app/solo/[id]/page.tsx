@@ -65,9 +65,9 @@ export default async function SoloCounterPage({ params }: { params: Promise<{ id
     })
 
   return <>
-    <AppHeader name={session.counter_name ?? 'Solo counter'} items={SOLO_NAV} detail={'Solo count, ' + session.title}
+    <AppHeader barInPage name={session.counter_name ?? 'Solo counter'} items={SOLO_NAV} detail={'Solo count, ' + session.title}
       status={<Tag tone="brand">Counting</Tag>} />
-    <main className="mx-auto max-w-lg px-4 pt-4">
+    <main className="mx-auto max-w-lg px-4 pt-4 pb-5">
       <SoloCounterClient
         sessionId={id}
         title={session.title}
