@@ -6,14 +6,14 @@ Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consu
 Próxima contagem oficial de equipes: **02/01/2027**. Produção congelada de 12/12 a 02/01, só correção urgente.
 Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
 
-## Telas de contagem no iPhone (contagem de 30/12)
-- Barras paravam no meio da tela e produtos apareciam em branco. Conserto em PR, sem migration. Só publicar com o teste de Yuri no iPhone (preview, warehouse TESTE) aprovado até 01/01 ao meio-dia; senão, contar com a versão atual.
-- Se acontecer em 02/01 na versão atual: rolar até o topo ou recarregar a página. O vídeo de briefing v5 e o PDF dos contadores ainda mostram a tela antiga.
+## Telas de contagem no iPhone: corrigido em produção (31/12)
+- Barras paravam no meio da tela e produtos apareciam em branco. Yuri testou no iPhone e autorizou. Se algo der errado em 02/01: voltar ao deploy de 26/12 na Vercel (sem migration).
+- "Hold to finish" agora fica no fim da página, só com a busca vazia. O vídeo de briefing v5 e o PDF dos contadores ainda mostram a tela antiga.
 - "Pre Count Snack Side": Yuri precisa revisar os 19 registros com zero, entre eles o produto 16, salvo durante a gravação de tela.
+- Depois de 02/01: no Solo contado pelo próprio admin ("Myself"), a barra de baixo continua presa à tela no celular.
 
 ## "Hold to finish" travava: corrigido em produção (26/12)
-- Se algum celular ficar preso em 02/01: recarregar a página e segurar o botão de novo.
-- Três sessões "Full test" de 26/12 ficaram na TESTE; duas têm resultado oficial e não podem ser apagadas.
+- Se algum celular ficar preso em 02/01: recarregar a página e segurar o botão de novo. Três sessões "Full test" de 26/12 ficaram na TESTE; duas têm resultado oficial e não podem ser apagadas.
 
 ## Contagem oficial do Service Warehouse (18/12)
 - Equipe fechada com 464 registros. Nenhuma exclusão chegou ao servidor. Itens zerados por edição em vez de excluídos: P814, P70003, P70005, 096922, 097676. Yuri precisa revisar esses 5 no resultado.
