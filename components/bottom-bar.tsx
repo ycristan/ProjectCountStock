@@ -13,7 +13,9 @@ const TYPING = 'input:not([type=checkbox]):not([type=radio]):not([type=button]):
 // Phone navigation (Yuri, 02/11, proposal B): the screens as tabs, then "Me" with who is
 // signed in and Log out. From md up the header menu is used instead. Items marked `more`
 // (admin Settings) live inside "Me".
-export function BottomBar({ items, name, detail, initials }: { items: NavItem[]; name: string; detail?: string; initials: string }) {
+// `inPage` (people who count): the bar closes the page instead of floating over it, because iOS 26
+// leaves fixed bars mid-screen after the keyboard closes (production count of 30/12).
+export function BottomBar({ items, name, detail, initials, inPage }: { items: NavItem[]; name: string; detail?: string; initials: string; inPage?: boolean }) {
   const path = usePathname()
   const [open, setOpen] = useState(false)
   const sheet = useRef<HTMLDialogElement>(null)
@@ -22,6 +24,7 @@ export function BottomBar({ items, name, detail, initials }: { items: NavItem[];
     .sort((a, b) => b.href.length - a.href.length)[0]?.href
 
   useEffect(() => {
+    if (inPage) return
     // The phone keyboard covers the bottom of the screen: the bar steps aside while it is up.
     // Keyboard up = a text field has focus AND the visible area shrank. Focus alone is not
     // enough: the count screen focuses its search box on load without opening the keyboard.
@@ -44,14 +47,14 @@ export function BottomBar({ items, name, detail, initials }: { items: NavItem[];
       view?.removeEventListener('resize', check)
       delete root.dataset.keyboard
     }
-  }, [])
+  }, [inPage])
   useEffect(() => { if (open) sheet.current?.showModal(); else sheet.current?.close() }, [open])
 
   const tab = 'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold no-underline '
   const mark = 'text-brand before:absolute before:inset-x-[18%] before:top-0 before:h-[3px] before:rounded-b before:bg-brand'
   const row = 'flex min-h-12 w-full items-center gap-3 rounded-md border px-3 text-[15px] font-semibold no-underline '
   return <>
-    <nav aria-label="Main" className="bottom-bar fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_3px_rgba(16,24,32,.06)] md:hidden">
+    <nav aria-label="Main" className={(inPage ? 'absolute' : 'fixed') + ' bottom-bar inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_3px_rgba(16,24,32,.06)] md:hidden'}>
       {items.filter(i => !i.more).map(i => <Link key={i.href} href={i.href} aria-current={current === i.href ? 'page' : undefined}
         className={tab + (current === i.href ? mark : 'text-ink-3')}><Icon name={i.icon} size={22} />{i.label}</Link>)}
       <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className={tab + (open ? mark : 'text-ink-3')}>

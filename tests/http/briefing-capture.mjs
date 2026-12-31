@@ -105,7 +105,7 @@ try {
     await admin.p.getByRole('button', { name: 'Start session count', exact: true }).click(); await confirmInApp(admin.p)
     await all([c1, c2, ind], x => until(async () => (await x.p.locator('[data-phase="counting"]').count()) === 1, x.label + ' counting'))
     await admin.p.goto(base + '/admin/sessao/' + session + '/ao-vivo')
-    await shot(c1, '08-login', '4-counting', false, { search: c1.p.getByRole('textbox', { name: 'Find product' }), blind: c1.p.getByText('Blind count: you only see your own quantities.') })
+    await shot(c1, '08-login', '4-counting', false, { search: c1.p.getByRole('textbox', { name: 'Find product' }) })
   })
 
   const find = x => x.p.getByRole('textbox', { name: 'Find product' })

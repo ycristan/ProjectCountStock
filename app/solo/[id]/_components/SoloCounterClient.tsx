@@ -74,8 +74,6 @@ export function SoloCounterClient({ sessionId, title, counterName, items, restri
   return <>
     {confirmDialog}
     <BuscaClient items={items} onSubmit={onSubmit} headerSlot={alert} restrictToList={restrictToList}
-      footerSlot={<div className="sticky bottom-[var(--bottom-bar)] -mx-4 mt-4 flex flex-col gap-1 border-t border-line bg-ground px-4 py-3">
-        <HoldButton label="Hold to finish" disabled={isPending} onHeld={handleFinish} />
-      </div>} />
+      footerSlot={<HoldButton label="Hold to finish" disabled={isPending} onHeld={handleFinish} />} />
   </>
 }

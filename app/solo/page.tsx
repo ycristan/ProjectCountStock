@@ -7,7 +7,7 @@ export default async function SoloListPage() {
   const sessions = await listarSoloSessoesAtribuidas()
 
   return <>
-    <AppHeader name="Solo counter" detail="Solo count" items={SOLO_NAV} />
+    <AppHeader barInPage name="Solo counter" detail="Solo count" items={SOLO_NAV} />
     <main className="mx-auto max-w-lg px-4 py-6">
       <PageTop title="Your solo counts" />
       <div className="flex flex-col gap-3">

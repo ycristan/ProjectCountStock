@@ -386,3 +386,9 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 ## Tela desatualizada é recusada com PT409, nunca 40001 (2026-12-26)
 - A API do Supabase em produção (PostgREST 14.5) repete sem parar uma transação recusada com 40001: o celular trava e o banco fica em laço. As funções passam a usar PT409, que volta na hora, e a repetição automática aprovada em 25/11 volta a funcionar.
 - Função nova de banco não usa 40001; um teste da CI reprova. A CI roda com a mesma versão da API de produção: o defeito passou despercebido porque ela usava uma versão mais nova. Se o Supabase atualizar a produção, atualizar a versão nos dois workflows.
+
+## Nada flutua nas telas de contagem no celular (2026-12-31)
+- Na contagem de 30/12, no iPhone, "Hold to finish", "Confirm Count" e a barra "Count / Me" paravam no meio da tela depois de o teclado fechar, e parte da lista de produtos aparecia em branco. Causa provável das barras: defeito do iOS 26 com elementos presos à tela; o branco vinha do atalho que não desenha linhas "fora da tela".
+- Yuri autorizou o conserto no congelamento. Contador, Independente e Solo: os botões ficam no lugar deles na página, o "Hold to finish" aparece no fim e só com a busca vazia, e a barra "Count / Me" fecha a página. A lista desenha todas as linhas. Admin no celular continua com a barra presa embaixo.
+- Yuri: o cartão azul "Counting" sai enquanto o contador conta, para dar espaço à busca, à lista e ao teclado. Ele volta depois do Finish, porque é o aviso de esperar o Independente.
+- O Chromium da CI não reproduz o defeito do iPhone: o ensaio reprova qualquer elemento preso à tela nessas telas, e a prova final é um iPhone real.

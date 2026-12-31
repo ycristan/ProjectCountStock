@@ -107,6 +107,18 @@ export async function assertNoSidewaysScroll(p, where) {
   assert.ok(page <= view, where + ': page is ' + page + 'px wide on a ' + view + 'px screen')
 }
 
+// iOS 26 leaves fixed and sticky bars mid-screen after the keyboard closes, and skipped rows stay blank
+// (production count of 30/12). Chromium cannot reproduce the bug, so the counting screens may not use
+// either; only the header, which sits at the top, may stick.
+export async function assertNothingFloats(p, where) {
+  const found = await p.evaluate(() => [...document.body.querySelectorAll('*')].filter(el => {
+    if (el.closest('header, dialog, [role=dialog], [aria-hidden=true], next-route-announcer, nextjs-portal') || !el.getClientRects().length) return false
+    const c = getComputedStyle(el)
+    return c.position === 'fixed' || c.position === 'sticky' || c.contentVisibility === 'auto'
+  }).map(el => el.tagName + ' ' + (el.textContent || '').trim().slice(0, 40)))
+  assert.deepEqual(found, [], where + ': floating or skipped elements')
+}
+
 // impeccable detector over a rendered page (Yuri, 07/12). Report only for now: findings are collected,
 // never fail the run. Needs DESIGN_SCAN_PORT and the skill's launcher; telemetry stays off.
 export function designScan(pageUrlPart, viewport) {

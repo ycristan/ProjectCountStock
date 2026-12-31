@@ -85,8 +85,9 @@ export function initials(name: string) {
 // bottom bar (proposal B, 02/11).
 // `side`: from lg up the menu is a left column instead of the top bar (admin, Yuri 07/12);
 // the page wraps its content in `lg:pl-60`.
-export function AppHeader({ name, detail, items = [], area, status, side }: {
-  name: string; detail?: string; items?: NavItem[]; area?: string; status?: React.ReactNode; side?: boolean
+// `barInPage`: see BottomBar.
+export function AppHeader({ name, detail, items = [], area, status, side, barInPage }: {
+  name: string; detail?: string; items?: NavItem[]; area?: string; status?: React.ReactNode; side?: boolean; barInPage?: boolean
 }) {
   // A PIN login is 8 digits (team PIN + personal PIN); it must never be shown as a name.
   const shown = /^\d{8}$/.test(name.trim()) ? 'Counter' : name
@@ -137,7 +138,7 @@ export function AppHeader({ name, detail, items = [], area, status, side }: {
         </form>
       </div>
     </header>
-    <BottomBar items={items} name={shown} detail={detail} initials={initials(shown)} />
+    <BottomBar items={items} name={shown} detail={detail} initials={initials(shown)} inPage={barInPage} />
   </>
 }
 

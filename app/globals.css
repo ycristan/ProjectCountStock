@@ -61,6 +61,7 @@ input, select, textarea {
 :root { --bottom-bar: 0px; }
 @media (max-width: 767px) {
   body:has(.bottom-bar) { --bottom-bar: calc(57px + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--bottom-bar); }
+  body:has(.bottom-bar.absolute) { position: relative; }
 }
 html[data-keyboard] .bottom-bar { display: none; }
 html[data-keyboard] body { --bottom-bar: 0px; }
