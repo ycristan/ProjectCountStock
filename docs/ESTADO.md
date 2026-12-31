@@ -4,7 +4,7 @@ Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consu
 
 ## Prazo
 Próxima contagem oficial de equipes: **02/01/2027**. Produção congelada de 12/12 a 02/01, só correção urgente. Plano B: contar no fluxo antigo.
-- 31/12: 29 não estocáveis apagados do BDS Main. Planilha nova da Main entregue a Yuri (2.300 itens, sem não estocáveis; regras em DECISOES). Importar é decisão de Yuri: o 52 e os itens fora da planilha são desativados.
+- 31/12: 29 não estocáveis apagados do BDS Main. Yuri importou a planilha nova (2.300 itens; regras em DECISOES); o banco confere com ela. 32 códigos antigos ficaram inativos, 30 deles duplicados sem o zero à esquerda (ex.: 52/0052).
 
 ## Telas de contagem no iPhone (contagem de 30/12)
 - Barras paravam no meio da tela e produtos apareciam em branco. Conserto em PR, sem migration. Só publicar com o teste de Yuri no iPhone (preview, warehouse TESTE) aprovado até 01/01 ao meio-dia; senão, contar com a versão atual.
