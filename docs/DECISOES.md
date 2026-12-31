@@ -392,3 +392,8 @@ Na conciliação, se a diferença está dentro da tolerância, o botão principa
 - Yuri autorizou o conserto no congelamento. Contador, Independente e Solo: os botões ficam no lugar deles na página, o "Hold to finish" aparece no fim e só com a busca vazia, e a barra "Count / Me" fecha a página. A lista desenha todas as linhas. Admin no celular continua com a barra presa embaixo.
 - Yuri: o cartão azul "Counting" sai enquanto o contador conta, para dar espaço à busca, à lista e ao teclado. Ele volta depois do Finish, porque é o aviso de esperar o Independente.
 - O Chromium da CI não reproduz o defeito do iPhone: o ensaio reprova qualquer elemento preso à tela nessas telas, e a prova final é um iPhone real.
+
+## Exceção: itens não estocáveis apagados do BDS Main (2026-12-31)
+- Yuri enviou a lista "non stockable" (72 Brand Codes): esses itens nunca deveriam ter entrado no inventário. 29 estavam no BDS Main (16 ativos, 13 inativos); os outros 43 não existiam em nenhuma warehouse.
+- Exceção autorizada por Yuri só para esta lista: os 29 foram apagados de vez em produção, com seus BINs, 82 linhas de resultado com zero de 4 sessões fechadas de julho (warehouse "Main") e 1 contagem Independente fechada com zero (9643). Nenhum tinha contagem de equipe. A regra "desativar, nunca excluir" continua valendo para todo o resto.
+- Antes de apagar, o agente exportou uma cópia dos dados afetados, porque o backup diário falha desde 17/11. O upload não tem coluna "Non Stockable": se a planilha de origem trouxer esses códigos de novo, eles voltam.

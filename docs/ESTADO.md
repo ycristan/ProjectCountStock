@@ -3,8 +3,8 @@
 Reescrever do zero a cada PR. Máximo 40 linhas. PRs, migrations e deploy: consultar os conectores.
 
 ## Prazo
-Próxima contagem oficial de equipes: **02/01/2027**. Produção congelada de 12/12 a 02/01, só correção urgente.
-Plano B: contar 02/01 no fluxo antigo (já com a correção do Independente).
+Próxima contagem oficial de equipes: **02/01/2027**. Produção congelada de 12/12 a 02/01, só correção urgente. Plano B: contar no fluxo antigo.
+- 31/12: 29 itens não estocáveis apagados do BDS Main (exceção aprovada, ver DECISOES). Tirar da planilha de origem antes do próximo upload, senão voltam.
 
 ## Telas de contagem no iPhone (contagem de 30/12)
 - Barras paravam no meio da tela e produtos apareciam em branco. Conserto em PR, sem migration. Só publicar com o teste de Yuri no iPhone (preview, warehouse TESTE) aprovado até 01/01 ao meio-dia; senão, contar com a versão atual.
